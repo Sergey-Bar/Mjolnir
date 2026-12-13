@@ -28,25 +28,19 @@
   "generatedAt": "2026-12-13",
   "identity": {
     "state": "RELEASE_CANDIDATE",
-    "baseSha": "dbd27a436c03c1a89726983ec31bc3b8dfc83a4d",
+    "baseSha": "17ee7f5e311761a8c1f46c4ec6a229ffcafabeee",
     "candidateSha": "2ed960732480f33fbe6564752ce0201040b91e03",
     "version": "7.0.0",
     "packageSha256": "b8a851cbc0e2b648e7916b99a9f4b69136aa5eb1898680836fbe6ed2d31f18ba",
     "lockfileSha256": "c40402c4ce1d5a2128ca2b5a58a11adeeb2e6c3f2f31af385f3ff1164c403d62",
-    "workingTreeSha256": "c69a91b002bc9031ebbe0762fa4241ab0b4869512dd222504618f3d971c1e0d1",
-    "changedPathCount": 2,
+    "workingTreeSha256": "60776671272c5c501afe90927dbb282b0306f2f5a266b01d48bd1256c8fcf2a7",
+    "changedPathCount": 1,
     "supportEnvelope": "self-hosted; hosted services require explicit consent and separate proof",
     "worktreeInventory": {
-      "changedPaths": [
-        "docs/COVERAGE-GATE.md",
-        "scripts/check-coverage-ratchet.mjs"
-      ],
+      "changedPaths": [".github/workflows/ci.yml"],
       "untrackedPaths": []
     },
-    "dirtyFiles": [
-      "docs/COVERAGE-GATE.md",
-      "scripts/check-coverage-ratchet.mjs"
-    ]
+    "dirtyFiles": [".github/workflows/ci.yml"]
   },
   "claimRegistry": {
     "path": "docs/claim-registry.json",

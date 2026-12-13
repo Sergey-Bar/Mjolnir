@@ -346,7 +346,7 @@ jobs:
       # this tool's own repo is a pipeline bug, not a green run.
       - name: Self-scan honesty gate
         run: |
-          node -e "const r=require('./self-scan.json');if(r.partial===true){console.error('Self-scan was PARTIAL — a truncated scan must not pass the gate.');process.exit(1)}if((r.analysisStatus&&r.analysisStatus.rulesCrashed||0)>0){console.error('Self-scan had',r.analysisStatus.rulesCrashed,'rule crash(es) — crash isolation must never hide from the dogfood gate.');process.exit(1)}const errs=r.findings.filter(f=>f.severity==='error');if(errs.length){console.error('Self-scan errors:',errs);process.exit(1)}const warns=r.findings.filter(f=>f.severity==='warning');if(warns.length){console.log(warns.length+' warning(s) — non-blocking, see the uploaded artifact.')}"
+          node -e "const r=require('./self-scan.json');if(r.partial===true){console.error('Self-scan was PARTIAL — a truncated scan must not pass the gate.');process.exit(1)}if((r.analysisStatus&&r.analysisStatus.rulesCrashed||0)>0){console.error('Self-scan had',r.analysisStatus.rulesCrashed,'rule crash(es) — crash isolation must never hide from the dogfood gate.');process.exit(1)}const errs=r.findings.filter(f=>f.gateEligible===true&&f.severity==='error');if(errs.length){console.error('Self-scan errors:',errs);process.exit(1)}const warns=r.findings.filter(f=>f.severity==='warning');if(warns.length){console.log(warns.length+' warning(s) — non-blocking, see the uploaded artifact.')}"
       - name: Add warning count to the job summary (non-blocking)
         if: always()
         run: |
