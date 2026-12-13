@@ -3,9 +3,9 @@
   "artifact": "v6-inventory",
   "generatedBy": "npm run docs:v6-inventory",
   "wave": "0",
-  "baseSha": "942ec4a2279262aed922bebe8f31ae8526c55d1d",
-  "version": "6.1.0",
-  "publishedStable": "6.1.0",
+  "baseSha": "d814171364ba86079ba8fbaa4233447eae4b4505",
+  "version": "7.0.0",
+  "publishedStable": "7.0.0",
   "counts": {
     "srcFiles": 301,
     "testSpecs": 699,

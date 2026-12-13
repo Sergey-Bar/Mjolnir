@@ -2,7 +2,7 @@
 
 **Generated — do not edit by hand.** Regenerate: `npm run docs:v6-inventory`.
 
-Baseline commit `942ec4a2279262aed922bebe8f31ae8526c55d1d` · package version `6.1.0` · published stable `6.1.0`.
+Baseline commit `d814171364ba86079ba8fbaa4233447eae4b4505` · package version `7.0.0` · published stable `7.0.0`.
 
 This is the truth baseline v6 is built on. It is deliberately blunt: the
 interesting part of a current-state inventory is what the product _cannot_
@@ -28,8 +28,8 @@ demonstrate, not what it contains.
 
 | Fact                            | Value                                                                                                                                   | Source                                       |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| Package version                 | `6.1.0`                                                                                                                                 | `package.json`                               |
-| Published stable                | `6.1.0`                                                                                                                                 | `package.json`                               |
+| Package version                 | `7.0.0`                                                                                                                                 | `package.json`                               |
+| Published stable                | `7.0.0`                                                                                                                                 | `package.json`                               |
 | Source files (`src/**.ts`)      | 301                                                                                                                                     | derived                                      |
 | Test specs (`tests/**.spec.ts`) | 699                                                                                                                                     | derived                                      |
 | Live rules                      | 79                                                                                                                                      | `src/rules/index.ts`                         |

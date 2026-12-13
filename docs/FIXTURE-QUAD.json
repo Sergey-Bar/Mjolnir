@@ -2,10 +2,10 @@
   "status": "PASS",
   "gate": "check-fixture-quad",
   "rules": 79,
-  "rulesWithCompleteQuad": 19,
+  "rulesWithCompleteQuad": 23,
   "presentByLeg": {
-    "MUST-FIRE": 53,
-    "MUST-NOT-FIRE": 40,
+    "MUST-FIRE": 59,
+    "MUST-NOT-FIRE": 46,
     "RECALL": 75,
     "PRECISION": 32
   },
@@ -14,13 +14,10 @@
       "QA-TEST-002",
       "QA-TEST-003",
       "QA-TEST-004",
-      "QA-PW-002",
       "QA-CI-001",
       "QA-CI-002",
-      "QA-CI-007",
       "QA-CI-005",
       "QA-CI-008",
-      "QA-CI-009",
       "QA-CI-010",
       "QA-CI-013",
       "QA-CI-014",
@@ -29,9 +26,6 @@
       "QA-PY-002",
       "QA-PY-007",
       "QA-PY-004",
-      "QA-PW-101",
-      "QA-PW-122",
-      "QA-PW-143",
       "QA-PW-146",
       "QA-JV-105",
       "QA-CS-101",
@@ -42,14 +36,11 @@
       "QA-TEST-002",
       "QA-TEST-003",
       "QA-TEST-004",
-      "QA-PW-002",
       "QA-PW-004",
       "QA-CI-001",
       "QA-CI-002",
-      "QA-CI-007",
       "QA-CI-005",
       "QA-CI-008",
-      "QA-CI-009",
       "QA-CI-010",
       "QA-CI-013",
       "QA-CI-014",
@@ -58,12 +49,9 @@
       "QA-PY-002",
       "QA-PY-007",
       "QA-PY-004",
-      "QA-PW-101",
       "QA-PW-102",
-      "QA-PW-122",
       "QA-PW-124",
       "QA-ENV-001",
-      "QA-PW-143",
       "QA-PW-146",
       "QA-PW-147",
       "QA-JV-105",
@@ -132,34 +120,6 @@
   },
   "capabilityCoverage": [
     {
-      "id": "ci.provider.azure-pipelines",
-      "maturity": "M2_IMPLEMENTED",
-      "complete": 0,
-      "of": 9,
-      "basis": "none"
-    },
-    {
-      "id": "ci.provider.github-actions",
-      "maturity": "M2_IMPLEMENTED",
-      "complete": 0,
-      "of": 9,
-      "basis": "none"
-    },
-    {
-      "id": "ci.provider.gitlab-ci",
-      "maturity": "M2_IMPLEMENTED",
-      "complete": 0,
-      "of": 9,
-      "basis": "none"
-    },
-    {
-      "id": "ci.provider.jenkins",
-      "maturity": "M2_IMPLEMENTED",
-      "complete": 0,
-      "of": 9,
-      "basis": "none"
-    },
-    {
       "id": "test.framework.cypress",
       "maturity": "M2_IMPLEMENTED",
       "complete": 0,
@@ -202,10 +162,31 @@
       "basis": "none"
     },
     {
-      "id": "test.framework.playwright",
+      "id": "ci.provider.azure-pipelines",
+      "maturity": "M2_IMPLEMENTED",
+      "complete": 2,
+      "of": 9,
+      "basis": "some"
+    },
+    {
+      "id": "ci.provider.github-actions",
       "maturity": "M3_FIXTURE_VERIFIED",
-      "complete": 7,
-      "of": 22,
+      "complete": 2,
+      "of": 9,
+      "basis": "some"
+    },
+    {
+      "id": "ci.provider.gitlab-ci",
+      "maturity": "M3_FIXTURE_VERIFIED",
+      "complete": 2,
+      "of": 9,
+      "basis": "some"
+    },
+    {
+      "id": "ci.provider.jenkins",
+      "maturity": "M3_FIXTURE_VERIFIED",
+      "complete": 2,
+      "of": 9,
       "basis": "some"
     },
     {
@@ -227,6 +208,13 @@
       "maturity": "M3_FIXTURE_VERIFIED",
       "complete": 3,
       "of": 8,
+      "basis": "some"
+    },
+    {
+      "id": "test.framework.playwright",
+      "maturity": "M3_FIXTURE_VERIFIED",
+      "complete": 9,
+      "of": 22,
       "basis": "some"
     }
   ],
@@ -271,11 +259,11 @@
     "belowFloor": []
   },
   "sensitivity": {
-    "ratchetFloor": 2,
-    "mutantPairs": 2,
-    "pairedRules": 40,
+    "ratchetFloor": 4,
+    "mutantPairs": 4,
+    "pairedRules": 46,
     "ok": true,
-    "rules": 2,
+    "rules": 4,
     "threshold": 0.25,
     "belowFloor": []
   },
