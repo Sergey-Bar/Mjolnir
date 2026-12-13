@@ -119,7 +119,7 @@ boundary, and the verify command. The MCP server exposes `scan`, `verify`,
 If Mjölnir runs in a repository you maintain, this badge says which claim is
 being made — verification was analyzed, not that the tests pass:
 
-[![verified by Mjölnir](assets/brand/verified-by-mjolnir.svg)](https://github.com/Sergey-Bar/Mjolnir)
+[![verified by Mjölnir](https://img.shields.io/static/v1?label=verified%20by&message=Mj%C3%B6lnir&color=1F6F7C)](https://github.com/Sergey-Bar/Mjolnir)
 
 ## Docs
 
