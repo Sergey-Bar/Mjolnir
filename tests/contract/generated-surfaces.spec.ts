@@ -60,6 +60,7 @@ const REGEN_STEP_OUTPUTS: Record<string, string[]> = {
     "docs/RULE-CAPABILITY-MATRIX.md",
     "docs/RULE-CAPABILITY-MATRIX.json",
   ],
+  "gate-set:update": ["src/rules/gate-set.generated.ts", "docs/GATE-SET.md"],
   "docs:counts": [
     "README.md",
     "docs/README.md",
