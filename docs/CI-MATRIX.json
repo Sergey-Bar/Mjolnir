@@ -4,8 +4,8 @@
   "generatedBy": "npm run docs:capability",
   "projectionOf": "mjolnir-capability-registry",
   "axis": "ci-provider",
-  "observedAt": "2026-12-13",
-  "baseSha": "35c8fe0388b536b46254be94f590b0e8a129c6b2",
+  "observedAt": "2026-12-14",
+  "baseSha": "8d4d18d09c5a69af13ca6c533491c43a1351fb96",
   "rowCount": 4,
   "rows": [
     {

@@ -2,7 +2,7 @@
 
 **Generated — do not edit by hand.** Regenerate: `npm run docs:v6-inventory`.
 
-Baseline commit `35c8fe0388b536b46254be94f590b0e8a129c6b2` · package version `7.0.0` · published stable `7.0.0`.
+Baseline commit `8d4d18d09c5a69af13ca6c533491c43a1351fb96` · package version `7.0.0` · published stable `7.0.0`.
 
 This is the truth baseline v6 is built on. It is deliberately blunt: the
 interesting part of a current-state inventory is what the product _cannot_
@@ -31,7 +31,7 @@ demonstrate, not what it contains.
 | Package version                 | `7.0.0`                                                                                                                                 | `package.json`                               |
 | Published stable                | `7.0.0`                                                                                                                                 | `package.json`                               |
 | Source files (`src/**.ts`)      | 301                                                                                                                                     | derived                                      |
-| Test specs (`tests/**.spec.ts`) | 699                                                                                                                                     | derived                                      |
+| Test specs (`tests/**.spec.ts`) | 701                                                                                                                                     | derived                                      |
 | Live rules                      | 79                                                                                                                                      | `src/rules/index.ts`                         |
 | Retired rule ids (preserved)    | 22                                                                                                                                      | `RETIRED_RULE_IDS`                           |
 | Rules with a valid measurement  | 73                                                                                                                                      | `MEASURED_FP` + `detectorRev`                |

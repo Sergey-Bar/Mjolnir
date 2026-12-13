@@ -11,6 +11,12 @@ import { describe, expect, it } from "vitest";
 
 import {
   classifyRule,
+  defaultScanRuleIds,
+  gateEntry,
+  gateRuleIds,
+  isDefaultScanDisposition,
+  isDefaultScanRule,
+  isGateRule,
   evidenceLevelFor,
   GATE_FP_CEILING,
   GATE_MIN_SAMPLES,
@@ -179,5 +185,33 @@ describe("v7 gate defaults", () => {
     expect(resolveGateLevel(undefined, { gate: "warning" }, true)).toBe(
       "warning",
     );
+  });
+});
+
+describe("membership helpers", () => {
+  it("agree with the generated constants", () => {
+    expect(gateRuleIds().sort()).toEqual([...GATE_RULE_IDS].sort());
+    expect(defaultScanRuleIds().sort()).toEqual(
+      [...DEFAULT_SCAN_RULE_IDS].sort(),
+    );
+    for (const id of GATE_RULE_IDS) {
+      expect(isGateRule(id), id).toBe(true);
+      expect(gateEntry(id)?.disposition, id).toBe("gate");
+      expect(isDefaultScanRule(id), id).toBe(true);
+    }
+    expect(isGateRule("QA-TEST-001")).toBe(false);
+    expect(gateEntry("QA-TEST-001")).toBeDefined();
+  });
+
+  it("default-scan membership is the gate plus E2 advisory at <=30% FP", () => {
+    for (const [id, entry] of Object.entries(GATE_SET)) {
+      const expected =
+        entry.disposition === "gate" ||
+        (entry.disposition === "advisory" &&
+          entry.evidenceLevel === "E2" &&
+          entry.fpRate !== null &&
+          entry.fpRate <= 0.3);
+      expect(isDefaultScanDisposition(entry), id).toBe(expected);
+    }
   });
 });
