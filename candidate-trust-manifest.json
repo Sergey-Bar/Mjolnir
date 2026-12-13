@@ -28,25 +28,19 @@
   "generatedAt": "2026-12-13",
   "identity": {
     "state": "RELEASE_CANDIDATE",
-    "baseSha": "bc067e25bcabeb942ec1ee6c81049af625445f10",
+    "baseSha": "3a1cb8ee7dc14dd1730989954e047e48b977717d",
     "candidateSha": "2ed960732480f33fbe6564752ce0201040b91e03",
     "version": "7.0.0",
     "packageSha256": "b8a851cbc0e2b648e7916b99a9f4b69136aa5eb1898680836fbe6ed2d31f18ba",
     "lockfileSha256": "c40402c4ce1d5a2128ca2b5a58a11adeeb2e6c3f2f31af385f3ff1164c403d62",
-    "workingTreeSha256": "f2d44288414c8f7b5febbb458dae1eca1e554e6c3dbf959d11272e7528754d95",
-    "changedPathCount": 2,
+    "workingTreeSha256": "11bbafacd63484e9301467ce73dd5e9acc7b310b0affb0da97782af0daba2ac0",
+    "changedPathCount": 1,
     "supportEnvelope": "self-hosted; hosted services require explicit consent and separate proof",
     "worktreeInventory": {
-      "changedPaths": [
-        "tests/engine/trust-classification.spec.ts",
-        "tests/gate/gate-set.spec.ts"
-      ],
+      "changedPaths": ["tests/engine/trust-classification.spec.ts"],
       "untrackedPaths": []
     },
-    "dirtyFiles": [
-      "tests/engine/trust-classification.spec.ts",
-      "tests/gate/gate-set.spec.ts"
-    ]
+    "dirtyFiles": ["tests/engine/trust-classification.spec.ts"]
   },
   "claimRegistry": {
     "path": "docs/claim-registry.json",

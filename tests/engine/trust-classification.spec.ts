@@ -66,6 +66,62 @@ describe("trust classification completeness", () => {
     expect(partial.gaps.length).toBeGreaterThan(0);
   });
 
+  it("records a confidence ceiling as a gap", () => {
+    const capped = classifyTrust(
+      result({
+        findings: [{}],
+        analysisStatus: {
+          discovery: "complete",
+          rules: "complete",
+          reasons: ["ignored: vendor", "ignored: other"],
+        },
+      }),
+      {
+        ...(summary as Record<string, unknown>),
+        level: "L2",
+        confidence: 0.5,
+        ceilingReasons: ["runtime coverage is thin"],
+      } as never,
+    );
+    expect(capped.gaps).toContain(
+      "confidence ceiling: runtime coverage is thin",
+    );
+    expect(capped.licensesClean).toBe(false);
+  });
+
+  it("classifies runtime, observation and thin-static branches", () => {
+    const base = summary as Record<string, unknown>;
+    const withFindings = result({ findings: [{}] });
+    expect(
+      classifyTrust(withFindings, { ...base, level: "L3" } as never).claim,
+    ).toBe("RUNTIME_CORROBORATED");
+    expect(
+      classifyTrust(withFindings, { ...base, level: "L0" } as never).claim,
+    ).toBe("NO_EVIDENCE");
+    expect(
+      classifyTrust(withFindings, {
+        ...base,
+        level: "L2",
+        confidence: 0.5,
+      } as never).claim,
+    ).toBe("THIN_STATIC_SIGNAL");
+    expect(
+      classifyTrust(
+        result({
+          findings: [{}],
+          analysisStatus: {
+            discovery: "partial",
+            rules: "complete",
+            rulesCrashed: 1,
+          },
+        }),
+        base as never,
+      ).gaps,
+    ).toEqual(
+      expect.arrayContaining(["discovery was truncated", "1 rule(s) crashed"]),
+    );
+  });
+
   it("a surface with no summary is INCOMPLETE, never clean", () => {
     const c = unclassifiable("no summary");
     expect(c.claim).toBe("INCOMPLETE");
