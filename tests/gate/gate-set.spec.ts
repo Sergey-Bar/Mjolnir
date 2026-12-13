@@ -28,6 +28,8 @@ import {
   GATE_SET,
   GATE_SET_VERSION,
   DEFAULT_SCAN_RULE_IDS,
+  isGateRule as generatedIsGateRule,
+  isDefaultScanRule as generatedIsDefaultScanRule,
 } from "../../src/rules/gate-set.generated.js";
 import { RULES } from "../../src/rules/index.js";
 import { isCiEnvironment, resolveGateLevel } from "../../src/cli-handlers.js";
@@ -198,7 +200,11 @@ describe("membership helpers", () => {
       expect(isGateRule(id), id).toBe(true);
       expect(gateEntry(id)?.disposition, id).toBe("gate");
       expect(isDefaultScanRule(id), id).toBe(true);
+      expect(generatedIsGateRule(id), id).toBe(true);
+      expect(generatedIsDefaultScanRule(id), id).toBe(true);
     }
+    expect(generatedIsGateRule("QA-TEST-001")).toBe(false);
+    expect(generatedIsDefaultScanRule("QA-TEST-001")).toBe(false);
     expect(isGateRule("QA-TEST-001")).toBe(false);
     expect(gateEntry("QA-TEST-001")).toBeDefined();
   });

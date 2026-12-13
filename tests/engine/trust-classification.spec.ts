@@ -1,12 +1,20 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  classifyTrust,
   isComplete,
   unclassifiable,
 } from "../../src/engine/trust-classification.js";
 import type { ScanResult } from "../../src/types.js";
 
-const summary = { licensesClean: true } as never;
+const summary = {
+  level: "L4",
+  confidence: 1,
+  evidenceCoverage: 1,
+  inconclusiveRate: 0,
+  provisionalRuleIds: [],
+  ceilingReasons: [],
+} as never;
 
 function result(over: Record<string, unknown> = {}): ScanResult {
   return {
@@ -48,6 +56,14 @@ describe("trust classification completeness", () => {
         summary,
       ),
     ).toBe(false);
+  });
+
+  it("classifies a complete run and a partial one", () => {
+    const clean = classifyTrust(result({ findings: [{}] }), summary);
+    expect(clean.licensesClean).toBe(true);
+    const partial = classifyTrust(result({ partial: true }), summary);
+    expect(partial.licensesClean).toBe(false);
+    expect(partial.gaps.length).toBeGreaterThan(0);
   });
 
   it("a surface with no summary is INCOMPLETE, never clean", () => {
