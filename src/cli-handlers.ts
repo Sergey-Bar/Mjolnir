@@ -146,6 +146,24 @@ export function isCiEnvironment(env: NodeJS.ProcessEnv = process.env): boolean {
   );
 }
 
+/**
+ * Whether a target is inside a git work tree.
+ *
+ * v7 defaults a CI run to the changed surface, but a directory with no git
+ * history cannot answer "what changed". Falling back to the full tree is the
+ * only honest default there; an explicit `--scope changed` still reports
+ * partial, because the user asked for a diff that does not exist.
+ */
+export function isInsideGitWorkTree(target: string): boolean {
+  let current = resolve(target);
+  for (;;) {
+    if (existsSync(join(current, ".git"))) return true;
+    const parent = dirname(current);
+    if (parent === current) return false;
+    current = parent;
+  }
+}
+
 /** The bundled demo repository, resolved relative to this module. */
 export function bundledDemoPath(): string {
   return fileURLToPath(new URL("../examples/demo-repo", import.meta.url));
@@ -456,7 +474,7 @@ export async function runScanCommand(
     // bundled tree, even on a CI runner or from a non-git directory.
     args.scopeChanged = false;
   } else if (!args.scopeChanged && args.scopeAll !== true) {
-    args.scopeChanged = ci;
+    args.scopeChanged = ci && isInsideGitWorkTree(target);
   }
   // ── The v6 collapse's REPLACE arm (plan §3) ────────────────────────────
   //

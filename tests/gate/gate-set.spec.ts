@@ -24,6 +24,7 @@ import {
   DEFAULT_SCAN_RULE_IDS,
 } from "../../src/rules/gate-set.generated.js";
 import { RULES } from "../../src/rules/index.js";
+import { isCiEnvironment, resolveGateLevel } from "../../src/cli-handlers.js";
 import { MEASURED_FP } from "../../src/rules/measured-fp.generated.js";
 import { effectiveTier } from "../../src/rules/measurement.js";
 import { quadFor } from "../../src/v6/fixture-quad-probe.js";
@@ -160,5 +161,23 @@ describe("the committed gate set", () => {
         expect(DEFAULT_SCAN_RULE_IDS, id).not.toContain(id);
       }
     }
+  });
+});
+
+describe("v7 gate defaults", () => {
+  it("is advisory locally and blocking in CI", () => {
+    expect(resolveGateLevel(undefined, {}, false)).toBe("advisory");
+    expect(resolveGateLevel(undefined, {}, true)).toBe("error");
+    expect(isCiEnvironment({ CI: "true" })).toBe(true);
+    expect(isCiEnvironment({ GITHUB_ACTIONS: "true" })).toBe(true);
+    expect(isCiEnvironment({})).toBe(false);
+  });
+
+  it("an explicit gate or config wins over the environment default", () => {
+    expect(resolveGateLevel("warning", {}, true)).toBe("warning");
+    expect(resolveGateLevel("none", {}, true)).toBe("advisory");
+    expect(resolveGateLevel(undefined, { gate: "warning" }, true)).toBe(
+      "warning",
+    );
   });
 });
