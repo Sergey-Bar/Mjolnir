@@ -34,7 +34,9 @@ describe("evidence marks", () => {
     const e0 = marks["E0"];
     const e1 = marks["E1"];
     const e2 = marks["E2"];
-    expect(e0 && e1 && e2).toBe(true);
+    expect(e0).toBeDefined();
+    expect(e1).toBeDefined();
+    expect(e2).toBeDefined();
     if (!e0 || !e1 || !e2) return;
     expect(evidenceMarkSvg(e0, 10, 10, 6)).toMatch(/<circle/);
     expect(evidenceMarkSvg(e1, 10, 10, 6)).toContain("<path");
