@@ -86,10 +86,10 @@ describe("audit-C1 + W9: cache identity", () => {
     writeFileSync(join(dir, "b.spec.ts"), identical);
     // First scan populates the cache; second scan hits it.
     const first = await runScanCommand([dir, "--cache"], capture().io);
-    expect(first).toBe(1);
+    expect(first).toBe(0);
     const cap = capture();
     const second = await runScanCommand([dir, "--cache"], cap.io);
-    expect(second).toBe(1);
+    expect(second).toBe(0);
     expect(cap.text()).toContain("a.spec.ts");
     expect(cap.text()).toContain("b.spec.ts");
     expect(cap.text()).toContain("QA-PW-101");
@@ -216,7 +216,7 @@ describe("audit-W10: malformed rule records rejected at the boundary", () => {
     );
     const cap = capture();
     const code = await runScanCommand([dir, "--debug"], cap.io);
-    expect(code).toBe(1);
+    expect(code).toBe(0);
     expect(cap.text()).toContain("QA-PW-101");
   });
 });

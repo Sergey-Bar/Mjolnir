@@ -21,7 +21,7 @@ function scanDemo(): { stdout: string; status: number } {
   try {
     const stdout = execFileSync(
       "node",
-      [DIST, join(ROOT, "examples", "demo-repo"), "--json"],
+      [DIST, join(ROOT, "examples", "demo-repo"), "--json", "--gate", "error"],
       { encoding: "utf8", env: { ...process.env, MJOLNIR_ASCII: "1" } },
     );
     return { stdout, status: 0 };

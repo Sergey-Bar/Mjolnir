@@ -170,7 +170,14 @@ export function isKnownTemplate(content: string): boolean {
         file === action ||
         file === actionTemplateWithoutVersion(action)
       );
-    }) || file.includes(indentBlock(SUMMARY_SCRIPT_V1, 10))
+    }) ||
+    file.includes(indentBlock(SUMMARY_SCRIPT_V1, 10)) ||
+    // The 6.0 Action workflow is structurally different (fail-on/trust-artifact
+    // inputs). Recognise it by the two inputs only that version wrote, so the
+    // upgrade can replace it without --force.
+    (file.includes("Mjölnir verification trust scan") &&
+      file.includes("fail-on:") &&
+      file.includes("trust-artifact:"))
   );
 }
 

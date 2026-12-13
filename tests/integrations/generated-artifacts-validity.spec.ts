@@ -243,9 +243,7 @@ describe("`ci install` never silently overwrites a customized workflow (bug-audi
       // a different gate is still a Mjölnir-generated shape → allowed
       const switched = ciInstall(dir, "warning");
       expect(switched.refused).toBe(false);
-      expect(readFileSync(switched.written, "utf8")).toContain(
-        "fail-on: warning",
-      );
+      expect(readFileSync(switched.written, "utf8")).toContain("gate: warning");
       // switching to the plain-npx shape is also a generated template
       expect(ciInstall(dir, "warning", { action: false }).refused).toBe(false);
     } finally {

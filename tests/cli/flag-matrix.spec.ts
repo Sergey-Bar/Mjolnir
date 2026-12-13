@@ -72,21 +72,29 @@ describe("base scan command — documented flag matrix", () => {
   }> = [
     {
       name: "default scan (findings present)",
-      argv: (d) => [d],
+      argv: (d) => [d, "--gate", "error"],
       expectExit: [1],
     },
-    { name: "--json", argv: (d) => [d, "--json"], expectExit: [1] },
+    {
+      name: "--json",
+      argv: (d) => [d, "--json", "--gate", "error"],
+      expectExit: [1],
+    },
     {
       name: "--format json",
-      argv: (d) => [d, "--format", "json"],
+      argv: (d) => [d, "--format", "json", "--gate", "error"],
       expectExit: [1],
     },
     {
       name: "--format sarif",
-      argv: (d) => [d, "--format", "sarif"],
+      argv: (d) => [d, "--format", "sarif", "--gate", "error"],
       expectExit: [1],
     },
-    { name: "--verbose", argv: (d) => [d, "--verbose"], expectExit: [1] },
+    {
+      name: "--verbose",
+      argv: (d) => [d, "--verbose", "--gate", "error"],
+      expectExit: [1],
+    },
     {
       name: "--scope changed (no git repo — degrades, never usage error)",
       argv: (d) => [d, "--scope", "changed"],
@@ -94,7 +102,7 @@ describe("base scan command — documented flag matrix", () => {
     },
     {
       name: "--max-duration 5",
-      argv: (d) => [d, "--max-duration", "5"],
+      argv: (d) => [d, "--max-duration", "5", "--gate", "error"],
       expectExit: [1],
     },
     // Frozen usage contract: bare -h/--help print usage and exit 0;

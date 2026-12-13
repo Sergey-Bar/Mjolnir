@@ -102,12 +102,9 @@ describe("mjolnir mcp (CLI dispatch)", () => {
       result: { tools: Array<{ name: string }> };
     };
     expect(reply.result.tools.map((t) => t.name).sort()).toEqual([
-      "diff",
       "explain",
-      "forensics",
-      "pw-report",
+      "handoff",
       "scan",
-      "triage",
       "verify",
     ]);
   });

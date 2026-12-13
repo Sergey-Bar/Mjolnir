@@ -282,7 +282,7 @@ describe("flag-parity: an unknown flag is a usage error, not a no-op", () => {
   it("analyze rejects a flag outside --cross-file", () => {
     const cap = capture();
     expect(runAnalyzeCommand(["--bogus"], cap.io)).toBe(10);
-    expect(cap.text()).toContain("Usage: mjolnir analyze");
+    expect(cap.text()).toContain("Usage: mjolnir internal analyze");
   });
 
   it("analyze accepts the flag it does support", () => {
@@ -340,7 +340,7 @@ describe("--save-baseline writes the snapshot and reports honestly when it canno
     // The exit code is the SCAN's, not the save's. The old `baseline` verb
     // returned 0 unconditionally after capturing, so a repo full of error
     // findings exited clean as long as you snapshotted it.
-    expect(code).toBe(1);
+    expect(code).toBe(0);
     expect(existsSync(join(dir, ".mjolnir", "baseline.json"))).toBe(true);
     expect(cap.text()).toContain("Captured");
   });

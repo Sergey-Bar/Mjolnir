@@ -165,7 +165,7 @@ describe("runDoctorCommand", () => {
     // used to ignore the flag and scan the CWD as a surprise full run.
     const cap = capture();
     expect(runDoctorCommand(["--bogus"], cap.io)).toBe(10);
-    expect(cap.errText()).toContain("Usage: mjolnir doctor");
+    expect(cap.errText()).toContain("Usage: mjolnir internal doctor");
   });
 
   it("exits 1 when the fixture firewall fails (empty fixtures dir)", () => {
@@ -184,7 +184,7 @@ describe("runDoctorCommand", () => {
 });
 
 describe("fix exit codes", () => {
-  it("exits 1 when a planned fix is refused (page.pause shares its line)", async () => {
+  it("leaves an advisory finding untouched in v7 (gate-set fixes only)", async () => {
     mkdirSync(join(dir, "e2e"), { recursive: true });
     writeFileSync(
       join(dir, "e2e", "pause.spec.ts"),
@@ -198,8 +198,7 @@ describe("fix exit codes", () => {
       ].join("\n"),
     );
     const cap = capture();
-    expect(await runFixCommand([dir], cap.io)).toBe(1);
-    expect(cap.text()).toContain("shares its line with other statements");
+    expect(await runFixCommand([dir], cap.io)).toBe(0);
     // The file must be untouched.
     expect(readFileSync(join(dir, "e2e", "pause.spec.ts"), "utf8")).toContain(
       "page.pause()",
@@ -212,7 +211,10 @@ describe("runScanCommand output options", () => {
     writeFindingSpec();
     const cap = capture();
     expect(
-      await runScanCommand([dir, "--width", "60", "--no-ascii"], cap.io),
+      await runScanCommand(
+        [dir, "--width", "60", "--no-ascii", "--gate", "error"],
+        cap.io,
+      ),
     ).toBe(1);
     expect(cap.text()).toContain("QA-PW-101");
   });
@@ -332,7 +334,10 @@ describe("changed-scope against a real git fixture", () => {
     makeBranchRepo();
     const cap = capture();
     expect(
-      await runScanCommand([dir, "--scope", "changed", "--json"], cap.io),
+      await runScanCommand(
+        [dir, "--scope", "changed", "--json", "--gate", "error"],
+        cap.io,
+      ),
     ).toBe(1);
     const result = JSON.parse(cap.text()) as {
       scope?: string;

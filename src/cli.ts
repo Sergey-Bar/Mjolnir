@@ -631,6 +631,7 @@ import { runCiAdapterCommand } from "./commands/ci-adapter.js";
 import {
   CLI_COMMAND_NAMES,
   INTERNAL_COMMAND_NAMES,
+  INTERNAL_COMMAND_NAMES_SET,
 } from "./engine/cli-command-names.js";
 import { runContractVerifyCommand } from "./commands/contract-verify.js";
 import { runShareCommand } from "./commands/share.js";
@@ -801,6 +802,24 @@ export async function main(
   const verb = argv[0] ?? "";
   const handler = Object.hasOwn(VERBS, verb) ? VERBS[verb] : undefined;
   if (handler) return await handler(argv.slice(1), io);
+  // Hidden compatibility bridge: a 6.x script that still calls `doctor` or
+  // `stats` keeps working, but the verb is not in the public surface, not in
+  // root help, and not part of the contract. The `internal` form is the one
+  // the documentation teaches.
+  if (INTERNAL_COMMAND_NAMES_SET.has(verb)) {
+    const internal = Object.hasOwn(INTERNAL_VERBS, verb)
+      ? INTERNAL_VERBS[verb]
+      : undefined;
+    if (internal) {
+      if (verb === "doctor" && argv.includes("--frameworks")) {
+        return runFrameworkMaturityCommand(
+          argv.slice(1).filter((a) => a !== "--frameworks"),
+          io,
+        );
+      }
+      return await internal(argv.slice(1), io);
+    }
+  }
   if (argv[0] === "mcp") {
     await runStdioTransport(process.stdin, process.stdout);
     return EXIT_CLEAN;

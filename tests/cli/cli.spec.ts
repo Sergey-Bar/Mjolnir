@@ -52,7 +52,10 @@ describe("parseArgs", () => {
 
   it("parses --scope changed and rejects unknown scope", () => {
     expect(parseArgs(["--scope", "changed"])?.scopeChanged).toBe(true);
-    expect(parseArgs(["--scope", "all"])).toBeNull();
+    const all = parseArgs(["--scope", "all"]);
+    expect(all?.scopeChanged).toBe(false);
+    expect(all?.scopeAll).toBe(true);
+    expect(parseArgs(["--scope", "yolo"])).toBeNull();
   });
 
   it("parses --max-duration in seconds", () => {
@@ -114,7 +117,7 @@ describe("runCiInstall", () => {
       "utf8",
     );
     expect(workflow).toContain(`uses: ${ACTION_REF}`);
-    expect(workflow).toContain("fail-on: none");
+    expect(workflow).toContain("gate: advisory");
     expect(workflow).toContain(
       "Advisory mode — findings are reported, never blocking.",
     );

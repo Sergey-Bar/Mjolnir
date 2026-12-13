@@ -7,7 +7,7 @@ contract enforces: **every external import in src/ must belong to the
 allowlist**, and the shipped surface (adapters, rules, flags, formats, exit
 codes) must match this document exactly.
 
-## Inventory: 309 files, 76448 LOC
+## Inventory: 309 files, 76481 LOC
 
 | Area              | Files | LOC   |
 | ----------------- | ----- | ----- |
@@ -15,7 +15,7 @@ codes) must match this document exactly.
 | src/engine        | 44    | 12493 |
 | src/commands      | 34    | 12141 |
 | src/v6            | 10    | 6221  |
-| src/(root)        | 8     | 4207  |
+| src/(root)        | 8     | 4233  |
 | src/reporter      | 15    | 4037  |
 | src/forensics     | 18    | 3355  |
 | src/certification | 6     | 2698  |
@@ -23,7 +23,7 @@ codes) must match this document exactly.
 | src/adapters      | 11    | 1814  |
 | src/discovery     | 10    | 1795  |
 | src/gaps          | 2     | 1390  |
-| src/integrations  | 7     | 1208  |
+| src/integrations  | 7     | 1215  |
 | src/brand         | 3     | 886   |
 | src/mcp           | 3     | 855   |
 | src/release       | 5     | 830   |

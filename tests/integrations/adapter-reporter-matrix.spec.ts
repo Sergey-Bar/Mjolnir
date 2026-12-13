@@ -41,6 +41,7 @@ describe("adapter→reporter matrix (one fixture, four surfaces)", () => {
       target: dir,
       json: true,
       verbose: false,
+      all: true,
       maxDurationMs: Number.POSITIVE_INFINITY,
       scopeChanged: false,
       format: "json",
@@ -78,7 +79,7 @@ describe("adapter→reporter matrix (one fixture, four surfaces)", () => {
       out: (...p: unknown[]) => cliOut.push(p.map(String).join(" ")),
       err: () => {},
     });
-    expect(cliCode).toBe(1); // PW-003 (extended, error) still gates; the deduped TEST-001 rides along at info/E0
+    expect(cliCode).toBe(0); // v7: a local run is advisory; --all is about coverage, not the gate
     const cliResult = JSON.parse(cliOut.join("\n")) as ScanResult;
     expect(cliResult.findings.some((f) => f.ruleId === "QA-TEST-001")).toBe(
       true,
@@ -95,6 +96,7 @@ describe("adapter→reporter matrix (one fixture, four surfaces)", () => {
       target: dir,
       json: true,
       verbose: false,
+      all: true,
       maxDurationMs: Number.POSITIVE_INFINITY,
       scopeChanged: false,
       format: "json",
@@ -153,6 +155,7 @@ describe("plugin flow integration", () => {
       target: dir,
       json: true,
       verbose: false,
+      all: true,
       maxDurationMs: Number.POSITIVE_INFINITY,
       scopeChanged: false,
       format: "json",
@@ -195,6 +198,7 @@ describe("plugin flow integration", () => {
       target: dir,
       json: true,
       verbose: false,
+      all: true,
       maxDurationMs: Number.POSITIVE_INFINITY,
       scopeChanged: false,
       format: "json",
@@ -254,6 +258,7 @@ describe("monorepo containment", () => {
       target: join(dir, "packages", "app"),
       json: true,
       verbose: false,
+      all: true,
       maxDurationMs: Number.POSITIVE_INFINITY,
       scopeChanged: false,
       format: "json",
@@ -301,6 +306,7 @@ describe("mutation guard: line-attrmbuted detectmon, not file-level nomse", () =
         target: dir,
         json: true,
         verbose: false,
+        all: true,
         maxDurationMs: Number.POSITIVE_INFINITY,
         scopeChanged: false,
         format: "json",
@@ -314,6 +320,7 @@ describe("mutation guard: line-attrmbuted detectmon, not file-level nomse", () =
         target: dir,
         json: true,
         verbose: false,
+        all: true,
         maxDurationMs: Number.POSITIVE_INFINITY,
         scopeChanged: false,
         format: "json",

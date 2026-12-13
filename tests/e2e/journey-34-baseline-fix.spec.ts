@@ -71,7 +71,7 @@ describe("E2E journey 3: baseline → resolve → ci verify", () => {
       // on the scan keeps the one exit code a reader already knows: capture
       // the debt and still be told about it.
       const base = runCli([dir, "--save-baseline", "--all"]);
-      expect(base.status).toBe(1); // the .only is an error-tier finding
+      expect(base.status).toBe(0); // v7: a local run is advisory; the baseline still captures
       expect(base.stdout).toContain("Captured");
       expect(existsSync(join(dir, ".mjolnir", "baseline.json"))).toBe(true);
 
@@ -120,31 +120,44 @@ describe("E2E journey 3: baseline → resolve → ci verify", () => {
   );
 });
 
-describe("E2E journey 4: fix flow", () => {
+describe("E2E journey 4: fix flow (gate-set CI)", () => {
+  const CI = [
+    "name: ci",
+    "on: [push]",
+    "jobs:",
+    "  t:",
+    "    runs-on: ubuntu-latest",
+    "    steps:",
+    "      - run: npm test | tee test.log",
+    "",
+  ].join("\n");
+
   it(
-    "fix --dry-run proves without writing; fix applies and the re-scan improves",
+    "fix --dry-run proves without writing; fix applies and the re-scan clears the finding",
     { timeout: 60_000 },
     () => {
-      writeSpec("focused.spec.ts", ONLY);
-      const before = runCli([dir, "--json"]);
-      const beforeScore = (JSON.parse(before.stdout) as { score: number })
-        .score;
+      mkdirSync(join(dir, ".github", "workflows"), { recursive: true });
+      writeFileSync(join(dir, ".github", "workflows", "ci.yml"), CI);
 
       const dry = runCli(["fix", dir, "--dry-run"]);
       expect(dry.stdout).toContain("planned");
-      expect(readFileSync(join(dir, "e2e", "focused.spec.ts"), "utf8")).toBe(
-        ONLY,
-      );
+      expect(
+        readFileSync(join(dir, ".github", "workflows", "ci.yml"), "utf8"),
+      ).toBe(CI);
 
       const applied = runCli(["fix", dir]);
       expect(applied.stdout).toContain("applied");
-      expect(readFileSync(join(dir, "e2e", "focused.spec.ts"), "utf8")).toBe(
-        FIXED,
+      const fixed = readFileSync(
+        join(dir, ".github", "workflows", "ci.yml"),
+        "utf8",
       );
+      expect(fixed).toContain("set -o pipefail");
 
       const after = runCli([dir, "--json"]);
-      const afterScore = (JSON.parse(after.stdout) as { score: number }).score;
-      expect(afterScore).toBeGreaterThan(beforeScore);
+      const findings = (
+        JSON.parse(after.stdout) as { findings: Array<{ ruleId: string }> }
+      ).findings;
+      expect(findings.some((f) => f.ruleId === "QA-CI-009")).toBe(false);
     },
   );
 
@@ -160,25 +173,14 @@ describe("E2E journey 4: fix flow", () => {
   );
 
   it(
-    "fix refuses a page.pause sharing its line and leaves the file untouched",
+    "fix leaves an advisory finding untouched (gate-set CI only)",
     { timeout: 60_000 },
     () => {
-      writeSpec(
-        "pause.spec.ts",
-        [
-          "import { test, expect } from '@playwright/test';",
-          "test('pause', async ({ page }) => {",
-          "  init(); page.pause(); doThing();",
-          "  await expect(page).toHaveURL('/a');",
-          "});",
-          "",
-        ].join("\n"),
-      );
+      writeSpec("focused.spec.ts", ONLY);
       const fix = runCli(["fix", dir]);
-      expect(fix.status).toBe(1);
-      expect(fix.stdout).toContain("shares its line");
-      expect(readFileSync(join(dir, "e2e", "pause.spec.ts"), "utf8")).toContain(
-        "page.pause()",
+      expect(fix.status).toBe(0);
+      expect(readFileSync(join(dir, "e2e", "focused.spec.ts"), "utf8")).toBe(
+        ONLY,
       );
     },
   );

@@ -336,7 +336,7 @@ describe.skipIf(process.env.npm_lifecycle_event === "prepublishOnly")(
         expect(out).toContain("Usage:");
       });
 
-      it("scanning a real fixture repo produces the documented score banner", () => {
+      it("scanning a real fixture repo produces the v7 first-run headline", () => {
         const fixtureDir = mkdtempSync(
           join(tmpdir(), "mjolnir-smoke-fixture-"),
         );
@@ -364,7 +364,9 @@ describe.skipIf(process.env.npm_lifecycle_event === "prepublishOnly")(
 
           // WI-5: the default surface is the Trust Report; accept either
           // the classic WORTHINESS banner or the Trust Report verdict.
-          expect(result).toMatch(/WORTHINESS|TRUST VERDICT|score/);
+          expect(result).toMatch(
+            /verification steps? in this repo cannot fail|No gate-set finding/,
+          );
         } finally {
           rmSync(fixtureDir, { recursive: true, force: true });
         }

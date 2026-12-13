@@ -3,7 +3,13 @@
  * handover, init, pw-report — plus main() dispatch of each.
  */
 
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -40,28 +46,33 @@ describe("runFixCommand", () => {
     expect(await runFixCommand(["--nope"], cap.io)).toBe(10);
   });
 
-  it("applies a safe fix and exits 0", async () => {
+  it("applies a gate-set CI fix and exits 0", async () => {
+    mkdirSync(join(dir, ".github", "workflows"), { recursive: true });
     writeFileSync(
-      join(dir, "focused.test.ts"),
-      "it.only('x', () => { expect(1).toBe(1); });\n",
+      join(dir, ".github", "workflows", "ci.yml"),
+      "jobs:\n  test:\n    steps:\n      - run: npm test | tee test.log\n",
     );
     const cap = capture();
     const code = await runFixCommand([dir], cap.io);
     expect(code).toBe(0);
-    expect(cap.text()).toContain("Remove `.only`");
-    expect(readFileSync(join(dir, "focused.test.ts"), "utf8")).not.toContain(
-      ".only",
-    );
+    expect(cap.text()).toContain("pipefail");
+    expect(
+      readFileSync(join(dir, ".github", "workflows", "ci.yml"), "utf8"),
+    ).toContain("set -o pipefail");
   });
 
   it("dry-run reports without writing", async () => {
-    writeFileSync(join(dir, "f.test.ts"), "it.only('x', () => {});\n");
+    mkdirSync(join(dir, ".github", "workflows"), { recursive: true });
+    const file = join(dir, ".github", "workflows", "ci.yml");
+    writeFileSync(
+      file,
+      "jobs:\n  test:\n    steps:\n      - run: npm test | tee test.log\n",
+    );
     const cap = capture();
     const code = await runFixCommand([dir, "--dry-run"], cap.io);
-    // Audit R-6: a successful dry run is a plan, not a failure — exit 0.
     expect(code).toBe(0);
     expect(cap.text()).toContain("planned");
-    expect(readFileSync(join(dir, "f.test.ts"), "utf8")).toContain(".only");
+    expect(readFileSync(file, "utf8")).not.toContain("set -o pipefail");
   });
 });
 

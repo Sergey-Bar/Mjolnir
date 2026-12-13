@@ -677,7 +677,14 @@ export async function runFixCommand(
     const invalid = validateScanTarget(target, io.err);
     if (invalid !== null) return invalid;
     const result = await runScan({ ...args, target }, scanNotices(io));
-    const fixes = planAndApplyFixes(result, target, { dryRun });
+    // v7: fix is a gate-set verb. An advisory finding is explained, not
+    // edited — a fix that changes code the gate never asked about is the
+    // tool acting on a claim it did not make.
+    const fixable = {
+      ...result,
+      findings: result.findings.filter((f) => f.gateEligible === true),
+    };
+    const fixes = planAndApplyFixes(fixable, target, { dryRun });
     io.out(renderFixReport(fixes, dryRun));
     // A fix plan built from a partial scan has not seen every file, so it
     // cannot report "nothing failed" as clean.

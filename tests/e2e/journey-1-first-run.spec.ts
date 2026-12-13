@@ -123,9 +123,11 @@ describe("E2E journey 1: first run from the packed tarball", () => {
       const { stdout, stderr, status } = runMjolnir([
         join(ROOT, "examples", "demo-repo"),
         "--json",
+        "--gate",
+        "error",
       ]);
       expect(stderr).toBe("");
-      expect(status).toBe(1); // findings >= error gate
+      expect(status).toBe(1); // explicit gate error
 
       const result = JSON.parse(stdout) as {
         schemaVersion: number;
@@ -143,7 +145,7 @@ describe("E2E journey 1: first run from the packed tarball", () => {
       };
       expect(result.schemaVersion).toBe(1);
       expect(result.partial).toBe(false);
-      expect(result.score).toBe(80);
+      expect(result.score).toBe(81);
       expect(result.testFileCount).toBeGreaterThan(0);
       expect(result.testDeclarationCount).toBeGreaterThan(0);
       expect(result.rawDeductions).toBeGreaterThan(0);
@@ -197,36 +199,31 @@ describe("E2E journey 1: first run from the packed tarball", () => {
       const { stdout, status } = runMjolnir([
         join(ROOT, "examples", "demo-repo"),
         "--ascii",
-        // WI-5: the default hero surface is now the Trust Report; the
-        // WORTHINESS banner lives on the --classic escape hatch.
+        "--gate",
+        "error",
         "--classic",
       ]);
       expect(status).toBe(1);
       expect(stdout).toContain("WORTHINESS");
-      expect(stdout).toMatch(/WORTHINESS\s+80\/100\s+WORTHY\b/);
+      expect(stdout).toMatch(/WORTHINESS\s+81\/100\s+WORTHY\b/);
       expect(stdout).not.toContain("NEEDS WORK");
     },
   );
 
   it(
-    "default terminal output is the Trust Report answering the five questions",
+    "default terminal output is the v7 first-run finding list",
     { timeout: 60_000 },
     () => {
       const { stdout, status } = runMjolnir([
         join(ROOT, "examples", "demo-repo"),
         "--ascii",
+        "--gate",
+        "error",
       ]);
       expect(status).toBe(1);
-      for (const section of [
-        "TRUST VERDICT",
-        "CONFIDENCE",
-        "WHY THIS VERDICT",
-        "TOP TRUST RISKS",
-        "NEXT ACTION",
-      ]) {
-        expect(stdout).toContain(section);
-      }
-      expect(stdout).toContain("mjolnir explain");
+      expect(stdout).toMatch(/verification steps? in this repo cannot fail/);
+      expect(stdout).toContain("measured FP");
+      expect(stdout).toContain("mjolnir ci install");
     },
   );
 
