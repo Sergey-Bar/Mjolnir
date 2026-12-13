@@ -38,10 +38,14 @@ const target = process.argv[2] ?? ROOT;
 const cli = process.argv[3] ?? join(ROOT, "dist", "cli.mjs");
 
 function scanOnce(label) {
-  const r = spawnSync(process.execPath, [cli, target, "--json"], {
-    encoding: "utf8",
-    maxBuffer: 256 * 1024 * 1024,
-  });
+  const r = spawnSync(
+    process.execPath,
+    [cli, target, "--json", "--max-duration", "180"],
+    {
+      encoding: "utf8",
+      maxBuffer: 256 * 1024 * 1024,
+    },
+  );
   // Exit 0 = clean scan, 1 = findings found — BOTH are successful scan
   // completions whose --json artifact is the object under test. Anything
   // else is a crash/usage error and fails the replay.

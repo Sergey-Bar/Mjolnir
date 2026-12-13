@@ -28,19 +28,27 @@
   "generatedAt": "2026-12-13",
   "identity": {
     "state": "RELEASE_CANDIDATE",
-    "baseSha": "17ee7f5e311761a8c1f46c4ec6a229ffcafabeee",
+    "baseSha": "e765ff34d0791763b14bb210fcab06e3ca297f31",
     "candidateSha": "2ed960732480f33fbe6564752ce0201040b91e03",
     "version": "7.0.0",
     "packageSha256": "b8a851cbc0e2b648e7916b99a9f4b69136aa5eb1898680836fbe6ed2d31f18ba",
     "lockfileSha256": "c40402c4ce1d5a2128ca2b5a58a11adeeb2e6c3f2f31af385f3ff1164c403d62",
-    "workingTreeSha256": "60776671272c5c501afe90927dbb282b0306f2f5a266b01d48bd1256c8fcf2a7",
-    "changedPathCount": 1,
+    "workingTreeSha256": "c331d201d2730ae1f733ac643ea29ba0d478b3dff1ea9c1bbc3d3be36238d088",
+    "changedPathCount": 3,
     "supportEnvelope": "self-hosted; hosted services require explicit consent and separate proof",
     "worktreeInventory": {
-      "changedPaths": [".github/workflows/ci.yml"],
+      "changedPaths": [
+        ".claude/commands/mjolnir.md",
+        ".github/workflows/ci.yml",
+        "scripts/scan-determinism-replay.mjs"
+      ],
       "untrackedPaths": []
     },
-    "dirtyFiles": [".github/workflows/ci.yml"]
+    "dirtyFiles": [
+      ".claude/commands/mjolnir.md",
+      ".github/workflows/ci.yml",
+      "scripts/scan-determinism-replay.mjs"
+    ]
   },
   "claimRegistry": {
     "path": "docs/claim-registry.json",
