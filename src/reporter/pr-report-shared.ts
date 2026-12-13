@@ -158,11 +158,11 @@ const REASON_PHRASES: ReadonlyArray<[prefix: string, phrase: string]> = [
   ["degraded:", "capability was lost to a swallowed error"],
   ["truncated:", "the scan was cut short"],
   // Not a failure of the run: the quarantine tier is withheld from every
-  // default scan, and `--include-warn` runs it. Said in words because the raw
+  // default scan, and `--all` runs it. Said in words because the raw
   // token reached every clean PR comment as "an unreported reason".
   [
     "coverage:quarantine:",
-    "quarantine-tier rule(s) withheld, as in every default scan (`--include-warn` runs them)",
+    "quarantine-tier rule(s) withheld, as in every default scan (`--all` runs them)",
   ],
 ];
 
@@ -539,7 +539,7 @@ export function renderUnifiedReport(
   if (withheld !== undefined && withheld > 0) {
     const applied = result.analysisStatus?.rulesApplied;
     lines.push(
-      `> ⚠️ **Rule coverage: ${withheld} of ${applied !== undefined ? applied + withheld : "the"} registered rules were withheld** (quarantine tier — not run in this scan). A clean result here is a clean result over the rules that ran, not over the whole registry.`,
+      `> ⚠️ **Rule coverage: ${withheld} of ${applied !== undefined ? applied + withheld : "the"} registered rules were withheld** (experimental, quarantine and retire-candidate rules are not run in a default scan). A clean result here is a clean result over the default surface; pass \`--all\` to run every rule.`,
     );
     lines.push("");
   }

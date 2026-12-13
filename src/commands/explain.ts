@@ -431,9 +431,7 @@ export function whatWouldChangeTheVerdict(r: QADoctorRule): string[] {
     "a documented suppression (mjolnir.config.json) lowers the finding count without claiming correctness",
   );
   if (effectiveTier(r) === "quarantine") {
-    changes.push(
-      "WARN-tier findings run only under --include-warn and never gate CI",
-    );
+    changes.push("WARN-tier findings run only under --all and never gate CI");
   }
   return changes;
 }

@@ -17,7 +17,7 @@ jobs:
       security-events: write
     steps:
       - uses: actions/checkout@v4
-      - run: npx mjolnir-qa@6.1.0 --format sarif > mjolnir.sarif
+      - run: npx mjolnir-qa@7.0.0 --format sarif > mjolnir.sarif
       # The scan exits 1 when it finds something, which is exactly when the
       # upload has to run.
       - uses: github/codeql-action/upload-sarif@v3
@@ -32,7 +32,7 @@ diff annotations:
 ```yaml
 mjolnir:
   image: node:22
-  script: npx --yes mjolnir-qa@6.1.0 . --scope changed --format codequality
+  script: npx --yes mjolnir-qa@7.0.0 . --scope changed --format codequality
     > gl-code-quality-report.json
   artifacts:
     reports:

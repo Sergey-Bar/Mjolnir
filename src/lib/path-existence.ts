@@ -116,7 +116,7 @@ export function backtickedPaths(markdown: string): string[] {
     // not a path), and a known source-ish extension or a directory shape.
     if (/\s/.test(span)) continue;
     if (!span.includes("/")) continue;
-    // Flags and options render in backticks too (`--strict`, `-t name`).
+    // Flags and options render in backticks too (`--all`, `-t name`).
     if (span.startsWith("-")) continue;
     // A glob describes a set of files; there is no single path to check.
     if (/[*?[\]{}]/.test(span)) continue;

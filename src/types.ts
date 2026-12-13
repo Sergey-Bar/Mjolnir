@@ -206,6 +206,16 @@ export interface Finding {
   /** Classified (TP+FP) verdicts behind `measuredFpRate`. */
   measuredFpN?: number;
   /**
+   * v7 gate membership: true only when this rule is in the committed gate
+   * set (`src/rules/gate-set.generated.ts`). A gate-eligible finding is the
+   * only kind that can block a v7 CI run. Additive within schemaVersion 1.
+   */
+  gateEligible?: boolean;
+  /** Alias of `measuredFpRate` under the v7 field name. Additive. */
+  measuredFp?: number;
+  /** Alias of `measuredFpN` under the v7 field name. Additive. */
+  sampleSize?: number;
+  /**
    * Detector revision of the rule that produced this finding, stamped
    * from the registry at scan time (blueprint §13, G-16). Identity
    * participates: "same ruleId, different detectorRevision" is formally
@@ -438,6 +448,11 @@ export interface CandidateBinding {
 
 export interface ScanResult {
   schemaVersion: typeof SCHEMA_VERSION;
+  /**
+   * The gate-set predicate version the run was judged against. A consumer that
+   * stored a v6 report knows which rules could have blocked. Additive.
+   */
+  gateSetVersion?: string;
   /** False when budget expired or files were skipped (§18.3). */
   partial: boolean;
   /** null when no tests found — never fake 100 (R2 empty-state rule). */
@@ -565,7 +580,7 @@ export interface ScanResult {
      * SARIF `executionSuccessful` and generated-CI gating read. A rule
      * removed from the set before the walk started never ran, so nothing
      * about it was lost mid-run — and folding it into `partial` would make
-     * every ordinary non-`--strict` scan exit 2, at which point nobody
+     * every ordinary non-`--all` scan exit 2, at which point nobody
      * reads the field.
      *
      * `PARTIAL` means at least one quarantined rule was withheld. It is the

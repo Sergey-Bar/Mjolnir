@@ -1,5 +1,5 @@
 /**
- * `mjolnir share` — React Doctor's proof loop, without its server.
+ * `mjolnir internal share` — React Doctor's proof loop, without its server.
  *
  * One scan, one self-contained HTML file you can attach to a PR, paste into an
  * issue, or hand to someone who has never installed anything. There is no
@@ -243,7 +243,7 @@ export interface ShareOptions {
 }
 
 /**
- * `mjolnir share [target] [--out <path>]`
+ * `mjolnir internal share [target] [--out <path>]`
  *
  * Scans, writes one HTML file, prints the path. The scan runs with
  * `json: true` because the artifact is a rendering of the canonical result —
@@ -261,7 +261,7 @@ export async function runShareCommand(
     if (a === "--out") {
       const v = argv[++i];
       if (v === undefined || v.length === 0) {
-        io.err("mjolnir share: --out needs a file path.");
+        io.err("mjolnir internal share: --out needs a file path.");
         return 10;
       }
       out = v;
@@ -269,25 +269,25 @@ export async function runShareCommand(
       const v = Number(argv[++i]);
       if (!Number.isFinite(v) || v <= 0) {
         io.err(
-          "mjolnir share: --max-duration needs a positive number of seconds.",
+          "mjolnir internal share: --max-duration needs a positive number of seconds.",
         );
         return 10;
       }
       maxDurationMs = v * 1000;
     } else if (a === "--help" || a === "-h") {
       io.out(
-        "Usage: mjolnir share [target] [--out <file>] [--max-duration <sec>]\n\n" +
+        "Usage: mjolnir internal share [target] [--out <file>] [--max-duration <sec>]\n\n" +
           "Writes one self-contained HTML trust report. No server, no upload,\n" +
           "no network. Same scan semantics as `mjolnir <target>`.",
       );
       return 0;
     } else if (a.startsWith("-")) {
-      io.err(`mjolnir share: unknown flag "${a}".`);
+      io.err(`mjolnir internal share: unknown flag "${a}".`);
       return 10;
     } else if (target === "." && i === 0) {
       target = a;
     } else {
-      io.err(`mjolnir share: unexpected argument "${a}".`);
+      io.err(`mjolnir internal share: unexpected argument "${a}".`);
       return 10;
     }
   }
@@ -315,7 +315,7 @@ export async function runShareCommand(
     );
     return 0;
   } catch (err) {
-    io.err(`mjolnir share: ${errorMessage(err)}`);
+    io.err(`mjolnir internal share: ${errorMessage(err)}`);
     return 20;
   }
 }

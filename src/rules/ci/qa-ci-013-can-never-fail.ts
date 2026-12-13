@@ -18,7 +18,7 @@
  * Together the two rules cover the master plan's full can-never-fail list.
  *
  * BORN QUARANTINE (§15.5): unmeasured rules can never default into scans —
- * this rule surfaces only under --strict until corpus-measured.
+ * this rule surfaces only under --all until corpus-measured.
  */
 
 import { defineRule } from "../rule.js";
@@ -72,7 +72,7 @@ export const canNeverFailGate = defineRule({
     "Azure condition/enabled semantics on the parsed pipeline AST",
   introduced: "1.1.0",
 
-  // BORN QUARANTINE (§15.5): ships opt-in via --strict until the corpus
+  // BORN QUARANTINE (§15.5): ships opt-in via --all until the corpus
   // measurement proves its FP envelope. Never silent-core.
   tier: "quarantine",
   run(ctx) {

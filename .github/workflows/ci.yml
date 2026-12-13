@@ -196,7 +196,7 @@ jobs:
         working-directory: site
         run: npm ci
       # The ROOT dependencies too. `npm run doctor` below is
-      # `node dist/cli.mjs doctor && npm --prefix site run doctor` — the
+      # `node dist/cli.mjs internal doctor && npm --prefix site run doctor` — the
       # self-audit plus the site doctor — and this job previously installed only
       # the site's, so the step died with `sh: 1: tsdown: not found` when it
       # tried to build. Pre-existing on main.
@@ -386,10 +386,10 @@ jobs:
       # arms, so the step above already runs it. A second bare call repeated
       # all four.
       - name: Doctor self-audit gate (exit 0 = all checks pass)
-        run: node dist/cli.mjs doctor . --json > doctor-report.json
+        run: node dist/cli.mjs internal doctor . --json > doctor-report.json
       - name: G5 determinism self-verify (second run must be byte-identical)
         run: |
-          node dist/cli.mjs doctor . --json > /tmp/doctor-report-2.json
+          node dist/cli.mjs internal doctor . --json > /tmp/doctor-report-2.json
           if diff doctor-report.json /tmp/doctor-report-2.json; then
             echo "doctor --json: byte-identical across runs ✓"
           else
@@ -484,6 +484,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Gate precision (FP ceiling, Wilson baseline, holdout)
+        run: npm run gate:precision
+      - name: Action smoke (offline contract)
+        run: npm run build && npm run action:smoke
       - name: Regenerate docs, COUNT-LOCK table and golden lock
         run: |
           npm run docs:regen

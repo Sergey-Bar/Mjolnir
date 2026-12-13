@@ -122,10 +122,7 @@ describe("version surface envelope", () => {
       UNPUBLISHED_WORKING,
       {
         ...surfaces,
-        "README.md": (surfaces["README.md"] ?? "").replace(
-          `mjolnir-qa@${publishedStable}`,
-          `mjolnir-qa@${UNPUBLISHED_WORKING}`,
-        ),
+        "README.md": `install with npx mjolnir-qa@${UNPUBLISHED_WORKING}`,
       },
       publishedStable,
     );

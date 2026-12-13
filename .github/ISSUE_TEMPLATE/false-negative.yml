@@ -1,0 +1,52 @@
+name: False negative
+description: A verification step that cannot fail but Mjölnir did not report
+title: "[FN] "
+labels: ["false-negative", "precision"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A false negative is the failure this project exists to prevent. Please
+        include the smallest public example you can share. Do not paste private
+        source; a redacted snippet is enough to classify the pattern.
+  - type: input
+    id: rule
+    attributes:
+      label: Rule you expected (if known)
+      placeholder: "QA-CI-009"
+  - type: input
+    id: path
+    attributes:
+      label: Path and line
+      placeholder: ".github/workflows/ci.yml:18"
+    validations:
+      required: true
+  - type: textarea
+    id: snippet
+    attributes:
+      label: Redacted snippet
+      description: The line or block that stays green no matter what.
+      render: yaml
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Mjölnir version
+      placeholder: "7.0.0 or 6.1.0"
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why this cannot fail
+      description: What failure does this pattern hide?
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Consent
+      options:
+        - label: This snippet is public or redacted and may be added to the test corpus.
+          required: false

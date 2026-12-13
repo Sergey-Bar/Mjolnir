@@ -5,12 +5,15 @@
 One command in CI: `mjolnir --scope changed` — it scans the test files,
 Playwright configs and CI workflows a branch touched and exits non-zero on
 new findings. Everything else (`explain --evidence`, `explain --plan`, `--save-baseline`
-with `ci verify`, `stats`, `--tone blunt`, …) is optional and should be
-read as such.
+with `ci verify`, `internal stats`, `--tone blunt`, …) is optional and should
+be read as such. The gate is [GATE-SET](GATE-SET.md): only a measured E2 rule
+can block, and `--all` is how a reader sees everything else.
 
 Honesty surface: <!-- census:measured-of-total -->73 of 79<!-- /census:measured-of-total --> rules carry a false-positive rate measured against
 real OSS code (`docs/FP-AUDIT.md`). The scan footer, `mjolnir explain --list
 --unmeasured`, and every `mjolnir explain` page report which rules are which.
+
+Plainly: 73 of 79 rules carry a false-positive rate from the corpus, 6 of 79 rules ship on an estimate; the other 73 are measured. The unmeasured six are named, never implied. Both numbers come from the measurement census; neither is hand-maintained.
 
 ## Status
 

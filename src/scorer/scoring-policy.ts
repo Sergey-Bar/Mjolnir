@@ -2,8 +2,8 @@
  * `mjolnir scan --policy` — the scoring policy, as the code states it.
  *
  * The plan's §3 maps the `policy` verb to a flag on `scan`, which is right
- * for a view and wrong for a verb with subcommands: `mjolnir policy init` and
- * `mjolnir policy validate` manage `mjolnir.policy.json`, a file that gates
+ * for a view and wrong for a verb with subcommands: `mjolnir internal policy init` and
+ * `mjolnir internal policy validate` manage `mjolnir.policy.json`, a file that gates
  * CI, and folding them into a flag would lose both. This renders the OTHER
  * thing "policy" can mean — the scoring table, the deductions, the ceilings —
  * which is what the report claims and what a reader has to be able to check.

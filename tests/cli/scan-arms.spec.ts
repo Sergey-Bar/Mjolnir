@@ -79,7 +79,7 @@ async function scanJson(
 }
 
 describe("plugin tier enforcement", () => {
-  it("caps quarantine-tier plugin findings to info/E0 even at severity error (--strict; non-strict excludes plugin quarantine rules exactly like core ones — §18 unified the filter)", async () => {
+  it("caps quarantine-tier plugin findings to info/E0 even at severity error (--all; non-strict excludes plugin quarantine rules exactly like core ones — §18 unified the filter)", async () => {
     writePlugin("good-plugin", ACME_TIERED_RULE);
     writeFileSync(
       join(dir, "mjolnir.config.json"),
@@ -91,7 +91,7 @@ describe("plugin tier enforcement", () => {
       "it('a', () => { expect(1 + 1).toBe(2); });\n",
     );
     const { code, result } = await scanJson(undefined, [
-      "--strict",
+      "--all",
       "--enable-plugins",
     ]);
     const acme = result.findings.find((f) => f.ruleId === "QA-ACME-001");

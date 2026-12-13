@@ -1,5 +1,5 @@
 /**
- * `mjolnir analyze --cross-file` — Cross-File Analysis (SDET-7).
+ * `mjolnir internal analyze --cross-file` — Cross-File Analysis (SDET-7).
  *
  * Detects patterns across multiple files: shared imports,
  * duplicated code blocks, circular dependencies, and shared
@@ -45,21 +45,21 @@ export function runAnalyzeCommand(
 ): number {
   // Flag-parity with every other subcommand: `analyze` accepts only
   // `--cross-file` and an optional path. A flag-shaped arg is a typo, and
-  // silently ignoring it made `mjolnir analyze --bogus` print the
+  // silently ignoring it made `mjolnir internal analyze --bogus` print the
   // "use --cross-file" hint and exit 0 — a command that looked like it ran
   // and did nothing. Same rule, same reason as `doctor`.
   const unknownFlags = argv.filter(
     (a) => a.startsWith("-") && a !== "--cross-file",
   );
   if (unknownFlags.length > 0) {
-    io.err("Usage: mjolnir analyze [path] --cross-file");
+    io.err("Usage: mjolnir internal analyze [path] --cross-file");
     return EXIT_USAGE;
   }
   const target = argv.find((a) => !a.startsWith("-")) ?? ".";
   const crossFile = argv.includes("--cross-file");
 
   if (!existsSync(target)) {
-    io.err(`mjolnir analyze: target does not exist: ${target}`);
+    io.err(`mjolnir internal analyze: target does not exist: ${target}`);
     return EXIT_USAGE;
   }
 
@@ -196,7 +196,7 @@ export function runAnalyzeCommand(
 
     if (limited) {
       io.err(
-        "mjolnir analyze: resource limit reached; cross-file analysis is partial",
+        "mjolnir internal analyze: resource limit reached; cross-file analysis is partial",
       );
       return EXIT_PARTIAL;
     }

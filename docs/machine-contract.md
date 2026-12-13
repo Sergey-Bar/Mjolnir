@@ -29,6 +29,11 @@ reconstruct semantics.
   answers "did a rule fail", `completeness.coverageState` answers "were
   rules present"; neither substitutes for the other.
 - `summary.advisory` findings (E0) are advisory — reported, never gating.
+- `gateEligible` is the v7 blocking bit: true only for a committed gate-set
+  rule. A finding with `gateEligible: false` never fails a build, whatever its
+  severity. `measuredFp` and `sampleSize` are the measured evidence behind it;
+  both are absent for an unmeasured rule. `gateSetVersion` names the predicate
+  that judged the run.
 - `score` is a measurement, not a contract.
 - `trustSummary` is the scan's trust MEASUREMENT (docs/SCORING.md):
   `confidence` is ceiling-capped by the disclosed incompleteness

@@ -1,5 +1,5 @@
 /**
- * `mjolnir install` — instruction-surface installer (agent-handoff
+ * `mjolnir internal install` — instruction-surface installer (agent-handoff
  * plan M4).
  *
  * Directory probes detect INSTRUCTION SURFACES, not agents: the probe
@@ -260,7 +260,7 @@ export function executeInstall(entries: InstallPlanEntry[]): number {
 
 /**
  * Testable install command core. Returns the process exit code.
- * `mjolnir install [--dry-run] [--force]` — probes the given cwd
+ * `mjolnir internal install [--dry-run] [--force]` — probes the given cwd
  * (production default: process.cwd()).
  */
 export function runInstallCommand(
@@ -308,7 +308,7 @@ export function runInstallCommand(
   let refused = false;
   for (const e of entries) {
     if (e.action === "refuse") {
-      io.err(`mjolnir install: refusing ${e.file} — ${e.reason}`);
+      io.err(`mjolnir internal install: refusing ${e.file} — ${e.reason}`);
       refused = true;
       continue;
     }
@@ -343,7 +343,7 @@ export function runInstallCommand(
 }
 
 function usageMessageFor(token: string): string {
-  return `mjolnir install: unknown argument "${token}" — supported: --dry-run, --force`;
+  return `mjolnir internal install: unknown argument "${token}" — supported: --dry-run, --force`;
 }
 
 const HOOK_MARKER_OPEN = "# mjolnir:managed pre-commit (non-blocking)";

@@ -182,7 +182,7 @@ describe("--staged end-to-end", () => {
 
     const cap = capture();
     const code = await runScanCommand(
-      [repo, "--json", "--staged", "--strict"],
+      [repo, "--json", "--staged", "--all"],
       cap.io,
     );
     expect([0, 1]).toContain(code);

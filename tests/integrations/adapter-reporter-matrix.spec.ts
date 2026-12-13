@@ -74,7 +74,7 @@ describe("adapter→reporter matrix (one fixture, four surfaces)", () => {
 
     // CLI surface agrees (in-process scan command, same pipeline).
     const cliOut: string[] = [];
-    const cliCode = await runScanCommand([dir, "--json", "--strict"], {
+    const cliCode = await runScanCommand([dir, "--json", "--all"], {
       out: (...p: unknown[]) => cliOut.push(p.map(String).join(" ")),
       err: () => {},
     });

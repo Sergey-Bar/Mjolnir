@@ -170,10 +170,149 @@ function replaceInCode(
   return { text: out, changed: true };
 }
 
+/** Delete the first line matching the construct this fix removes. */
+function removeFirstLineMatching(
+  text: string,
+  pattern: RegExp,
+  description: string,
+): { text: string; changed: boolean; refused?: string } {
+  const lines = text.split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    if (!pattern.test(lines[i] ?? "")) continue;
+    lines.splice(i, 1);
+    return { text: lines.join("\n"), changed: true };
+  }
+  return {
+    text,
+    changed: false,
+    refused: `no ${description} was found`,
+  };
+}
+/**
+ * Add `set -o pipefail` to the first piped verification command that lacks it.
+ *
+ * The finding's line is REPORTING information, not an edit address: the CI
+ * rule resolves a job, and more than one finding can carry the job's start
+ * line. Searching content makes the edit idempotent and lets a batch of three
+ * findings on one workflow fix three distinct commands.
+ */
+function addPipefail(text: string): {
+  text: string;
+  changed: boolean;
+  refused?: string;
+} {
+  const lines = text.split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i] ?? "";
+    if (!/\|\s*(?:tee|cat|sed|awk)\b/.test(line)) continue;
+    if (/\bset\s+-o\s+pipefail\b/.test(line)) continue;
+    if (/^\s*#/.test(line)) continue;
+    if (/^\s*-\s*run\s*:\s*/.test(line)) {
+      lines[i] = line.replace(/^(\s*-\s*run\s*:\s*)/, "$1set -o pipefail; ");
+      return { text: lines.join("\n"), changed: true };
+    }
+    // A block run may already carry pipefail on a preceding line.
+    let already = false;
+    for (let j = i - 1; j >= 0; j--) {
+      const prev = lines[j] ?? "";
+      if (/\brun\s*:\s*[|>]/.test(prev)) break;
+      if (/\bset\s+-o\s+pipefail\b/.test(prev)) {
+        already = true;
+        break;
+      }
+    }
+    if (already) continue;
+    const indent = /^\s*/.exec(line)?.[0] ?? "";
+    lines.splice(i, 0, `${indent}set -o pipefail`);
+    return { text: lines.join("\n"), changed: true };
+  }
+  return {
+    text,
+    changed: false,
+    refused: "no piped verification command without pipefail was found",
+  };
+}
+
+/** Replace the first `; ` sequencing a verification command with ` && `. */
+function sequenceWithAnd(text: string): {
+  text: string;
+  changed: boolean;
+  refused?: string;
+} {
+  const lines = text.split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i] ?? "";
+    if (!/;\s/.test(line)) continue;
+    if (/set\s+-o\s+pipefail/.test(line)) continue;
+    if (
+      // eslint-disable-next-line security/detect-unsafe-regex -- bounded literal alternation, no nested quantifier
+      !/\b(?:(?:npm|yarn|pnpm)\s+(?:run\s+)?test|jest|vitest|pytest|mocha|playwright\s+test)\b/.test(
+        line,
+      )
+    )
+      continue;
+    lines[i] = line.replace(/;\s*/g, " && ");
+    return { text: lines.join("\n"), changed: true };
+  }
+  return {
+    text,
+    changed: false,
+    refused: "no sequenced verification command was found",
+  };
+}
+
 /** Build the safe-fix edit for a finding, or null when not auto-fixable. */
 export function planFix(finding: Finding): FixEdit | null {
   const lang = langForFile(finding.file);
   switch (finding.ruleId) {
+    case "QA-CI-001":
+      return {
+        ruleId: finding.ruleId,
+        file: finding.file,
+        line: finding.line,
+        description:
+          "Remove `continue-on-error: true` from the verification gate",
+        apply: (text) =>
+          removeFirstLineMatching(
+            text,
+            /continue-on-error\s*:\s*true/i,
+            "continue-on-error",
+          ),
+      };
+    case "QA-CI-002":
+      return {
+        ruleId: finding.ruleId,
+        file: finding.file,
+        line: finding.line,
+        description: "Remove `|| true` from the verification command",
+        apply: (text) => {
+          const lines = text.split("\n");
+          for (let i = 0; i < lines.length; i++) {
+            const line = lines[i] ?? "";
+            if (!/\|\|\s*true\b/.test(line)) continue;
+            lines[i] = line.replace(/\s*\|\|\s*true\b/g, "");
+            return { text: lines.join("\n"), changed: true };
+          }
+          return {
+            text,
+            changed: false,
+            refused: "no `|| true` was found",
+          };
+        },
+      };
+    case "QA-CI-009":
+      return {
+        ruleId: finding.ruleId,
+        file: finding.file,
+        line: finding.line,
+        description: /pipefail/i.test(finding.message)
+          ? "Add `set -o pipefail` to the piped verification command"
+          : "Make the sequenced verification command propagate failure (`&&`)",
+        apply: (text) =>
+          /pipefail/i.test(finding.message)
+            ? addPipefail(text)
+            : sequenceWithAnd(text),
+      };
     case "QA-TEST-001":
     case "QA-PW-003":
       // `.only` removal — but only for the .only variant, not page.pause.

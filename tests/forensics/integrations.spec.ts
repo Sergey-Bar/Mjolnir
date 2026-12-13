@@ -28,12 +28,11 @@ describe("ciInstall", () => {
     expect(existsSync(res.written)).toBe(true);
     const text = readFileSync(res.written, "utf8");
     expect(text).toContain("name: Mjölnir");
-    // Action-based by default (P1): the root action.yml, fail-on none.
+    // Action-based v7: the root action.yml owns the gate.
     expect(text).toContain(`uses: ${ACTION_REF}`);
-    expect(text).toContain("fail-on: none");
-    expect(text).toContain(
-      "Advisory mode — findings are reported, never blocking.",
-    );
+    expect(text).toContain("gate: advisory");
+    expect(text).toContain("scope: changed");
+    expect(text).toContain('comment: "true"');
     expect(text).not.toMatch(/\$\{gate\}/); // no raw interpolation leaks
   });
 
@@ -43,16 +42,15 @@ describe("ciInstall", () => {
     expect(res.existed).toBe(true);
     expect(res.refused).toBe(false);
     const text = readFileSync(res.written, "utf8");
-    // The action template carries the gate via `fail-on: error` and the
-    // standalone gate script (defense-in-depth read) is still exercised
-    // by generated-artifacts-validity's executed-gate cases.
-    expect(text).toContain("fail-on: error");
+    // The v7 action template carries the gate as an action INPUT; the action
+    // itself fails closed on blocked/inconclusive.
+    expect(text).toContain("gate: error");
     expect(text).toContain(`uses: ${ACTION_REF}`);
   });
 
   it("renders warning gate (action template)", () => {
     const res = ciInstall(dir, "warning");
-    expect(readFileSync(res.written, "utf8")).toContain("fail-on: warning");
+    expect(readFileSync(res.written, "utf8")).toContain("gate: warning");
   });
 
   it("--no-action keeps the plain-npx template with the inline gate", () => {

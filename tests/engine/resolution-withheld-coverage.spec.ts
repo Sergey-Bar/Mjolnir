@@ -4,7 +4,7 @@
  * §15's invariant is that a finding disappearing from a subsequent scan must
  * not automatically be read as "fixed". That invariant had a hole exactly the
  * size of the quarantine filter: a quarantined rule's finding vanished from
- * every non-`--strict` scan because the DETECTOR never ran, and the scan
+ * every non-`--all` scan because the DETECTOR never ran, and the scan
  * reported a smaller rule set with nothing naming the difference. The count
  * was known (`rulesWithheld`) and could not be used — resolution decides one
  * finding at a time and needs to know which rules.
@@ -89,7 +89,7 @@ describe("resolution vs withheld rules", () => {
   });
 
   it("still resolves it when the scan was strict and the rule ran", () => {
-    // `--strict` withholds nothing, so the same disappearance IS a fix. If
+    // `--all` withholds nothing, so the same disappearance IS a fix. If
     // this arm regressed the other way the fix would be worthless; if the
     // fix were over-broad the product would be unable to prove anything.
     const current = scan([], {

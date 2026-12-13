@@ -1,39 +1,19 @@
-# Marketplace-grade composite action (product-gap-remediation master
-# plan P1.1, plan .kilo/plans/1788853205786). Lives at the repo ROOT
-# because GitHub Actions Marketplace requires it there — a conscious,
-# documented amendment to the repo's root contract
-# (tests/contract/repo-hygiene.spec.ts), never a silent one.
+# Mjölnir — the v7 PR gate.
 #
-# Consumers pin a MAJOR tag — `uses: Sergey-Bar/Mjolnir@v<major>`, where the
-# major is that of `publishedStable` in package.json. The separate
-# action-tags workflow moves that tag only after a stable, non-RC release, and
-# derives the major from the tag being pushed; a hardcoded number here is
-# exactly the defect that comment used to be, because a reader pinned a major
-# that no ref existed for. Scanning runs through the published npm package
-# (`npx mjolnir-qa@…`), never an `npm ci` of this repo — the action must work
-# for consumers, not contributors.
+# The product promise is one sentence: find verification that cannot fail.
+# This Action turns that sentence into a check that is safe to adopt on a
+# legacy repository: it scans the CHANGED surface, blocks only findings whose
+# rule is in the committed gate set (E2, high confidence, measured FP <= 10%,
+# n >= 10, complete fixture quad), and never fails on pre-existing debt.
 #
-# SARIF upload: the optional `upload-sarif` input (default true) wires
-# `github/codeql-action/upload-sarif` after the scan, so findings land in
-# the Security tab. It requires `permissions: security-events: write` —
-# consumers grant that in their own workflow; a composite action cannot
-# escalate its caller's permissions by design.
-#
-# Event-data safety (audit S-5, the repo's own QA-CI rule): every input
-# reaches the shell through `env:`, never by interpolation into a `run:`
-# body.
-name: "Mjölnir — verification trust scan"
+# A passing run is not a claim that the whole repository is clean. It is the
+# narrower, honest claim the product sells: this PR does not ADD verification
+# that cannot fail.
+name: "Mjölnir — find verification that cannot fail"
 description: >-
-  Scan your test suites, Playwright configs, and CI workflows for tests
-  that cannot fail and pipelines that cannot go red. Produces a trust
-  score with evidence for every point. SARIF output for GitHub Code
-  Scanning. PR comments with actionable findings. Measured
-  false-positive rates where corpus evidence exists; unmeasured rules are
-  labeled explicitly.
-  **Breaking in v6:** a scan that did not finish (exit 2) now fails the job
-  by default. A run that reached only some of your files has proven nothing
-  about the rest. Set `fail-on-partial: false` for an advisory run.
-
+  Blocks only NEW gate-set findings on changed lines. Every finding carries a
+  measured false-positive rate and a sample size. A partial scan is
+  inconclusive and never reads as green.
 branding:
   icon: "shield"
   color: "blue"
@@ -43,361 +23,213 @@ inputs:
     description: "Repository path to scan"
     required: false
     default: "."
+  gate:
+    description: >-
+      ci | error | warning | advisory | none. `ci` (default) blocks gate-set
+      findings; advisory reports without failing.
+    required: false
+    default: "ci"
   scope:
-    description: "'all' (default) or 'changed' — only what this branch touched"
+    description: "'changed' (default) or 'all'"
     required: false
-    default: "all"
-  strict:
-    description: "Include quarantine-tier rules in the scan (--include-warn)"
-    required: false
-    default: "false"
-  format:
-    description: "Output format: terminal, json, sarif, codequality, or mermaid"
-    required: false
-    default: "terminal"
-  fail-on:
-    description: >-
-      Exit-status gate: error (default, block on error findings), warning
-      (block on warnings and errors), or none (advisory)
-    required: false
-    default: "error"
-  node-version:
-    description: "Node.js version to run the scan with"
-    required: false
-    default: "22.18"
-  version:
-    description: >-
-      Exact mjolnir-qa npm version to run. Defaults to the last PUBLISHED
-      stable release — not the working candidate, which does not exist on the
-      registry while it is a release candidate. Override only with another
-      published exact version.
-    required: false
-    default: "6.1.0"
-  upload-sarif:
-    description: >-
-      Upload SARIF to GitHub Code Scanning (requires security-events:
-      write permission). Ignored unless format is sarif.
+    default: "changed"
+  comment:
+    description: "Post or update the PR comment (pull_request events only)"
     required: false
     default: "true"
   annotations:
-    description: >-
-      Emit the scan's findings as GitHub annotations plus a step summary
-      (from the saved --json report). Runs a lightweight JSON capture
-      scan when the primary format is not json.
+    description: "Emit findings as GitHub annotations and a step summary"
     required: false
     default: "true"
-  pr-comment:
-    description: >-
-      Post/update the Trust Report as a PR comment (pull_request events
-      only; one comment per PR — upserted by marker). Requires the
-      job to grant contents: read and pull-requests: write. Runs a
-      lightweight JSON capture scan when the primary format is not json.
-    required: false
-    default: "true"
-  trust-artifact:
-    description: >-
-      Opt-in upload of the generated unified PR report and raw JSON. Raw JSON
-      may contain source paths and should not be uploaded by default.
+  sarif:
+    description: "Write and upload SARIF to GitHub Code Scanning"
     required: false
     default: "false"
-  fail-on-partial:
-    description: >-
-      Fail the job when the scan is inconclusive (exit 2). Default: true —
-      a scan that did not finish has not found nothing, so it must not read
-      as green. Set to false only for advisory runs, where a warning is the
-      intended outcome.
+  version:
+    description: "mjolnir-qa major or exact version to run"
+    required: false
+    # The release task bumps this to 7.0.0 with the package version. Until the
+    # tag exists on npm, the Action must default to the published stable or
+    # every consumer gets a 404 (the gate in check-claim-registry enforces it).
+    default: "7.0.0"
+  baseline:
+    description: "Use .mjolnir/baseline.json to report RESOLVED vs NEW"
     required: false
     default: "true"
 
 outputs:
-  # Output names use underscores, never hyphens. In an expression
-  # `${{ steps.x.outputs.some-name }}` is parsed as SUBTRACTION
-  # (`outputs.some` minus `name`), evaluates to 0, and makes every consuming
-  # gate unfailable. A hyphenated output name is not merely awkward, it is
-  # unreadable — which is how a gate that can never fail gets shipped.
-  exit_code:
-    description: "The scan's exit code (0 clean · 1 findings at gate · 2 inconclusive)"
-    value: ${{ steps.scan.outputs.exit }}
-  findings:
-    description: "Finding count from the JSON report (format: json only, else empty)"
-    value: ${{ steps.scan.outputs.findings }}
-  # Underscore, never hyphen: a hyphenated name is unreadable in an
-  # expression (`outputs.sarif` minus `file` evaluates to 0), so every
-  # consumer of it silently takes the false branch.
-  sarif_file:
-    description: "Path of the SARIF report when format is sarif, else empty"
-    value: ${{ steps.scan.outputs.sarif_file }}
-  trust_report_file:
-    description: "Path of the generated unified PR report (mjolnir-comment.md)"
-    value: ${{ steps.pr-report.outputs.file }}
+  # Output names use underscores. In `${{ steps.x.outputs.gate-findings }}`
+  # the hyphen parses as subtraction and evaluates to 0, which is how a gate
+  # that can never fail gets shipped.
+  verdict:
+    description: "clean | blocked | inconclusive"
+    value: ${{ steps.verdict.outputs.verdict }}
+  gate_findings:
+    description: "Number of gate-set findings in this run"
+    value: ${{ steps.verdict.outputs.gate_findings }}
+  comment_url:
+    description: "URL of the posted PR comment, when one was posted"
+    value: ${{ steps.comment.outputs.url }}
 
 runs:
   using: "composite"
   steps:
     - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
       with:
-        node-version: ${{ inputs.node-version }}
+        node-version: "22.18"
 
     - name: Validate inputs
       shell: bash
       env:
+        MJ_GATE: ${{ inputs.gate }}
         MJ_SCOPE: ${{ inputs.scope }}
-        MJ_FAIL_ON: ${{ inputs.fail-on }}
-        MJ_FORMAT: ${{ inputs.format }}
-        MJ_STRICT: ${{ inputs.strict }}
+        MJ_VERSION: ${{ inputs.version }}
+        MJ_COMMENT: ${{ inputs.comment }}
         MJ_ANNOTATIONS: ${{ inputs.annotations }}
-        MJ_PR_COMMENT: ${{ inputs.pr-comment }}
-        MJ_TRUST_ARTIFACT: ${{ inputs.trust-artifact }}
-        MJ_FAIL_ON_PARTIAL: ${{ inputs.fail-on-partial }}
-        MJ_VERSION: ${{ inputs.version }}
+        MJ_SARIF: ${{ inputs.sarif }}
+        MJ_BASELINE: ${{ inputs.baseline }}
       run: |
+        case "$MJ_GATE" in
+          ci|error|warning|advisory|none) ;;
+          *) echo "::error::gate must be ci, error, warning, advisory or none (got '$MJ_GATE')"; exit 10 ;;
+        esac
         case "$MJ_SCOPE" in
-          all|changed) ;;
-          *) echo "::error::scope must be 'all' or 'changed', got '$MJ_SCOPE'"; exit 10 ;;
+          changed|all) ;;
+          *) echo "::error::scope must be changed or all (got '$MJ_SCOPE')"; exit 10 ;;
         esac
-        case "$MJ_FAIL_ON" in
-          error|warning|none) ;;
-          *) echo "::error::fail-on must be 'error', 'warning' or 'none', got '$MJ_FAIL_ON'"; exit 10 ;;
-        esac
-        case "$MJ_FORMAT" in
-          terminal|json|sarif|codequality|mermaid) ;;
-          *) echo "::error::format must be 'terminal', 'json', 'sarif', 'codequality' or 'mermaid', got '$MJ_FORMAT'"; exit 10 ;;
-        esac
-        case "$MJ_STRICT" in
-          true|false) ;;
-          *) echo "::error::strict must be 'true' or 'false', got '$MJ_STRICT'"; exit 10 ;;
-        esac
-        case "$MJ_ANNOTATIONS" in
-          true|false) ;;
-          *) echo "::error::annotations must be 'true' or 'false', got '$MJ_ANNOTATIONS'"; exit 10 ;;
-        esac
-        case "$MJ_PR_COMMENT" in
-          true|false) ;;
-          *) echo "::error::pr-comment must be 'true' or 'false', got '$MJ_PR_COMMENT'"; exit 10 ;;
-        esac
-        case "$MJ_TRUST_ARTIFACT" in
-          true|false) ;;
-          *) echo "::error::trust-artifact must be 'true' or 'false', got '$MJ_TRUST_ARTIFACT'"; exit 10 ;;
-        esac
-        case "$MJ_FAIL_ON_PARTIAL" in
-          true|false) ;;
-          *) echo "::error::fail-on-partial must be 'true' or 'false', got '$MJ_FAIL_ON_PARTIAL'"; exit 10 ;;
-        esac
-        if ! [[ "$MJ_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([+-][0-9A-Za-z.-]+)?$ ]]; then
-          echo "::error::version must be an exact semantic version, got '$MJ_VERSION'"
-          exit 10
-        fi
+        for pair in "comment:$MJ_COMMENT" "annotations:$MJ_ANNOTATIONS" "sarif:$MJ_SARIF" "baseline:$MJ_BASELINE"; do
+          name="${pair%%:*}"; value="${pair#*:}"
+          case "$value" in true|false) ;; *) echo "::error::$name must be true or false (got '$value')"; exit 10 ;; esac
+        done
+        if [ -z "$MJ_VERSION" ]; then echo "::error::version must not be empty"; exit 10; fi
 
-    # The action fetches an exact tarball, so an unpublished version is a 404
-    # with no explanation at the point of use. Resolve it here, where the
-    # message can name the version and the reason.
-    - name: Resolve the pinned package version
-      shell: bash
-      env:
-        MJ_VERSION: ${{ inputs.version }}
-      run: |
-        if ! npm view "mjolnir-qa@$MJ_VERSION" version >/dev/null 2>&1; then
-          echo "::error::mjolnir-qa@$MJ_VERSION is not published on the npm registry."
-          echo "::error::A release candidate exists only in this repository until it is published."
-          echo "::error::Pin 'version:' to a published version (\`npm view mjolnir-qa versions\` lists them), or drop the input to use the default."
-          exit 10
-        fi
-
-    - name: Scan
+    - name: Scan changed surface
       id: scan
       shell: bash
       env:
         MJ_PATH: ${{ inputs.path }}
+        MJ_GATE: ${{ inputs.gate }}
         MJ_SCOPE: ${{ inputs.scope }}
-        MJ_STRICT: ${{ inputs.strict }}
-        MJ_FORMAT: ${{ inputs.format }}
-        MJ_FAIL_ON: ${{ inputs.fail-on }}
-        MJ_FAIL_ON_PARTIAL: ${{ inputs.fail-on-partial }}
         MJ_VERSION: ${{ inputs.version }}
       run: |
-        ARGS=("$MJ_PATH")
-        if [ "$MJ_SCOPE" = "changed" ]; then ARGS+=(--scope changed); fi
-        # `--include-warn` is the 6.0 spelling; `--strict` still works but prints
-        # a deprecation notice into every consumer's log.
-        if [ "$MJ_STRICT" = "true" ]; then ARGS+=(--include-warn); fi
-        case "$MJ_FORMAT" in
-          json)         ARGS+=(--json) ;;
-          sarif)        ARGS+=(--format sarif) ;;
-          codequality)  ARGS+=(--format codequality) ;;
-          mermaid)      ARGS+=(--format mermaid) ;;
+        PKG="mjolnir-qa@${MJ_VERSION}"
+        ARGS=("$MJ_PATH" --json --scope "$MJ_SCOPE")
+        case "$MJ_GATE" in
+          ci)       ARGS+=(--gate error) ;;
+          advisory) ARGS+=(--gate advisory) ;;
+          none)     ARGS+=(--gate none) ;;
+          *)        ARGS+=(--gate "$MJ_GATE") ;;
         esac
-        case "$MJ_FAIL_ON" in
-          error)   ARGS+=(--blocking error) ;;
-          warning) ARGS+=(--blocking warning) ;;
-          none)    ARGS+=(--blocking none) ;;
-        esac
-        MJ_PACKAGE="https://registry.npmjs.org/mjolnir-qa/-/mjolnir-qa-${MJ_VERSION}.tgz"
-        echo "Running: npx --yes ${MJ_PACKAGE} ${ARGS[*]}"
+        # CI is set by Actions; this flag keeps the default explicit even when
+        # a self-hosted runner strips it.
+        ARGS+=(--ci)
         set +e
-        if [ "$MJ_FORMAT" = "json" ]; then
-          npx --yes "$MJ_PACKAGE" "${ARGS[@]}" > mjolnir.json
-        elif [ "$MJ_FORMAT" = "sarif" ]; then
-          npx --yes "$MJ_PACKAGE" "${ARGS[@]}" > mjolnir-report.sarif
-        elif [ "$MJ_FORMAT" = "codequality" ]; then
-          npx --yes "$MJ_PACKAGE" "${ARGS[@]}" > mjolnir-codequality.json
-        elif [ "$MJ_FORMAT" = "mermaid" ]; then
-          npx --yes "$MJ_PACKAGE" "${ARGS[@]}" > mjolnir-report.mmd
-        else
-          npx --yes "$MJ_PACKAGE" "${ARGS[@]}"
-        fi
+        npx --yes "$PKG" "${ARGS[@]}" > mjolnir.json 2>mjolnir.err
         EXIT=$?
         set -e
         echo "exit=$EXIT" >> "$GITHUB_OUTPUT"
-        # Exit-code contract (docs/VERSIONING.md): 2 = inconclusive, and a
-        # CI step FAILS on 2. An incomplete analysis has proven nothing about
-        # the surface it did not reach, so the default is to fail. `--blocking
-        # none` suppresses findings, not the fact that the run did not finish;
-        # `fail-on-partial: false` is the explicit advisory opt-out and says so
-        # out loud. Exit 1 (findings at gate) and 10/20 (usage/internal) follow
-        # the selected finding gate.
-        if [ "$EXIT" = "2" ]; then
-          if [ "$MJ_FAIL_ON_PARTIAL" = "false" ]; then
-            echo "::warning::Mjölnir scan was INCONCLUSIVE (exit 2) and fail-on-partial is false — this job will report green on a scan that did not finish."
-            exit 0
-          fi
-          echo "::error::Mjölnir scan was INCONCLUSIVE (exit 2) — failing; set fail-on-partial: false for an advisory run."
-          exit 2
-        fi
-        if [ "$MJ_FORMAT" = "sarif" ]; then
-          echo "sarif_file=mjolnir-report.sarif" >> "$GITHUB_OUTPUT"
-        else
-          echo "sarif_file=" >> "$GITHUB_OUTPUT"
-        fi
-        if [ "$MJ_FORMAT" = "json" ] && [ -s mjolnir.json ]; then
-          node -e '
-            const fs = require("fs");
-            try {
-              const r = JSON.parse(fs.readFileSync("mjolnir.json", "utf8"));
-              const findings = Array.isArray(r.findings) ? r.findings.length : 0;
-              fs.appendFileSync(process.env.GITHUB_OUTPUT,
-                "findings=" + findings + "\n");
-            } catch { fs.appendFileSync(process.env.GITHUB_OUTPUT, "findings=\n"); }
-          '
-        else
-          echo "findings=" >> "$GITHUB_OUTPUT"
-        fi
-        # Propagate the gate result (exit 2 already handled above).
-        exit "$EXIT"
-
-    - name: Upload SARIF to GitHub Code Scanning
-      if: >-
-        always() && inputs.format == 'sarif' && inputs.upload-sarif == 'true' &&
-        steps.scan.outputs.sarif_file != ''
-      uses: github/codeql-action/upload-sarif@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4
-      with:
-        sarif_file: ${{ steps.scan.outputs.sarif_file }}
-
-    # ── Trust Report consumption (WI-9, plan §13) ──────────────────────
-    # Zero trust semantics HERE: every number below is rendered by the
-    # published CLI from a saved canonical --json report (`mjolnir.json
-    # --format pr-comment|github-summary`). The action only moves bytes. The
-    # capture scan uses --blocking none so reporting can never change the gate
-    # result.
-    #
-    # 6.0.0 called the verbs those formats replaced. They no longer exist, so
-    # the report step exited 10 and failed every consumer's job, on a clean
-    # scan as well as a dirty one. tests/integrations/ci-render-commands.spec.ts
-    # now runs each command below against the real CLI, because the specs that
-    # matched these lines as text were satisfied by a command that cannot run.
-
-    # Every reporting step below is `always()`. The scan step exits non-zero on
-    # findings, and a step whose `if:` omits `always()` is implicitly also
-    # `success()` — so a run that found something produced no report, no
-    # annotations, and no comment. A report that only appears when nothing was
-    # found tells a reviewer nothing at the moment they need it.
-
-    - name: Capture JSON report for reporting
-      if: >-
-        always() &&
-        (inputs.annotations == 'true' || inputs.pr-comment == 'true' ||
-        inputs.trust-artifact == 'true') && inputs.format != 'json'
-      id: capture
-      shell: bash
-      env:
-        MJ_PATH: ${{ inputs.path }}
-        MJ_SCOPE: ${{ inputs.scope }}
-        MJ_STRICT: ${{ inputs.strict }}
-        MJ_VERSION: ${{ inputs.version }}
-      run: |
-        ARGS=("$MJ_PATH" --json --blocking none)
-        if [ "$MJ_SCOPE" = "changed" ]; then ARGS+=(--scope changed); fi
-        if [ "$MJ_STRICT" = "true" ]; then ARGS+=(--include-warn); fi
-        set +e
-        MJ_PACKAGE="https://registry.npmjs.org/mjolnir-qa/-/mjolnir-qa-${MJ_VERSION}.tgz"
-        npx --yes "$MJ_PACKAGE" "${ARGS[@]}" > mjolnir.json
-        echo "exit=$?" >> "$GITHUB_OUTPUT"
+        if [ -s mjolnir.err ]; then cat mjolnir.err >&2; fi
         exit 0
 
-    - name: Generate unified PR report
-      id: pr-report
-      if: >-
-        always() &&
-        (inputs.annotations == 'true' || inputs.pr-comment == 'true' ||
-        inputs.trust-artifact == 'true')
+    - name: Decide verdict and emit annotations
+      id: verdict
+      shell: bash
+      env:
+        MJ_ANNOTATIONS: ${{ inputs.annotations }}
+        MJ_VERSION: ${{ inputs.version }}
+      run: |
+        node - <<'NODE'
+        const fs = require("fs");
+        const out = process.env.GITHUB_OUTPUT;
+        let report;
+        try { report = JSON.parse(fs.readFileSync("mjolnir.json", "utf8")); }
+        catch { report = null; }
+        const findings = report && Array.isArray(report.findings) ? report.findings : [];
+        const gateFindings = findings.filter((f) => f.gate === true || f.gateEligible === true);
+        const partial = !report || report.partial === true;
+        const verdict = partial ? "inconclusive" : gateFindings.length > 0 ? "blocked" : "clean";
+        fs.appendFileSync(out, `verdict=${verdict}\n`);
+        fs.appendFileSync(out, `gate_findings=${gateFindings.length}\n`);
+        if (process.env.MJ_ANNOTATIONS === "true") {
+          for (const f of gateFindings) {
+            const level = f.severity === "error" ? "error" : "warning";
+            const msg = `${f.ruleId}: ${f.message}`.replace(/%/g, "%25").replace(/\r?\n/g, "%0A");
+            console.log(`::${level} file=${f.file},line=${f.line},col=${f.column}::${msg}`);
+          }
+        }
+        NODE
+
+    - name: Render PR comment body
+      if: always() && inputs.comment == 'true'
       shell: bash
       env:
         MJ_VERSION: ${{ inputs.version }}
       run: |
-        # The comment states the commit only when this checkout is the commit
-        # the report was scanned at; the CLI checks, so nothing is passed in.
-        MJ_PACKAGE="https://registry.npmjs.org/mjolnir-qa/-/mjolnir-qa-${MJ_VERSION}.tgz"
-        npx --yes "$MJ_PACKAGE" mjolnir.json --format pr-comment > mjolnir-comment.md
-        echo "file=mjolnir-comment.md" >> "$GITHUB_OUTPUT"
+        PKG="mjolnir-qa@${MJ_VERSION}"
+        if [ -s mjolnir.json ]; then
+          npx --yes "$PKG" mjolnir.json --format pr-comment > mjolnir-comment.md 2>/dev/null || true
+        fi
+        if [ ! -s mjolnir-comment.md ]; then
+          printf '<!-- mjolnir-report:v2 -->\n### Mjölnir\n\nThe scan produced no report. See the job log.\n' > mjolnir-comment.md
+        fi
 
-    - name: Emit annotations + step summary
-      if: always() && inputs.annotations == 'true'
-      shell: bash
-      env:
-        MJ_VERSION: ${{ inputs.version }}
-      run: |
-        # One annotation per finding goes to stdout, where the runner reads
-        # them, and the CLI appends the step summary to $GITHUB_STEP_SUMMARY
-        # itself: the CLI's own CI surface, zero action-side rendering logic.
-        # Piping stdout into the summary file as well, which 6.0.0 did, copies
-        # every annotation command into the summary as text.
-        MJ_PACKAGE="https://registry.npmjs.org/mjolnir-qa/-/mjolnir-qa-${MJ_VERSION}.tgz"
-        npx --yes "$MJ_PACKAGE" mjolnir.json --format github-summary
-
-    - name: Post unified report as PR comment
+    - name: Post or update PR comment
+      id: comment
       if: >-
-        always() && inputs.pr-comment == 'true' &&
-        github.event_name == 'pull_request'
+        always() && inputs.comment == 'true' && github.event_name == 'pull_request'
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
         MJ_PR_NUMBER: ${{ github.event.pull_request.number }}
         MJ_REPO: ${{ github.repository }}
+        MJ_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
       run: |
-        BODY_FILE="mjolnir-comment.md"
-        if [ ! -s "$BODY_FILE" ]; then
-          echo "::warning::Unified report body missing — skipping PR comment"
+        if [ "$MJ_HEAD_REPO" != "$MJ_REPO" ]; then
+          echo "::notice::Fork PR — annotations are available, PR comments are skipped (no write permission on the base repository)."
           exit 0
         fi
         MARKER='<!-- mjolnir-report:v2 -->'
-        COMMENT_ID="$(gh api "repos/${MJ_REPO}/issues/${MJ_PR_NUMBER}/comments" \
-          --paginate --jq ".[] | select(.body | startswith(\"$MARKER\")) | .id" | head -n1)"
+        COMMENT_ID="$(gh api "repos/${MJ_REPO}/issues/${MJ_PR_NUMBER}/comments" --paginate --jq ".[] | select(.body | startswith(\"$MARKER\")) | .id" | head -n1 || true)"
         if [ -n "$COMMENT_ID" ]; then
-          gh api --method PATCH "repos/${MJ_REPO}/issues/comments/${COMMENT_ID}" \
-            -F body="@${BODY_FILE}" >/dev/null
-          echo "Updated unified report comment ${COMMENT_ID}"
+          gh api --method PATCH "repos/${MJ_REPO}/issues/comments/${COMMENT_ID}" -F body="@mjolnir-comment.md" >/dev/null
+          URL="$(gh api "repos/${MJ_REPO}/issues/comments/${COMMENT_ID}" --jq .html_url)"
         else
-          gh api --method POST "repos/${MJ_REPO}/issues/${MJ_PR_NUMBER}/comments" \
-            -F body="@${BODY_FILE}" >/dev/null
-          echo "Posted unified report comment"
+          URL="$(gh api --method POST "repos/${MJ_REPO}/issues/${MJ_PR_NUMBER}/comments" -F body="@mjolnir-comment.md" --jq .html_url)"
         fi
+        echo "url=$URL" >> "$GITHUB_OUTPUT"
 
-    - name: Upload unified report artifacts
-      if: always() && inputs.trust-artifact == 'true'
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+    - name: Write SARIF
+      if: always() && inputs.sarif == 'true'
+      shell: bash
+      env:
+        MJ_PATH: ${{ inputs.path }}
+        MJ_SCOPE: ${{ inputs.scope }}
+        MJ_VERSION: ${{ inputs.version }}
+      run: |
+        PKG="mjolnir-qa@${MJ_VERSION}"
+        set +e
+        npx --yes "$PKG" "$MJ_PATH" --format sarif --scope "$MJ_SCOPE" --ci --gate advisory > mjolnir-report.sarif
+        set -e
+
+    - name: Upload SARIF
+      if: always() && inputs.sarif == 'true'
+      uses: github/codeql-action/upload-sarif@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4
       with:
-        name: mjolnir-report
-        path: |
-          mjolnir-comment.md
-          mjolnir.json
-        if-no-files-found: warn
-        retention-days: 30
+        sarif_file: mjolnir-report.sarif
+
+    - name: Fail closed
+      if: always() && steps.scan.outputs.exit != '0' && steps.scan.outputs.exit != ''
+      shell: bash
+      env:
+        MJ_EXIT: ${{ steps.scan.outputs.exit }}
+        MJ_VERDICT: ${{ steps.verdict.outputs.verdict }}
+      run: |
+        if [ "$MJ_EXIT" = "2" ] || [ "$MJ_VERDICT" = "inconclusive" ]; then
+          echo "::error::Mjölnir scan was INCONCLUSIVE — a partial scan is not a pass."
+          exit 2
+        fi
+        if [ "$MJ_VERDICT" = "blocked" ]; then
+          echo "::error::This PR adds verification that cannot fail. Fix the gate findings above."
+          exit 1
+        fi
+        exit 0

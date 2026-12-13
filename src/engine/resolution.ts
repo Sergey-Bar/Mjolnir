@@ -100,7 +100,7 @@ export function resolve(input: ResolveInput): Resolution {
   }
 
   // 2b. the finding's rule was WITHHELD from the current scan (quarantine
-  //     tier, no `--strict`). The rule never executed, so its absence from
+  //     tier, no `--all`). The rule never executed, so its absence from
   //     the current findings is the absence of a detector, not evidence the
   //     detector found nothing. Without this arm a quarantined rule's
   //     findings render FIXED on every non-strict scan — the one claim §15

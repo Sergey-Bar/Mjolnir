@@ -62,7 +62,7 @@ describe("E2E journey 3: baseline → resolve → ci verify", () => {
       git(["config", "user.email", "t@t"]);
       git(["config", "user.name", "t"]);
 
-      // --strict: the debt probes are quarantine-tier (QA-TEST-001 since
+      // --all: the debt probes are quarantine-tier (QA-TEST-001 since
       // Phase 2, QA-PW-003 core) — strict is where all tiers run.
       //
       // The exit code is the SCAN's, not the save's. The old `baseline` verb
@@ -70,7 +70,7 @@ describe("E2E journey 3: baseline → resolve → ci verify", () => {
       // of error findings exited clean as long as you snapshotted it. A flag
       // on the scan keeps the one exit code a reader already knows: capture
       // the debt and still be told about it.
-      const base = runCli([dir, "--save-baseline", "--strict"]);
+      const base = runCli([dir, "--save-baseline", "--all"]);
       expect(base.status).toBe(1); // the .only is an error-tier finding
       expect(base.stdout).toContain("Captured");
       expect(existsSync(join(dir, ".mjolnir", "baseline.json"))).toBe(true);
@@ -78,7 +78,7 @@ describe("E2E journey 3: baseline → resolve → ci verify", () => {
       // Resolve the findings.
       writeSpec("focused.spec.ts", FIXED);
 
-      const verify = runCli(["ci", "verify", dir, "--strict"]);
+      const verify = runCli(["ci", "verify", dir, "--all"]);
       expect(verify.status).toBe(0);
       expect(verify.stdout).toContain("VERIFY — before/after digest");
       expect(verify.stdout).toContain("RESOLVED");
@@ -94,10 +94,10 @@ describe("E2E journey 3: baseline → resolve → ci verify", () => {
       git(["init", "-b", "main"]);
       git(["config", "user.email", "t@t"]);
       git(["config", "user.name", "t"]);
-      runCli([dir, "--save-baseline", "--strict"]);
+      runCli([dir, "--save-baseline", "--all"]);
       expect(existsSync(join(dir, ".mjolnir", "baseline.json"))).toBe(true);
       writeSpec("extra-debt.spec.ts", ONLY);
-      const verify = runCli(["ci", "verify", dir, "--strict"]);
+      const verify = runCli(["ci", "verify", dir, "--all"]);
       expect(verify.stdout).toContain(
         "NEW (introduced by the change under verification)",
       );

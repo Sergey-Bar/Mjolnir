@@ -1,0 +1,45 @@
+name: Adoption report
+description: Tell us where Mjölnir runs so we can list the repository (with permission)
+title: "[Adopter] "
+labels: ["adopter"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for running Mjölnir. This form is the self-report path; you can
+        also add your repository to `ADOPTERS.md` with a pull request.
+  - type: input
+    id: repo
+    attributes:
+      label: Repository
+      placeholder: "https://github.com/owner/repo"
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: How do you run it?
+      options:
+        - GitHub Action
+        - npx in an existing CI job
+        - Local only
+        - MCP / agent
+    validations:
+      required: true
+  - type: input
+    id: since
+    attributes:
+      label: Since when
+      placeholder: "2026-12"
+  - type: textarea
+    id: notes
+    attributes:
+      label: What did it find?
+      description: A true positive, a false positive, or a reason you turned it off.
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Listing permission
+      options:
+        - label: You may list this repository in ADOPTERS.md with its public URL.
+          required: true

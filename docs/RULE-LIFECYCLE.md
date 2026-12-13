@@ -161,7 +161,7 @@ QA-ENV-001's fixed-port sub-pattern was dropped entirely at rev 3.
 
 **Deferred wave (quarantine rules above 30% but not at 100%):**
 QA-PY-012 (60%). This
-keeps its quarantine caps (severity/info, E0, --strict-only) and is the
+keeps its quarantine caps (severity/info, E0, --all-only) and is the
 next triage wave; it already has a concrete candidate retune named
 here so the follow-up is mechanical, not exploratory. The other three
 members of this wave — QA-JV-103, QA-CS-103, QA-CS-102 — were resolved

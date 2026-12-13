@@ -10,7 +10,7 @@ import { existsSync, statSync } from "node:fs";
 
 import { dirname, join, resolve } from "node:path";
 import process from "node:process";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 import {
   EXIT_CLEAN,
@@ -29,6 +29,9 @@ import { buildMachineContract } from "./engine/machine-contract.js";
 
 import { renderTerminal } from "./reporter/terminal.js";
 import { renderTrustReport } from "./reporter/trust-report.js";
+import { renderFirstRun } from "./reporter/first-run.js";
+import { renderShareHtml, SHARE_ARTIFACT } from "./commands/share.js";
+import { writeFileAtomic } from "./lib/fs-atomic.js";
 import { renderSarif } from "./reporter/sarif.js";
 import { renderCodeQuality } from "./reporter/codequality.js";
 import { renderMermaid } from "./reporter/mermaid.js";
@@ -131,22 +134,40 @@ function scanNotices(io: { err: Output }): ScanHooks {
 }
 
 /**
- * The one place a run's gate level is resolved from `--blocking`, then
- * `mjolnir.config.json`, then the shipped default.
+ * CI detection for v7 defaults. A CI environment writes `CI=true` (GitHub
+ * Actions also sets `GITHUB_ACTIONS=true`); anything else is a local run.
+ */
+export function isCiEnvironment(env: NodeJS.ProcessEnv = process.env): boolean {
+  return (
+    env.GITHUB_ACTIONS === "true" ||
+    env.CI === "true" ||
+    env.CI === "1" ||
+    env.GITLAB_CI === "true"
+  );
+}
+
+/** The bundled demo repository, resolved relative to this module. */
+export function bundledDemoPath(): string {
+  return fileURLToPath(new URL("../examples/demo-repo", import.meta.url));
+}
+
+/**
+ * The one place a run's gate level is resolved.
  *
- * It used to be written out three times in this file — once for `--score`,
- * once for the exit code, and implicitly a third time inside whatever
- * rendered the report. Three copies of "which findings gate" is how a report
- * ends up disagreeing with the exit code it ships next to, so it is resolved
- * once and passed down.
+ * v7 changes the DEFAULT, not the vocabulary: a local run is advisory, and a
+ * CI run blocks on gate-set findings. `--gate` (or the legacy `--blocking`)
+ * overrides both; an explicit `mjolnir.config.json` gate still wins over the
+ * environment default because it is a repository decision.
  */
 export function resolveGateLevel(
   blocking: CliArgs["blocking"],
   config: { gate?: "advisory" | "error" | "warning" },
+  isCI = false,
 ): GateLevel {
-  return blocking === "none"
-    ? "advisory"
-    : (blocking ?? config.gate ?? "error");
+  if (blocking === "none") return "advisory";
+  if (blocking !== undefined) return blocking;
+  if (config.gate !== undefined) return config.gate;
+  return isCI ? "error" : "advisory";
 }
 
 /**
@@ -225,7 +246,13 @@ export function renderScanOutput(
         2,
       ),
     );
-  } else {
+  } else if (args.format === "html") {
+    // `share` is a maintainer verb in v7, but its one useful output stays on
+    // the public surface: a self-contained HTML trust report.
+    const destination = resolve(SHARE_ARTIFACT);
+    writeFileAtomic(destination, renderShareHtml(result), { encoding: "utf8" });
+    io.out(`Wrote ${destination}`);
+  } else if (args.format === "trust-report" || args.classic === true) {
     const categories = args.categories;
     const visible =
       categories && categories.length > 0
@@ -243,6 +270,17 @@ export function renderScanOutput(
         ...(args.ascii !== undefined ? { ascii: args.ascii } : {}),
         ...(args.tone !== undefined ? { tone: args.tone } : {}),
         ...(args.classic ? { classic: true } : {}),
+      }),
+    );
+  } else {
+    // v7 default: one headline and one next action, no score gauge.
+    io.out(
+      renderFirstRun(result, {
+        gate,
+        all: args.all === true || args.verbose === true,
+        isTTY: process.stdout.isTTY ?? false,
+        ...(args.width !== undefined ? { width: args.width } : {}),
+        ...(args.ascii !== undefined ? { ascii: args.ascii } : {}),
       }),
     );
   }
@@ -399,11 +437,27 @@ export async function runScanCommand(
   if (!args) {
     return EXIT_USAGE;
   }
-  const target = resolve(args.target);
+  const target = args.demo === true ? bundledDemoPath() : resolve(args.target);
+  if (args.demo === true && !existsSync(target)) {
+    io.err(
+      "mjolnir: the bundled demo repository is missing from this install. Reinstall mjolnir-qa.",
+    );
+    return EXIT_USAGE;
+  }
   const savedRender = renderSavedReport(args, target, io);
   if (savedRender !== null) return savedRender;
   const invalid = validateScanTarget(target, io.err);
   if (invalid !== null) return invalid;
+  // v7 defaults: a CI run scans the changed surface and blocks; a local run
+  // scans the tree and advises. An explicit --scope wins in both places.
+  const ci = args.ci === true || isCiEnvironment();
+  if (args.demo === true) {
+    // The demo is the one deterministic artifact: it always scans the whole
+    // bundled tree, even on a CI runner or from a non-git directory.
+    args.scopeChanged = false;
+  } else if (!args.scopeChanged && args.scopeAll !== true) {
+    args.scopeChanged = ci;
+  }
   // ── The v6 collapse's REPLACE arm (plan §3) ────────────────────────────
   //
   // Three verbs that were "scan, then do one more thing" become modes of the
@@ -526,7 +580,7 @@ export async function runScanCommand(
           "It still does exactly what it did; nothing about your scan changes this release.",
       );
     }
-    const gate = resolveGateLevel(args.blocking, config);
+    const gate = resolveGateLevel(args.blocking, config, ci);
     if (args.scoreOnly) {
       if (args.json) {
         io.err("--score overrides --json; stdout is the bare score.");
@@ -622,10 +676,7 @@ export async function runFixCommand(
     const target = resolve(args.target);
     const invalid = validateScanTarget(target, io.err);
     if (invalid !== null) return invalid;
-    const result = await runScan(
-      { ...args, target, strict: true },
-      scanNotices(io),
-    );
+    const result = await runScan({ ...args, target }, scanNotices(io));
     const fixes = planAndApplyFixes(result, target, { dryRun });
     io.out(renderFixReport(fixes, dryRun));
     // A fix plan built from a partial scan has not seen every file, so it

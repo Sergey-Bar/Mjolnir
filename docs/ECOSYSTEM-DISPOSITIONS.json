@@ -3,7 +3,7 @@
   "artifact": "ecosystem-dispositions",
   "generatedBy": "npm run docs:ecosystem",
   "note": "Baseline of recorded dispositions for QA tools the census has no entry for. A tool missing from this file fails `ecosystem:gaps`; that is the drift-lock, not a reminder.",
-  "baseSha": "eeba196a678168a541399f9a9332412a3b58334e",
+  "baseSha": "942ec4a2279262aed922bebe8f31ae8526c55d1d",
   "count": 30,
   "dispositions": [
     {

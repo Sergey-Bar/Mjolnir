@@ -263,10 +263,10 @@ describe("runScanCommand / main dispatch", () => {
       "test('tautology', () => { expect(true).toBe(true); });\n",
     );
     const cap = capture();
-    // --strict: the fixture finding (tautological assertion) is a
-    // quarantine-tier rule — silent by default, fired under --strict.
+    // --all: the fixture finding (tautological assertion) is a
+    // quarantine-tier rule — silent by default, fired under --all.
     const code = await runScanCommand(
-      [dir, "--format", "sarif", "--strict"],
+      [dir, "--format", "sarif", "--all"],
       cap.io,
     );
     expect([0, 1]).toContain(code);

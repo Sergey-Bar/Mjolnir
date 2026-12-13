@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "gateSetVersion": "7.0.0-1",
+  "entries": {
+    "QA-PW-002": {
+      "fpRate": 0,
+      "n": 20,
+      "ciHigh": 0.1611,
+      "detectorRevision": 1
+    },
+    "QA-CI-007": {
+      "fpRate": 0,
+      "n": 11,
+      "ciHigh": 0.2588,
+      "detectorRevision": 3
+    },
+    "QA-CI-009": {
+      "fpRate": 0,
+      "n": 10,
+      "ciHigh": 0.2775,
+      "detectorRevision": 3
+    },
+    "QA-PY-001": {
+      "fpRate": 0,
+      "n": 12,
+      "ciHigh": 0.2425,
+      "detectorRevision": 1
+    },
+    "QA-PW-101": {
+      "fpRate": 0,
+      "n": 20,
+      "ciHigh": 0.1611,
+      "detectorRevision": 1
+    },
+    "QA-PW-117": {
+      "fpRate": 0,
+      "n": 35,
+      "ciHigh": 0.0989,
+      "detectorRevision": 1
+    },
+    "QA-PW-121": {
+      "fpRate": 0,
+      "n": 12,
+      "ciHigh": 0.2425,
+      "detectorRevision": 1
+    },
+    "QA-PY-101": {
+      "fpRate": 0,
+      "n": 10,
+      "ciHigh": 0.2775,
+      "detectorRevision": 1
+    },
+    "QA-JV-107": {
+      "fpRate": 0,
+      "n": 10,
+      "ciHigh": 0.2775,
+      "detectorRevision": 1
+    },
+    "QA-PY-107": {
+      "fpRate": 0,
+      "n": 10,
+      "ciHigh": 0.2775,
+      "detectorRevision": 1
+    },
+    "QA-JV-101": {
+      "fpRate": 0,
+      "n": 35,
+      "ciHigh": 0.0989,
+      "detectorRevision": 1
+    },
+    "QA-CS-103": {
+      "fpRate": 0,
+      "n": 11,
+      "ciHigh": 0.2588,
+      "detectorRevision": 2
+    }
+  }
+}

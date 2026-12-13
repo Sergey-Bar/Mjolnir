@@ -47,6 +47,7 @@ import { buildVerifyDigest } from "../commands/verify.js";
 import { runForensics } from "../forensics/run.js";
 import { renderTriageWorkflowJson } from "../forensics/triage.js";
 import { summarizePwRun, renderPwRunSummary } from "../commands/pw-report.js";
+import { renderHandoff } from "../commands/handoff.js";
 
 /** Hard caps (§21 threat model: parameter size + resource bounds). */
 const MAX_PARAM_BYTES = 64 * 1024;
@@ -109,12 +110,12 @@ export const MCP_ERRORS = {
   INTERNAL: -32603,
 } as const;
 
-/** The tool catalog — 1:1 mappings to canonical verbs, nothing else. */
+/** The v7 tool catalog: four tools, 1:1 with the four public actions. */
 export const MCP_TOOLS = [
   {
     name: "scan",
     description:
-      "Run the Mjölnir verification scan on a directory and return the canonical machine contract (findings with ruleId/detectorRevision/evidence/trust, completeness fields, deterministic digest). One scan in flight; zero network; plugin gate applies unchanged.",
+      "Run the Mjölnir verification scan on a directory and return the canonical machine contract (findings with ruleId, gateEligible, measuredFp, sampleSize and the deterministic digest). Zero network; the plugin gate applies unchanged.",
     inputSchema: {
       type: "object",
       properties: {
@@ -125,50 +126,16 @@ export const MCP_TOOLS = [
         },
         maxDurationMs: {
           type: "number",
-          description: "Optional analysis budget in ms (pipeline budget).",
+          description: "Optional analysis budget in ms.",
         },
       },
       required: ["path"],
     },
   },
   {
-    name: "explain",
-    description:
-      "Explain one rule: what it detects, why it matters, how to fix it, plus its measured FP rate and trust metadata. Read-only; never runs a scan.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        ruleId: { type: "string", description: "e.g. QA-PW-101" },
-        fixturesRoot: {
-          type: "string",
-          description:
-            "Root directory for fixture lookups (defaults to <cwd>/tests/fixtures, as for `mjolnir explain`).",
-        },
-      },
-      required: ["ruleId"],
-    },
-  },
-  {
-    name: "diff",
-    description:
-      "Compare a completed scan result against the target's committed baseline (.mjolnir/baseline.json) using the §15 lifecycle resolution. Returns new findings and per-disappearance resolutions (VERIFIED-RESOLVED / INCONCLUSIVE(cause) / SUPPRESSED / DISAPPEARED-NON-FIX). Read-only.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        path: { type: "string", description: "Scanned directory." },
-        scanResult: {
-          type: "object",
-          description:
-            "The canonical ScanResult JSON previously returned by the scan tool.",
-        },
-      },
-      required: ["path", "scanResult"],
-    },
-  },
-  {
     name: "verify",
     description:
-      "Agent-loop digest (1:1 with `mjolnir ci verify`): scan the target and diff against the committed baseline. Returns resolved (per §15 lifecycle), new, unchanged (grouped by ruleId + location), and the score delta. Read-only; the same transport guardrails as every other tool.",
+      "Agent-loop digest (1:1 with `mjolnir ci verify`): scan the target and diff against the committed baseline. Returns resolved, new, unchanged and the score delta. Read-only.",
     inputSchema: {
       type: "object",
       properties: {
@@ -178,43 +145,34 @@ export const MCP_TOOLS = [
     },
   },
   {
-    name: "forensics",
+    name: "explain",
     description:
-      "Runtime-evidence report (1:1 with the forensics engine behind `mjolnir explain --playwright`): ingest a run report (Playwright JSON, JUnit XML, Jest/Vitest JSON, or a Playwright trace artifact) and return the ForensicsReport — per-test verdicts, retries, TRUE-FLAKE, durations. Hostile reports degrade to zero records (never a fabricated clean run). Read-only.",
+      "Explain one rule: what it detects, why it matters, how to fix it, plus its measured FP rate and gate disposition. Read-only; never runs a scan.",
     inputSchema: {
       type: "object",
       properties: {
-        path: {
+        ruleId: { type: "string", description: "e.g. QA-CI-009" },
+        fixturesRoot: {
           type: "string",
-          description:
-            "Report file or directory of reports (json/xml/trace artifacts).",
+          description: "Root directory for fixture lookups.",
         },
       },
-      required: ["path"],
+      required: ["ruleId"],
     },
   },
   {
-    name: "triage",
+    name: "handoff",
     description:
-      "Triage workflow (1:1 with the triage surface): ingest a run report and return the per-test workflow rows — classification, evidence, trust verdict, next action — ordered for work. Read-only.",
+      "Render the deterministic remediation artifact for a scan result: gate and advisory findings only, with the E2/E1 boundary and the verify command. Read-only.",
     inputSchema: {
       type: "object",
       properties: {
-        path: { type: "string", description: "Report file or directory." },
+        scanResult: {
+          type: "object",
+          description: "The canonical ScanResult JSON returned by scan.",
+        },
       },
-      required: ["path"],
-    },
-  },
-  {
-    name: "pw-report",
-    description:
-      "Playwright run summary (1:1 with `mjolnir explain --playwright`): ingest a run report and return both the ForensicsReport and the rendered run summary. Read-only.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        path: { type: "string", description: "Report file or directory." },
-      },
-      required: ["path"],
+      required: ["scanResult"],
     },
   },
 ] as const;
@@ -254,6 +212,12 @@ function validateParams(
       return "explain requires `ruleId` matching /^QA-[A-Z]+-\\d{3}$/";
     }
   }
+  if (name === "handoff") {
+    if (typeof args["scanResult"] !== "object" || args["scanResult"] === null) {
+      return "handoff requires an object `scanResult`";
+    }
+    return null;
+  }
   if (name === "diff") {
     if (typeof args["path"] !== "string" || args["path"].length === 0) {
       return "diff requires a non-empty string `path`";
@@ -269,7 +233,7 @@ function validateParams(
   }
   if (name === "forensics" || name === "triage" || name === "pw-report") {
     if (typeof args["path"] !== "string" || args["path"].length === 0) {
-      return `${name} requires a non-empty string \`path\``;
+      return `${name} requires a non-empty string 'path'`;
     }
   }
   return null;
@@ -504,6 +468,37 @@ export async function handleToolCall(call: McpToolCall): Promise<McpResponse> {
           scoreDelta: digest.scoreDelta,
           // §14: partial scans never masquerade as clean verifications.
           partial: result.partial,
+        },
+      };
+    }
+
+    if (call.name === "handoff") {
+      const result = call.args["scanResult"] as {
+        findings?: Array<{
+          gateEligible?: boolean;
+          evidenceLevel?: string;
+        }>;
+      };
+      const source = call.args["scanResult"] as Parameters<
+        typeof renderHandoff
+      >[0];
+      // Gate and E2/E1 advisory findings only. An E0 observation is not a
+      // remediation instruction, and a rule outside the gate set was not
+      // published as trustworthy enough to act on mechanically.
+      const findings = (result.findings ?? []).filter(
+        (f) =>
+          f.gateEligible === true ||
+          (f.evidenceLevel === "E2" && f.gateEligible !== false),
+      );
+      return {
+        jsonrpc: "2.0",
+        id: call.id,
+        result: {
+          artifact: renderHandoff(
+            { ...source, findings } as Parameters<typeof renderHandoff>[0],
+            {},
+            CLI_VERSION,
+          ),
         },
       };
     }

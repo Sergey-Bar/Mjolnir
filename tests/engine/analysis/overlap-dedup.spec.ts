@@ -4,7 +4,7 @@
  * Pins every behavioral invariant from the remediation plan §1.4:
  * survivor selection order, tie-breaks, monotonicity, explicit-
  * relationship-only removal, plugin immunity, input-order independence,
- * idempotence, cross-rule-only scope, and --strict interaction.
+ * idempotence, cross-rule-only scope, and --all interaction.
  * Coverage law: the module must hit 100% on all four axes.
  */
 
@@ -389,7 +389,7 @@ describe("applyOverlapDedup — behavioral invariants (plan §1.4.7)", () => {
   });
 });
 
-describe("applyOverlapDedup — --strict interaction", () => {
+describe("applyOverlapDedup — --all interaction", () => {
   it("quarantine declarers only dedup in strict scans (survivor is tier-best anyway)", () => {
     // QA-TEST-010 (core, error) declares QA-TEST-003 (quarantine).
     // Non-strict: QA-TEST-003 never runs, single finding, no-op.

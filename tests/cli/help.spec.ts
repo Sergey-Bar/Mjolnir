@@ -54,36 +54,30 @@ describe("root help", () => {
     expect(missing).toEqual([]);
   });
 
-  it("groups every registered verb under its section", () => {
+  it("lists the six public verbs and hides the maintainer namespace", () => {
     const text = renderRootHelp();
-    const normalized = text.replace(/\s+/g, " ");
-    // The groups that HAVE verbs. The collapse emptied two of them
-    // and the renderer omits an empty group rather than printing a heading
-    // over nothing — so asserting all five would be asserting a table of
-    // contents that promises sections the page does not have.
-    for (const group of ["CI & PRs", "Maintenance", "Meta"]) {
-      expect(text).toContain(`Subcommands — ${group}:`);
+    for (const verb of ["ci install", "fix", "explain", "handoff", "mcp"]) {
+      expect(text).toContain(`mjolnir ${verb}`);
     }
-    for (const e of HELP_ENTRIES) {
-      expect(text).toContain(e.verb);
-      expect(normalized).toContain(e.summary);
+    expect(text).toContain("mjolnir internal");
+    // The 6.x root verbs are gone from the public page.
+    for (const hidden of ["doctor", "policy", "analyze", "stats", "share"]) {
+      expect(text).not.toMatch(new RegExp(`^\\s+mjolnir ${hidden}\\b`, "m"));
     }
   });
 
-  it("carries copy-pasteable examples, the exit-code table and the docs link", () => {
+  it("carries the gate command, the exit-code table and the docs link", () => {
     const text = renderRootHelp();
-    expect(text).toMatch(/\$ mjolnir --scope changed/);
-    expect(text).toMatch(/\$ mjolnir ci install/);
-    expect(text).toMatch(/\$ explain --evidence test-results/);
+    expect(text).toContain("mjolnir ci install");
+    expect(text).toContain("Exit codes: 0 clean");
     for (const [code] of EXIT_CODE_TABLE) {
-      expect(text).toContain(`  ${code} `);
+      expect(text).toContain(`${code} `);
     }
     expect(text).toContain("https://github.com/Sergey-Bar/Mjolnir");
-    expect(text).toContain("mjolnir help <verb>");
   });
 
-  it("shows the frozen exit-code line verbatim", () => {
-    expect(renderRootHelp()).toContain("Exit codes: 0 · 1 · 2 · 10 · 20");
+  it("shows the exit-code contract in one line", () => {
+    expect(renderRootHelp()).toContain("Exit codes: 0 clean");
   });
 
   it("snapshots the default root help output", () => {
@@ -92,7 +86,7 @@ describe("root help", () => {
 
   it("snapshots the narrow-width root help output", () => {
     const text = renderRootHelp(1, { width: 60 });
-    expect(text).toContain("ci install [--gate advisory|error|warning]");
+    expect(text).toContain("changed (CI default) | all (local");
     expect(text).toMatchSnapshot();
   });
 
@@ -111,16 +105,12 @@ describe("root help", () => {
     );
   });
 
-  it("skips a GROUPS verb missing from the registry (defensive, no crash)", () => {
-    // HELP_ENTRIES is a mutable exported array; simulating a drifted
-    // GROUPS entry exercises the render guard without crashing.
-    const idx = HELP_ENTRIES.findIndex((e) => e.verb === "evidence-graph");
-    const removed = HELP_ENTRIES.splice(idx, 1)[0];
+  it("does not crash when the catalogue is empty", () => {
+    const saved = HELP_ENTRIES.splice(0, HELP_ENTRIES.length);
     try {
-      const text = renderRootHelp();
-      expect(text).not.toContain("shields.io endpoint JSON");
+      expect(() => renderRootHelp()).not.toThrow();
     } finally {
-      HELP_ENTRIES.splice(idx, 0, removed as (typeof HELP_ENTRIES)[number]);
+      HELP_ENTRIES.push(...saved);
     }
   });
 });
@@ -207,7 +197,7 @@ describe("help dispatch", () => {
     try {
       expect(runHelpCommand(["fix"])).toBe(0);
       const printed = logSpy.mock.calls.map((a) => a.join(" ")).join("\n");
-      expect(printed).toContain("apply safe auto-fixes");
+      expect(printed).toContain("apply a safe fix");
     } finally {
       logSpy.mockRestore();
     }
@@ -412,12 +402,15 @@ describe("main() dispatch to help (plan M2)", () => {
     // instead of the "No detailed help for X" stub (audit help-matrix:
     // all three rendered the stub at exit 0).
     const root = renderRootHelp();
-    for (const verb of ["scan", "ci", "help"]) {
+    for (const verb of ["scan", "help"]) {
       const cap = capture();
       expect(runHelpCommand([verb], cap.io), verb).toBe(0);
       expect(cap.text(), verb).toBe(`${root}\n`);
       expect(cap.text(), verb).not.toContain("No detailed help for");
     }
+    const ci = capture();
+    expect(runHelpCommand(["ci"], ci.io)).toBe(0);
+    expect(ci.text()).toContain("ci — the checks a pipeline runs");
     // The page render (which `--help` routes through) agrees.
     expect(renderVerbHelp("scan")).toBe(root);
     // ...and the root help actually carries scan's usage line.

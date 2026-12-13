@@ -211,7 +211,7 @@ describe("exit gate: an external rule loads, runs, obeys tier caps, and is drift
       `import { test } from "@playwright/test";\n\ntest("t", async () => {\n  const x = "FORBIDDEN_PHRASE_7";\n  console.log(x);\n});\n`,
     );
 
-    // --strict: the external quarantine rule runs…
+    // --all: the external quarantine rule runs…
     const strict = await runScan({
       target: dir,
       maxDurationMs: 60_000,

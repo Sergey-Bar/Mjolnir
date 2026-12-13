@@ -50,6 +50,6 @@ describe("a crashing tool never kills the server", () => {
     });
     expect(alive?.error).toBeUndefined();
     const tools = (alive?.result as { tools: Array<{ name: string }> }).tools;
-    expect(tools.map((t) => t.name)).toContain("forensics");
+    expect(tools.map((t) => t.name)).toContain("handoff");
   });
 });

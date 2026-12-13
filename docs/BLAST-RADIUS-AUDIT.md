@@ -7,25 +7,25 @@ contract enforces: **every external import in src/ must belong to the
 allowlist**, and the shipped surface (adapters, rules, flags, formats, exit
 codes) must match this document exactly.
 
-## Inventory: 306 files, 74822 LOC
+## Inventory: 309 files, 76448 LOC
 
 | Area              | Files | LOC   |
 | ----------------- | ----- | ----- |
-| src/rules         | 88    | 13123 |
-| src/engine        | 44    | 12441 |
-| src/commands      | 34    | 12245 |
+| src/rules         | 90    | 14594 |
+| src/engine        | 44    | 12493 |
+| src/commands      | 34    | 12141 |
 | src/v6            | 10    | 6221  |
-| src/(root)        | 8     | 4126  |
-| src/reporter      | 14    | 3887  |
+| src/(root)        | 8     | 4207  |
+| src/reporter      | 15    | 4037  |
 | src/forensics     | 18    | 3355  |
 | src/certification | 6     | 2698  |
 | src/frameworks    | 5     | 2015  |
 | src/adapters      | 11    | 1814  |
 | src/discovery     | 10    | 1795  |
 | src/gaps          | 2     | 1390  |
-| src/integrations  | 7     | 1227  |
+| src/integrations  | 7     | 1208  |
 | src/brand         | 3     | 886   |
-| src/mcp           | 3     | 860   |
+| src/mcp           | 3     | 855   |
 | src/release       | 5     | 830   |
 | src/lib           | 9     | 735   |
 | src/plugins       | 4     | 715   |
@@ -45,17 +45,17 @@ codes) must match this document exactly.
 
 | Module                          | Importers |
 | ------------------------------- | --------- |
-| src/types                       | 125       |
-| src/rules/rule                  | 83        |
+| src/types                       | 127       |
+| src/rules/rule                  | 84        |
 | src/rules/shared/positions      | 62        |
 | src/cli-io                      | 21        |
 | src/lib/compare                 | 20        |
+| src/rules/index                 | 19        |
 | src/forensics/types             | 19        |
 | src/lib/safe-json               | 18        |
-| src/rules/index                 | 18        |
+| src/lib/fs-atomic               | 15        |
 | src/reporter/ui                 | 15        |
 | src/engine/adapter              | 14        |
-| src/lib/fs-atomic               | 14        |
 | src/engine/degradation-ledger   | 13        |
 | src/rules/measured-fp.generated | 13        |
 | src/rules/measurement           | 12        |
@@ -86,6 +86,6 @@ codes) must match this document exactly.
 
 - **Adapters** (7): typescript, python, java, csharp, github-actions, azure-pipelines, jenkins
 - **Rules registry**: 79 live, 22 retired, 73 measured
-- **CLI flags**: "--ascii" "--base" "--blocking" "--cache" "--category" "--classic" "--debug" "--enable-plugins" "--format" "--help" "--include-warn" "--json" "--max-duration" "--monorepo" "--no-ascii" "--no-progress" "--policy" "--record-milestones" "--require-full-coverage" "--save-baseline" "--scope" "--score" "--staged" "--strict" "--suppression-gate" "--suppressions" "--tone" "--verbose" "--width" "-h"
-- **Report formats**: codequality, json, mermaid, sarif, terminal
+- **CLI flags**: "--all" "--ascii" "--base" "--blocking" "--cache" "--category" "--ci" "--classic" "--debug" "--demo" "--enable-plugins" "--format" "--gate" "--help" "--json" "--max-duration" "--monorepo" "--no-ascii" "--no-progress" "--policy" "--record-milestones" "--require-full-coverage" "--save-baseline" "--scope" "--score" "--staged" "--suppression-gate" "--suppressions" "--tone" "--verbose" "--width" "-h"
+- **Report formats**: codequality, html, json, mermaid, sarif, terminal
 - **Exit codes** (frozen): 0 clean · 1 findings at/above gate · 2 inconclusive (partial or unsupported analysis — a CI step should fail on it) · 10 usage error · 20 internal error (frozen, docs/VERSIONING.md)

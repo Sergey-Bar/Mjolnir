@@ -1,0 +1,164 @@
+/**
+ * The gate predicate and the committed gate set.
+ *
+ * ADR 0017 makes two promises that are cheap to check and expensive to get
+ * wrong: a rule may block only when all six clauses hold, and every committed
+ * gate rule still satisfies them. The first half is a pure unit test; the
+ * second is the drift guarantee behind `gate-set:check`.
+ */
+
+import { describe, expect, it } from "vitest";
+
+import {
+  classifyRule,
+  evidenceLevelFor,
+  GATE_FP_CEILING,
+  GATE_MIN_SAMPLES,
+  isGateEligible,
+  type GateCandidate,
+} from "../../src/rules/gate-set.js";
+import {
+  GATE_RULE_IDS,
+  GATE_SET,
+  GATE_SET_VERSION,
+  DEFAULT_SCAN_RULE_IDS,
+} from "../../src/rules/gate-set.generated.js";
+import { RULES } from "../../src/rules/index.js";
+import { MEASURED_FP } from "../../src/rules/measured-fp.generated.js";
+import { effectiveTier } from "../../src/rules/measurement.js";
+import { quadFor } from "../../src/v6/fixture-quad-probe.js";
+
+const ELIGIBLE: GateCandidate = {
+  confidence: "high",
+  tier: "extended",
+  evidenceLevel: "E2",
+  detectorRevision: 1,
+};
+const MEASURED = { fpRate: 0.05, n: 20, detectorRevision: 1 };
+
+describe("isGateEligible", () => {
+  it("accepts an E2/high rule at 5% FP, n=20, with a complete quad", () => {
+    expect(isGateEligible(ELIGIBLE, MEASURED, true)).toBe(true);
+  });
+
+  it("rejects a rule above the 10% ceiling", () => {
+    expect(isGateEligible(ELIGIBLE, { ...MEASURED, fpRate: 0.11 }, true)).toBe(
+      false,
+    );
+    expect(
+      isGateEligible(ELIGIBLE, { ...MEASURED, fpRate: GATE_FP_CEILING }, true),
+    ).toBe(true);
+  });
+
+  it("rejects too small a sample", () => {
+    expect(
+      isGateEligible(ELIGIBLE, { ...MEASURED, n: GATE_MIN_SAMPLES - 1 }, true),
+    ).toBe(false);
+    expect(
+      isGateEligible(ELIGIBLE, { ...MEASURED, n: GATE_MIN_SAMPLES }, true),
+    ).toBe(true);
+  });
+
+  it("rejects stale measurements", () => {
+    expect(
+      isGateEligible(ELIGIBLE, { ...MEASURED, detectorRevision: 2 }, true),
+    ).toBe(false);
+  });
+
+  it("rejects quarantine, low confidence, E1 and an incomplete quad", () => {
+    expect(
+      isGateEligible({ ...ELIGIBLE, tier: "quarantine" }, MEASURED, true),
+    ).toBe(false);
+    expect(
+      isGateEligible({ ...ELIGIBLE, confidence: "medium" }, MEASURED, true),
+    ).toBe(false);
+    expect(
+      isGateEligible({ ...ELIGIBLE, evidenceLevel: "E1" }, MEASURED, true),
+    ).toBe(false);
+    expect(isGateEligible(ELIGIBLE, MEASURED, false)).toBe(false);
+  });
+
+  it("rejects an unmeasured rule", () => {
+    expect(isGateEligible(ELIGIBLE, undefined, true)).toBe(false);
+  });
+});
+
+describe("classifyRule", () => {
+  it("names the deciding fact for every disposition", () => {
+    expect(classifyRule(ELIGIBLE, undefined, true).disposition).toBe(
+      "experimental",
+    );
+    expect(
+      classifyRule(ELIGIBLE, { ...MEASURED, fpRate: 0.6 }, true).disposition,
+    ).toBe("retire-candidate");
+    expect(
+      classifyRule(ELIGIBLE, { ...MEASURED, fpRate: 0.2 }, true).disposition,
+    ).toBe("advisory");
+    expect(classifyRule(ELIGIBLE, MEASURED, true).disposition).toBe("gate");
+  });
+});
+
+describe("the committed gate set", () => {
+  it("is drift-checked at a known predicate version", () => {
+    expect(GATE_SET_VERSION).toBe("7.0.0-1");
+  });
+
+  it("stays inside the 12–20 rule target", () => {
+    expect(GATE_RULE_IDS.length).toBeGreaterThanOrEqual(12);
+    expect(GATE_RULE_IDS.length).toBeLessThanOrEqual(20);
+  });
+
+  it("every gate rule still satisfies every clause", () => {
+    for (const id of GATE_RULE_IDS) {
+      const rule = RULES.find((r) => r.id === id);
+      expect(rule, id).toBeDefined();
+      if (!rule) continue;
+      const measurement = MEASURED_FP[id];
+      expect(measurement, id).toBeDefined();
+      if (!measurement) continue;
+      const candidate: GateCandidate = {
+        confidence: rule.confidence,
+        tier: effectiveTier(rule),
+        evidenceLevel: evidenceLevelFor(rule),
+        detectorRevision: rule.detectorRevision ?? 1,
+      };
+      expect(
+        isGateEligible(
+          candidate,
+          measurement,
+          quadFor(id, process.cwd()).complete,
+        ),
+        id,
+      ).toBe(true);
+      expect(GATE_SET[id]?.disposition, id).toBe("gate");
+    }
+  });
+
+  it("the default scan is the gate plus E2 advisory at <=30% FP", () => {
+    for (const id of DEFAULT_SCAN_RULE_IDS) {
+      const entry = GATE_SET[id];
+      expect(entry, id).toBeDefined();
+      if (!entry) continue;
+      expect(["gate", "advisory"], id).toContain(entry.disposition);
+      if (entry.disposition === "advisory") {
+        expect(entry.evidenceLevel).toBe("E2");
+        expect(entry.fpRate).not.toBeNull();
+        expect(entry.fpRate as number).toBeLessThanOrEqual(0.3);
+      }
+    }
+    for (const id of GATE_RULE_IDS) {
+      expect(DEFAULT_SCAN_RULE_IDS).toContain(id);
+    }
+  });
+
+  it("never includes an experimental or retire-candidate rule by default", () => {
+    for (const [id, entry] of Object.entries(GATE_SET)) {
+      if (
+        entry.disposition === "experimental" ||
+        entry.disposition === "retire-candidate"
+      ) {
+        expect(DEFAULT_SCAN_RULE_IDS, id).not.toContain(id);
+      }
+    }
+  });
+});

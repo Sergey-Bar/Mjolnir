@@ -139,7 +139,7 @@ export function renderSarif(result: ScanResult, repoRootUri?: string): string {
                       {
                         level: "warning" as const,
                         message: {
-                          text: `Coverage was PARTIAL: ${coverageWithheld} quarantined rule(s) were withheld. Re-run with --strict to analyse with the full rule registry.`,
+                          text: `Coverage was PARTIAL: ${coverageWithheld} non-default rule(s) were withheld. Re-run with --all to analyse with the full rule registry.`,
                         },
                       },
                     ]

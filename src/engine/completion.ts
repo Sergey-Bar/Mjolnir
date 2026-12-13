@@ -27,7 +27,7 @@ export interface CompletionInput {
   degradations?: readonly DegradationCount[];
   /**
    * Rules that were WITHHELD from this run — the quarantine tier, removed
-   * from the rule set unless `--strict` (scan-pipeline.ts). Counted, not
+   * from the rule set unless `--all` (scan-pipeline.ts). Counted, not
    * fed into `partial`: see `coverageState`.
    */
   rulesWithheld?: number;
@@ -61,8 +61,8 @@ export interface CompletionInput {
  * was still run with a third of the registry switched off. Folding that
  * into `partial` would be wrong in the direction that matters: `partial`
  * drives `scanExitCode`, SARIF `executionSuccessful`, and whether generated
- * CI blocks, so adding a withheld-rule input would turn every non-`--strict`
- * scan into a non-zero exit and teach everyone to pass `--strict`.
+ * CI blocks, so adding a withheld-rule input would turn every non-`--all`
+ * scan into a non-zero exit and teach everyone to pass `--all`.
  */
 export type CoverageState = "COMPLETE" | "PARTIAL";
 

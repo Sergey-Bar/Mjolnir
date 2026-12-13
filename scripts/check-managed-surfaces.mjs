@@ -1,7 +1,7 @@
 /**
  * Managed-surface stamp check (certification F3, remediation plan
  * 1788806598818): every Mjölnir-managed instruction surface on disk
- * must match what `mjolnir install` would write for the running
+ * must match what `mjolnir internal install` would write for the running
  * CLI_VERSION.
  *
  * Audit evidence (QA/FINAL-RELEASE drift-gate run): the committed
@@ -13,7 +13,7 @@
  * timestamps) and CI-blocking.
  *
  * Mechanism: reuses the exported, pure `planInstall()` — the SAME plan
- * `mjolnir install` executes — so the check can never drift from the
+ * `mjolnir internal install` executes — so the check can never drift from the
  * installer (one implementation, no second source of truth).
  *
  * Exit codes: 0 = every detected surface matches the install plan;
@@ -22,7 +22,7 @@
  * (commit it); `refuse` = the on-disk file differs from the planned
  * content — on a fresh CI checkout that is EXACTLY the stale-stamp
  * drift F3 shipped silently, so it fails (fix: run
- * `npx mjolnir-qa install --force` and commit the resync).
+ * `npx mjolnir-qa internal install --force` and commit the resync).
  *
  * Usage: node scripts/check-managed-surfaces.mjs [repoRoot]
  */
@@ -74,7 +74,7 @@ for (const e of entries) {
 
 if (drifted.length > 0) {
   console.error(
-    "managed-surfaces: STALE managed surfaces — run `npx mjolnir-qa install` and commit the resync:",
+    "managed-surfaces: STALE managed surfaces — run `npx mjolnir-qa internal install` and commit the resync:",
   );
   for (const d of drifted) {
     console.error(`  ${d.action}: ${d.file}`);

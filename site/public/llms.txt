@@ -1,33 +1,69 @@
 # Mjölnir
 
-> Mjölnir (npm: mjolnir-qa) analyzes test source, CI workflows and existing test-run reports for verification weaknesses. It provides source-located findings, evidence explanations, baseline comparison and read-only MCP tools. It does not execute tests or prove application correctness.
+> Find verification that cannot fail.
 
-Created by Sergey Bar. Node.js >=22.18. MIT licensed. CLI examples pin 6.1.0.
+Mjölnir scans a repository for CI gates, tests and assertions that stay green
+no matter what: `continue-on-error`, `|| true`, a test piped into `tee` without
+`pipefail`, focus modifiers, tautological assertions, fixed sleeps and
+agent-written placeholders.
 
-## Start here
+Every finding names the file, the line, the reason and — for rules that may
+block — a measured false-positive rate and sample size.
 
-- [Repository and README](https://github.com/Sergey-Bar/Mjolnir): overview, installation, examples and limitations.
-- [Getting started](https://sergey-bar.github.io/Mjolnir/guide/getting-started): run the first scan.
-- [Agent integration](https://sergey-bar.github.io/Mjolnir/guide/agents): MCP and agent workflows.
-- [What it checks](https://sergey-bar.github.io/Mjolnir/guide/what-it-checks): supported analysis.
+## Install
 
-## Reference
+```bash
+npx mjolnir-qa
+npx mjolnir-qa --demo
+```
 
-- [Example scan report](https://sergey-bar.github.io/Mjolnir/guide/example-report): saved terminal, JSON and SARIF output with a reading guide.
+Local runs are advisory. A CI run (`CI` or `GITHUB_ACTIONS`) scans the changed
+surface and blocks only new gate-set findings. No account, no telemetry, no
+network.
 
-- [CLI](https://sergey-bar.github.io/Mjolnir/reference/cli): commands and flags.
-- [Rule catalog](https://sergey-bar.github.io/Mjolnir/rules/): detections, evidence and examples.
-- [Evidence terminology](https://sergey-bar.github.io/Mjolnir/reference/terminology): E0–E2 and L0–L5.
-- [Exit codes](https://sergey-bar.github.io/Mjolnir/reference/exit-codes): interpret incomplete and failed analysis.
-- [False-positive audit](https://sergey-bar.github.io/Mjolnir/reference/fp-audit): measured rule quality.
-- [Machine contract](https://github.com/Sergey-Bar/Mjolnir/blob/main/docs/machine-contract.md): structured results.
+## Commands
 
-## Workflow guides
+```text
+mjolnir scan [path]          find verification that cannot fail (default)
+mjolnir ci install           add the PR gate
+mjolnir fix <path>           apply a safe fix and re-scan to prove it
+mjolnir explain <RULE>       why a rule fires, measured FP, fix
+mjolnir handoff <report>     remediation artifact for an agent
+mjolnir mcp                  read-only MCP server over stdio
+mjolnir internal <verb>      maintainer commands, hidden from the root help
+```
 
-- [CI integration](https://sergey-bar.github.io/Mjolnir/guide/ci)
-- [Runtime forensics](https://sergey-bar.github.io/Mjolnir/guide/forensics)
-- [Configuration](https://sergey-bar.github.io/Mjolnir/guide/configuration)
+Flags: `--all`, `--json`, `--score`, `--gate`, `--scope`, `--ci`, `--demo`,
+`--format sarif|html|pr-comment|github-summary|trust-report`.
 
-## Interpretation
+## The gate
 
-Inspect scope and completeness. E1 heuristics require contextual review. Quarantine rules run only with --include-warn and are advisory. Baseline comparison needs a saved before-state. Run tests separately. An incomplete scan is inconclusive; a clean scan is not proof of business correctness.
+A rule may block only when it is E2 evidence, high confidence, measured at
+<= 10% false positives with n >= 10, outside quarantine, and has a complete
+fixture quad. The committed set is `src/rules/gate-set.generated.ts`; the table
+is `docs/GATE-SET.md`. Everything else is advisory and never fails a build.
+
+- Gate set: https://github.com/Sergey-Bar/Mjolnir/blob/main/docs/GATE-SET.md
+- FP method: https://github.com/Sergey-Bar/Mjolnir/blob/main/docs/FP-AUDIT.md
+- CLI contract: https://github.com/Sergey-Bar/Mjolnir/blob/main/docs/cli-contract.json
+
+## For agents
+
+```bash
+npx mjolnir-qa --json > mjolnir.json
+npx mjolnir-qa handoff mjolnir.json
+```
+
+The handoff artifact contains only gate and advisory findings, the E2/E1
+boundary and the verify command. The MCP server exposes `scan`, `verify`,
+`explain` and `handoff`.
+
+## Docs
+
+- Site: https://sergey-bar.github.io/Mjolnir/
+- Getting started: `docs/README.md`
+- Trust model: `site/guide/trust-model.md`
+- Agent integration: `site/guide/agents.md`
+- Security: `site/reference/security.md`
+
+License: MIT.

@@ -60,7 +60,7 @@ The same loop runs over the MCP transport: the `verify` tool is 1:1
 with the verb (scan + baseline diff → the digest as data), under the
 same guardrails as every tool — one scan in flight, parameter size
 caps, filesystem boundary = scan target + `.mjolnir/`, zero network,
-plugin gate unchanged. `mjolnir install` writes the agent instruction
+plugin gate unchanged. `mjolnir internal install` writes the agent instruction
 surfaces (Claude Code command, agent briefs) with the loop documented
 inline.
 

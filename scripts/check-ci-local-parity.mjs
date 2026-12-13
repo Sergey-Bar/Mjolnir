@@ -136,8 +136,8 @@ function stripComment(line) {
  *
  * The requirement is that CI performs the CHECK, not that CI types a
  * particular string. `npm run doctor` is
- * `node dist/cli.mjs doctor && npm --prefix site run doctor`, and ci.yml runs
- * the self-audit half as `node dist/cli.mjs doctor . --json` in a job that has
+ * `node dist/cli.mjs internal doctor && npm --prefix site run doctor`, and ci.yml runs
+ * the self-audit half as `node dist/cli.mjs internal doctor . --json` in a job that has
  * already built `dist/`. A literal match reported that as "missing active step
  * for npm run doctor" — the gate was right that the string is absent and wrong
  * about what follows from it.
@@ -150,7 +150,7 @@ const EQUIVALENT_SPELLINGS = {
   // the determinism check below it. The site's own doctor is the
   // `site-build` job's step, which cannot run `npm run doctor` because that
   // job never builds `dist/`.
-  "npm run doctor": ["node dist/cli.mjs doctor"],
+  "npm run doctor": ["node dist/cli.mjs internal doctor"],
 };
 
 function containsExecutableCommand(run, command) {

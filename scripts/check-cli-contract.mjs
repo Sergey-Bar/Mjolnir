@@ -329,6 +329,7 @@ const CAPTURED_ARTEFACTS = new Set([
  * 3.0.0 consumer's instructions wrong for the version they are told to pin.
  */
 const FROZEN_REPORTS = new Set([
+  "docs/CERTIFICATION-0.6.md",
   "docs/RELEASE-3.0.0-READINESS.md",
   "docs/MIGRATION-3.0.0.md",
 ]);

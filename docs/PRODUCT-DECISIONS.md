@@ -14,6 +14,10 @@ maintainer can disagree with a specific consequence rather than a conclusion.
 
 ## D-1 — 6.0 is a claim, not a version. Do not cut it.
 
+> **Superseded by D-12.** The 6.x cut landed, and v7 is released as a
+> deliberate break (there is no installed base to protect). D-1 remains the
+> record of why 6.0 was not cut early; it is not a rule about v7.
+
 **The decision.** `package.json` stays at `5.0.0`. There is no 6.0.0 release
 until the core tier is non-empty.
 
@@ -49,6 +53,11 @@ prints exactly what is missing.
 ---
 
 ## D-2 — A trust tier is a claim, not a switch.
+
+> **Superseded by D-13 / ADR 0017.** A tier still never gates. Gate membership
+> is now the measured set in `src/rules/gate-set.generated.ts`: E2, high
+> confidence, FP <= 10%, n >= 10, outside quarantine, complete fixture quad.
+> The rest of D-2 (a user cannot switch a claim off) still holds.
 
 **The decision.** `--strict` reports more; it does not gate more. The
 quarantine tier's severity/info caps stay permanent, and the help text says
@@ -323,3 +332,41 @@ each accounted for in `docs/MANUAL-SCRIPTS.md` (which learned a third column for
 a mode, because a two-cell row naming `script --flag` is a row about a script
 name that does not exist and is therefore silently unread). Collapsing those
 eleven pairs is not required and would not have caught any of the defects above.
+
+---
+
+## D-12 — v7 is a product reset, not a capability release.
+
+**The decision.** v7 ships one sentence ("find verification that cannot fail"),
+one front door (`mjolnir ci install`), six visible verbs, and a first run that
+is a finding list rather than a score. The visible verbs are `scan`, `ci`,
+`fix`, `explain`, `handoff` and `mcp`; every other command is
+`mjolnir internal <verb>`.
+
+**Why.** The 6.x tree had high craft and near-zero distribution. The evidence
+was not ambiguous: 34 commands, a 420-line README and a Worthiness Score as the
+first screen, next to 428 npm downloads/month and one star. More detectors would
+not fix a product nobody could hold in their head.
+
+**What it forecloses.** Local runs advise by default; the blocking gate is the
+CI default. A repository with legacy debt can adopt the Action without failing
+its first PR, which is the only adoption path linters have ever had.
+
+---
+
+## D-13 — New-code gating is the default, and the measured gate is the authority.
+
+**The decision.** The CI default scans the changed surface and blocks only
+gate-set findings on changed lines. `--scope all` is the explicit full-tree
+run. A rule gates only through ADR 0017's predicate; `core` is a statistical
+tier, not a gate precondition.
+
+**Why.** A gate that fires on the whole legacy tree on day one is a gate that is
+disabled on day one. The measured predicate is the product's differentiator: it
+names a rule's own false-positive rate and refuses to block above 10%. A finding
+that is not gate-eligible is still reported, still explained, and never fails a
+build.
+
+**What it forecloses.** There is no hand-edited allowlist of gate rules and no
+second source of truth for gate membership. A rule that wants to gate must pass
+all six clauses and keep passing them; drift is a CI failure, not a review note.

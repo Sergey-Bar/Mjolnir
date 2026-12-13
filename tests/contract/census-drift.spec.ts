@@ -47,6 +47,11 @@ const census = measurementBlock();
  * not a tautology. History (CHANGELOG.md, docs/archive/,
  * tests/corpus/verdicts/README.md) is excluded — see the module comment.
  */
+const HISTORICAL_DOCS = new Set([
+  "docs/INSTALLATION-3.0.0.md",
+  "docs/CERTIFICATION-0.6.md",
+]);
+
 function liveSurfaces(): Array<{ name: string; text: string }> {
   const files: string[] = [];
   for (const f of readdirSync(ROOT)) {
@@ -60,17 +65,19 @@ function liveSurfaces(): Array<{ name: string; text: string }> {
       if (f.endsWith(".md")) files.push(join(dir, f));
     }
   }
-  return files.map((name) => {
-    const raw = readFileSync(join(ROOT, name), "utf8");
-    // Strip HTML comments (including the census sentinels themselves):
-    // the sweep checks what a reader sees, and a sentinel boundary must
-    // not split a claim phrase so far that its shape stops matching.
-    // Procedural indexOf stripping — complete by construction (every
-    // opener either closes, or its unterminated tail is kept), which the
-    // regex form could not guarantee (CodeQL
-    // js/incomplete-multi-character-sanitization).
-    return { name, text: stripHtmlComments(raw) };
-  });
+  return files
+    .filter((name) => !HISTORICAL_DOCS.has(name.replaceAll("\\", "/")))
+    .map((name) => {
+      const raw = readFileSync(join(ROOT, name), "utf8");
+      // Strip HTML comments (including the census sentinels themselves):
+      // the sweep checks what a reader sees, and a sentinel boundary must
+      // not split a claim phrase so far that its shape stops matching.
+      // Procedural indexOf stripping — complete by construction (every
+      // opener either closes, or its unterminated tail is kept), which the
+      // regex form could not guarantee (CodeQL
+      // js/incomplete-multi-character-sanitization).
+      return { name, text: stripHtmlComments(raw) };
+    });
 }
 
 /** Removes complete `<!-- … -->` comments; keeps unterminated tails. */
@@ -132,6 +139,12 @@ const CLAIM_SHAPES: Array<{
     // "The other 21 ship on the author's estimate"
     re: /The other (\d+) ship on the author's estimate/g,
     read: (m) => ({ numbers: [Number(m[1])], fields: ["unmeasured"] }),
+    dormant: {
+      why:
+        "The v7 README states the measured/unmeasured pair plainly. The " +
+        "'other N' phrasing is retired, but a surface that returns to it " +
+        "is still checked.",
+    },
   },
   {
     // "99 rules, 78 with a false-positive rate measured against …"

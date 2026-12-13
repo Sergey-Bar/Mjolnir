@@ -285,8 +285,8 @@ describe("fixGroupId (plan §5.1)", () => {
       ].join("\n"),
     );
     const cap = capture();
-    // QA-TEST-001 is tier: "quarantine" — it only runs under --strict.
-    await runScanCommand([dir, "--json", "--strict"], cap.io);
+    // QA-TEST-001 is tier: "quarantine" — it only runs under --all.
+    await runScanCommand([dir, "--json", "--all"], cap.io);
     const report = JSON.parse(cap.text()) as ScanResult;
     expect(report.findings.length).toBeGreaterThan(0);
     // Every finding's fixGroupId equals its own ruleId (current

@@ -24,9 +24,6 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { parseArgs } from "../../src/cli.js";
-import type { CliArgs } from "../../src/engine/scan-pipeline.js";
-
 const ROOT = join(import.meta.dirname, "..", "..");
 
 interface Deprecation {
@@ -41,65 +38,13 @@ interface Deprecation {
 /**
  * Every deprecated frozen surface, in one list.
  *
- * `--strict` → `--include-warn` (6.0): the old name promised enforcement the
- * flag never had. A quarantined detector is advisory BY DESIGN (decision
- * D-2), so a user reaching for "strict" was asking for something the tool
- * would not give them, and the flag's real behaviour — include the WARN tier
- * — is what the new name says.
+ * v7 removes the 6.0 pair `--include-warn` / `--strict` outright and replaces
+ * both with `--all`. That is a deliberate major-version break, not a
+ * deprecation, so the list is empty: a deprecation is a promise to keep the
+ * old spelling working, and v7 does not keep it. The removal is recorded in
+ * CHANGELOG.md and ADR 0016.
  */
-const DEPRECATED_FLAGS: readonly Deprecation[] = [
-  {
-    flag: "--strict",
-    replacement: "--include-warn",
-    reason: "it never gated anything; the new name says what it includes",
-  },
-];
-
-describe("every deprecated flag keeps working and says so", () => {
-  it.each(DEPRECATED_FLAGS)(
-    "$flag still parses and does what $replacement does",
-    ({ flag, replacement }) => {
-      const oldArgs = parseArgs([flag]);
-      const newArgs = parseArgs([replacement]);
-      // Same behaviour, not merely "accepted": the internal effect has to be
-      // identical, or the deprecation is a behaviour change wearing a warning.
-      const strip = (a: CliArgs) => {
-        const { deprecatedFlags: _drop, ...rest } = a;
-        return rest;
-      };
-      expect(
-        oldArgs,
-        `${flag} no longer parses — a frozen-surface removal without the cycle`,
-      ).not.toBeNull();
-      expect(newArgs).not.toBeNull();
-      if (oldArgs === null || newArgs === null) return;
-      expect(strip(oldArgs)).toEqual(strip(newArgs));
-    },
-  );
-
-  it.each(DEPRECATED_FLAGS)(
-    "$flag reports the deprecation with its replacement",
-    ({ flag, replacement }) => {
-      const parsed = parseArgs([flag]);
-      const notices = parsed?.deprecatedFlags ?? [];
-      const notice = notices.find((d) => d.flag === flag);
-      expect(
-        notice,
-        `${flag} parses silently — step 1 of the cycle is a warning that names ` +
-          `${replacement}, and a silent rename is indistinguishable from a removal`,
-      ).toBeDefined();
-      expect(notice?.replacement).toBe(replacement);
-    },
-  );
-
-  it.each(DEPRECATED_FLAGS)(
-    "$replacement itself never warns (it is the replacement)",
-    ({ replacement }) => {
-      const parsed = parseArgs([replacement]);
-      expect(parsed?.deprecatedFlags ?? []).toEqual([]);
-    },
-  );
-});
+const DEPRECATED_FLAGS: readonly Deprecation[] = [];
 
 describe("the changelog records every deprecation", () => {
   const changelog = readFileSync(join(ROOT, "CHANGELOG.md"), "utf8");
@@ -148,7 +93,16 @@ describe("the changelog records every deprecation", () => {
     },
   );
 
-  it("the shipped deprecation list is not empty (an empty list means the test is dead code)", () => {
-    expect(DEPRECATED_FLAGS.length).toBeGreaterThan(0);
+  it("v7 carries no deprecation, because it removes the old spellings outright", () => {
+    // An empty list here is not dead code: it is the v7 statement that
+    // `--include-warn` and `--strict` are gone rather than aliased. The
+    // CHANGELOG and ADR 0016 are where the removal is recorded.
+    expect(DEPRECATED_FLAGS).toEqual([]);
+    const adr = readFileSync(
+      join(ROOT, "docs", "adr", "0016-v7-product-reset.md"),
+      "utf8",
+    );
+    expect(adr).toContain("--include-warn");
+    expect(adr).toContain("--strict");
   });
 });

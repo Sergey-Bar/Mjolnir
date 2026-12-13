@@ -292,7 +292,7 @@ describe("scan flags — score/category/staged arms via runScanCommand", () => {
   it("--category renders the filtered view + note via runScanCommand", async () => {
     setup();
     const cap = capture();
-    // QA-TEST-001 is quarantine-tier (not emitted without --strict), so
+    // QA-TEST-001 is quarantine-tier (not emitted without --all), so
     // the QA-TEST filter shows 0 of 1 — the note is the acceptance pin.
     const code = await main(
       [dir, "--classic", "--category", "QA-TEST", "--blocking", "none"],

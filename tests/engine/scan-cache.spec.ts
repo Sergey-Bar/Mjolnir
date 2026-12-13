@@ -358,10 +358,10 @@ describe("--cache privacy posture (local-only, never network)", () => {
 
 describe("--cache CLI plumbing", () => {
   it("main() accepts --cache (exit is data — findings gate — never usage error)", async () => {
-    const code = await main(["--cache", "--json", "."]);
-    // The fixture carries a hard-sleep finding, so exit 1 (findings at/
-    // above gate) is the data answer. 10 would mean the flag was
-    // rejected as unknown; 20 an internal error — neither is allowed.
+    const code = await main(["--cache", "--json", ".", "--gate", "error"]);
+    // The fixture carries a hard-sleep finding, so exit 1 (findings at the
+    // explicit gate) is the data answer. 10 would mean the flag was rejected
+    // as unknown; 20 an internal error — neither is allowed.
     expect(code).toBe(1);
   });
 

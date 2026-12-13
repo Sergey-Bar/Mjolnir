@@ -12,7 +12,7 @@
  * two arms split the family without overlap.)
  *
  * BORN QUARANTINE (§15.5): unmeasured rules can never default into scans —
- * this rule surfaces only under --strict until corpus-measured.
+ * this rule surfaces only under --all until corpus-measured.
  */
 
 import { defineRule } from "../rule.js";
@@ -45,7 +45,7 @@ export const swallowedVerificationFailure = defineRule({
     "Groovy try/catch block scan (string-aware brace matching) over the Jenkinsfile text",
   introduced: "1.1.1",
 
-  // BORN QUARANTINE (§15.5): ships opt-in via --strict until the corpus
+  // BORN QUARANTINE (§15.5): ships opt-in via --all until the corpus
   // measurement proves its FP envelope. Never silent-core.
   tier: "quarantine",
   run(ctx) {

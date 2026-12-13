@@ -116,16 +116,20 @@ describe("the persona matrix", () => {
     }
   });
 
-  it("runs `stats` — the one row whose command is safe with no repository", () => {
+  it("runs `internal stats` — the one row whose command is safe with no repository", () => {
     // Not a mock and not a claim about it: an actual run, so a table that
     // promises a working command is checked by running it. `stats` is the
     // right row to execute because it reads only local counters — scanning
     // would need a fixture repository and would assert nothing about the doc.
-    const result = spawnSync("npx", ["tsx", "src/cli.ts", "stats"], {
-      cwd: ROOT,
-      encoding: "utf8",
-      shell: true,
-    });
+    const result = spawnSync(
+      "npx",
+      ["tsx", "src/cli.ts", "internal", "stats"],
+      {
+        cwd: ROOT,
+        encoding: "utf8",
+        shell: true,
+      },
+    );
     const out = `${result.stdout ?? ""}${result.stderr ?? ""}`;
     expect(
       out.length,

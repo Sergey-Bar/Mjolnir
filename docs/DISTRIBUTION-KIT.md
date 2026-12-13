@@ -17,18 +17,30 @@ The artifacts this kit ships in-repo:
 | Screenshots / hero    | `assets/readme/` | Marketplace listing, awesome PRs        |
 | npm package           | `mjolnir-qa`     | npm (automated, see docs/PUBLISHING.md) |
 
+## v7 release preconditions (owner)
+
+1. Bump `package.json` to `7.0.0` and move the Action's `version` default to
+   the same published exact version.
+2. Tag `v7.0.0`, publish to npm with provenance, and let `action-tags.yml`
+   move the `v7` major tag.
+3. Replace `@v7` in this kit with `@v7` only after step 2 succeeds.
+4. Run the scratch-repo smoke, then flip the Marketplace checklist rows.
+
+Until those steps complete, the pins in this kit are placeholders on purpose:
+an unpublished tag in a live example is a 404 a reader cannot debug.
+
 ## Versioning & pinning guidance (P1.2)
 
-`action-tags.yml` moves the **`v3` major moving tag** to
+`action-tags.yml` moves the **next major tag** to
 every stable release (rc tags never move it — the same ruling as npm's
 `next` dist-tag). Consumers choose their exposure:
 
 ```yaml
 # Follow the action's major line (recommended for most users):
-- uses: Sergey-Bar/Mjolnir@v6
+- uses: Sergey-Bar/Mjolnir@v7
 
 # Pin an exact release for a reproducible gate (no surprises on merge):
-- uses: Sergey-Bar/Mjolnir@v6.1.0
+- uses: Sergey-Bar/Mjolnir@v7.0.0
 ```
 
 The scan itself always runs the **published npm package**
@@ -47,12 +59,12 @@ and do not pin a release candidate — it is not on the registry until it ships.
 npx mjolnir-qa@latest
 
 # What a gate should run. Exact, so the run is identical next month:
-npx mjolnir-qa@6.1.0
+npx mjolnir-qa@7.0.0
 ```
 
 The Action has no `latest` alias — GitHub resolves only refs — which is why its
-mutable form is a major tag (`@v5`) and the immutable one is an exact tag
-(`@v5.0.0`) or a commit SHA.
+mutable form is a major tag (`@v7`) and the immutable one is an exact tag
+(`@v7.0.0`) or a commit SHA.
 
 ## GitHub Actions Marketplace (P1.5)
 
@@ -69,9 +81,10 @@ Listing content (paste verbatim into the marketplace draft):
 - **Description (short):** Mjölnir audits the verification _system_ —
   tests, Playwright configs, CI workflows — for gates that cannot fail:
   skipped tests, swallowed exit codes, always-success steps, retries
-  that mask flakiness. 79 active rules over TS/JS, Python, Java, C#, GitHub
-  Actions YAML; 73 have corpus-measured false-positive rates and 6 are
-  explicitly unmeasured.
+  that mask flakiness. 31 default-scan rules over TS/JS, Python, Java, C#, GitHub
+  Actions YAML; 12 are in the measured gate set (E2, high confidence,
+  FP <= 10%, n >= 10, complete fixture quad); 73 of 79 rules have
+  corpus-measured false-positive rates and 6 are explicitly unmeasured.
 - **Categories:** `Continuous integration`, `Code quality`
 - **Screenshots:** `assets/readme/terminal-hero.svg` (hero),
   `assets/readme/score-gauge.svg`, `assets/readme/demo.svg` —
@@ -90,16 +103,17 @@ Checklist (tick with dates, states in the table header):
 | 2   | Draft marketplace listing on the repo Releases page                                     | pending |
 | 3   | Attach screenshots, categories, link README                                             | pending |
 | 4   | **Owner: click Publish**                                                                | pending |
-| 5   | Verify: `uses: Sergey-Bar/Mjolnir@v6` on a scratch repo runs green                      | pending |
+| 5   | Verify: `uses: Sergey-Bar/Mjolnir@v7` on a scratch repo runs green                      | pending |
 
 ## Awesome-list PRs (P1.6)
 
 All three lists are curated; read their CONTRIBUTING before opening.
 Draft PR body (shared): "Adds Mjölnir (mjolnir-qa on npm) — a CI tool
 that audits the verification system itself: test suites, Playwright
-configs and CI workflows, for gates that cannot go red. 79 active rules;
-73 corpus-measured FP rates and 6 explicitly unmeasured rules; GitHub Action
-(`Sergey-Bar/Mjolnir@v6`), MCP server, SARIF. MIT."
+configs and CI workflows, for gates that cannot go red. 12 measured gate rules;
+31 default-scan rules; 73 of 79 corpus-measured FP rates and 6 explicitly
+unmeasured rules; GitHub Action
+(`Sergey-Bar/Mjolnir@v7`), MCP server, SARIF. MIT."
 
 | Channel            | Where it belongs                                                    | State   |
 | ------------------ | ------------------------------------------------------------------- | ------- |
@@ -118,12 +132,12 @@ since v0.5.37).
 
 ## MCP registries (P1.6)
 
-| Channel                      | Artifact                                                                                                                                                                                                                          | State   |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| modelcontextprotocol/servers | PR adding Mjölnir to the community servers README (line: `- [mjolnir-qa](”¦) — verification trust scanning: fails CI on tests that cannot fail; stdio MCP server with scan/explain/diff/verify/forensics/triage/pw-report tools`) | pending |
-| Smithery                     | `/smithery.yaml` ships with the repo; submit via smithery.ai "Add server" pointing at the repo                                                                                                                                    | pending |
-| PulseMCP                     | Directory entry form (owner: requires Sergey-Bar identity): name, description from smithery.yaml, stdio transport, install `npx -y mjolnir-qa@latest mcp`                                                                         | pending |
-| mcp.so                       | Entry form with the same payload as PulseMCP                                                                                                                                                                                      | pending |
+| Channel                      | Artifact                                                                                                                                                                                                  | State   |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| modelcontextprotocol/servers | PR adding Mjölnir to the community servers README (line: `- [mjolnir-qa](”¦) — verification trust scanning: fails CI on tests that cannot fail; stdio MCP server with scan/verify/explain/handoff tools`) | pending |
+| Smithery                     | `/smithery.yaml` ships with the repo; submit via smithery.ai "Add server" pointing at the repo                                                                                                            | pending |
+| PulseMCP                     | Directory entry form (owner: requires Sergey-Bar identity): name, description from smithery.yaml, stdio transport, install `npx -y mjolnir-qa@latest mcp`                                                 | pending |
+| mcp.so                       | Entry form with the same payload as PulseMCP                                                                                                                                                              | pending |
 
 ## Ministry of Testing (P1.6)
 
@@ -151,12 +165,12 @@ Body (HN/Reddit/LinkedIn variants — same facts, different tone):
 > must-fire AND a must-not-fire fixture, and every rule publishes a
 > false-positive rate measured against real OSS code (n â‰¥ 10
 > hand-classified findings) — the rate that gates CI is â‰¤ 10%, and the
-> rules that cannot demonstrate that sit in quarantine behind `--strict`,
+> rules that cannot demonstrate that sit in quarantine behind `--all`,
 > capped to info, never gating. It scores what it finds, publishes the
 > score's full deduction table, and refuses to score an empty repo as a 100.
 >
 > Try it: `npx mjolnir-qa@latest` (or in CI, `mjolnir ci install`).
-> GitHub Action: `Sergey-Bar/Mjolnir@v6`. MIT.
+> GitHub Action: `Sergey-Bar/Mjolnir@v7`. MIT.
 
 Comment-strategy note: lead with the FP-rate honesty angle on HN
 (technical audience), the Action pinning story on r/devops, and the

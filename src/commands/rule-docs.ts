@@ -288,7 +288,7 @@ export function renderRuleDocMd(data: RuleDocData): string {
       lines.push(
         `⚠️ This rule's must-not-fire fixture (\`${rel}\`) currently DOES fire ` +
           "— that is a real fixture-firewall violation, not a doc bug. Run " +
-          "`mjolnir doctor` for the full self-audit.",
+          "`mjolnir internal doctor` for the full self-audit.",
       );
     } else if (data.mustNotFire.outcome === "INCONCLUSIVE") {
       // The sentence this section used to print unconditionally. It claims
@@ -302,7 +302,7 @@ export function renderRuleDocMd(data: RuleDocData): string {
           "the rule threw on it. This is NOT a pass: a detector that crashes " +
           "here is indistinguishable from one that correctly abstains, and " +
           "nothing above is verified until the rule runs. " +
-          "`mjolnir doctor` reports the self-audit.",
+          "`mjolnir internal doctor` reports the self-audit.",
       );
     } else {
       lines.push(

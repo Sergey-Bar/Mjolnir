@@ -21,8 +21,8 @@ support statements are projections of the capability registry (ADR 0007).
 - Observations matched to a census entry: **0**
 - Observations classified as a QA tool the census has no entry for (`UNRECOGNIZED`): **0 distinct tools**
 - Observations that are ordinary application dependencies, not ecosystem gaps: **0** (counted, not reported — see _Probe scope_ below)
-- Maturity distribution: **M1** 24 · **M2** 5 · **M3** 4
-- State distribution: SUPPORTED 4 · TARGET 29
+- Maturity distribution: **M1** 24 · **M2** 2 · **M3** 7
+- State distribution: SUPPORTED 6 · TARGET 27
 
 ### The honest read
 
@@ -56,9 +56,9 @@ No `SUPPORTED` entry was demoted: either the corpus cache is absent, or every ob
 | ec.bdd-spec-dsl.cucumber               | Cucumber              | bdd-spec-dsl         | TARGET    | M1       | —                      | Discovery, Static Analysis             | census gap generator reports this entry in the field backlog; promote only with adapter + corpus proof              |
 | ec.bdd-spec-dsl.specflow               | SpecFlow              | bdd-spec-dsl         | TARGET    | M1       | —                      | Discovery, Static Analysis             | census gap generator reports this entry in the field backlog; promote only with adapter + corpus proof              |
 | ec.ci-cd-provider.azure-pipelines      | azure-pipelines       | ci-cd-provider       | TARGET    | M2       | azure-pipelines        | CI Integrity, False-Green Detection    | CI-IR adapter no longer normalizes a azure-pipelines pipeline construct; census staleness trigger demotes SUPPORTED |
-| ec.ci-cd-provider.github-actions       | github-actions        | ci-cd-provider       | TARGET    | M2       | github-actions         | CI Integrity, False-Green Detection    | CI-IR adapter no longer normalizes a github-actions pipeline construct; census staleness trigger demotes SUPPORTED  |
-| ec.ci-cd-provider.gitlab-ci            | gitlab-ci             | ci-cd-provider       | TARGET    | M2       | —                      | CI Integrity, False-Green Detection    | CI-IR adapter no longer normalizes a gitlab-ci pipeline construct; census staleness trigger demotes SUPPORTED       |
-| ec.ci-cd-provider.jenkins              | jenkins               | ci-cd-provider       | TARGET    | M2       | jenkins                | CI Integrity, False-Green Detection    | CI-IR adapter no longer normalizes a jenkins pipeline construct; census staleness trigger demotes SUPPORTED         |
+| ec.ci-cd-provider.github-actions       | github-actions        | ci-cd-provider       | SUPPORTED | M3       | github-actions         | CI Integrity, False-Green Detection    | CI-IR adapter no longer normalizes a github-actions pipeline construct; census staleness trigger demotes SUPPORTED  |
+| ec.ci-cd-provider.gitlab-ci            | gitlab-ci             | ci-cd-provider       | TARGET    | M3       | —                      | CI Integrity, False-Green Detection    | CI-IR adapter no longer normalizes a gitlab-ci pipeline construct; census staleness trigger demotes SUPPORTED       |
+| ec.ci-cd-provider.jenkins              | jenkins               | ci-cd-provider       | SUPPORTED | M3       | jenkins                | CI Integrity, False-Green Detection    | CI-IR adapter no longer normalizes a jenkins pipeline construct; census staleness trigger demotes SUPPORTED         |
 | ec.component-e2e.cypress               | cypress               | component-e2e        | TARGET    | M2       | typescript             | Discovery                              | adapter no longer handles a major version in cypress; census staleness trigger demotes SUPPORTED                    |
 | ec.component-e2e.playwright            | playwright            | component-e2e        | SUPPORTED | M3       | typescript             | Discovery                              | adapter no longer handles a major version in playwright; census staleness trigger demotes SUPPORTED                 |
 | ec.component-e2e.playwright-components | Playwright Components | component-e2e        | TARGET    | M1       | —                      | Component E2E                          | census gap generator reports this entry in the field backlog; promote only with adapter + corpus proof              |
