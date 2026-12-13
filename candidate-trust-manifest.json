@@ -28,31 +28,19 @@
   "generatedAt": "2026-12-13",
   "identity": {
     "state": "RELEASE_CANDIDATE",
-    "baseSha": "308645df1b19253e95848060e8bcc7d16a01773a",
+    "baseSha": "be54965f1b9965407cb411ec53a1902796563d3d",
     "candidateSha": "2ed960732480f33fbe6564752ce0201040b91e03",
     "version": "7.0.0",
-    "packageSha256": "34c10b49ce2d6c7fb6cee0d3da83b5cca3140fe18f89cd2935a4cbb8500d8109",
-    "lockfileSha256": "39df707ba760f820df7e1309640c36d57fd508a24137996e61d5c4232b93697c",
-    "workingTreeSha256": "f40bc51091584342be469f53955087af3dee1aa5b2996310cdbd93efe657493f",
-    "changedPathCount": 5,
+    "packageSha256": "b8a851cbc0e2b648e7916b99a9f4b69136aa5eb1898680836fbe6ed2d31f18ba",
+    "lockfileSha256": "c40402c4ce1d5a2128ca2b5a58a11adeeb2e6c3f2f31af385f3ff1164c403d62",
+    "workingTreeSha256": "fb89bbfe4bdc448fc5ed238b17f3c15ee45f1caac3e078e62f14567dd5a16346",
+    "changedPathCount": 0,
     "supportEnvelope": "self-hosted; hosted services require explicit consent and separate proof",
     "worktreeInventory": {
-      "changedPaths": [
-        "docs/AI-DISCOVERY.md",
-        "docs/CONFORMITY.md",
-        "docs/SARIF-INTEGRATION.md",
-        "docs/guide/PERSONAS.md",
-        "site/guide/agents.md"
-      ],
+      "changedPaths": [],
       "untrackedPaths": []
     },
-    "dirtyFiles": [
-      "docs/AI-DISCOVERY.md",
-      "docs/CONFORMITY.md",
-      "docs/SARIF-INTEGRATION.md",
-      "docs/guide/PERSONAS.md",
-      "site/guide/agents.md"
-    ]
+    "dirtyFiles": []
   },
   "claimRegistry": {
     "path": "docs/claim-registry.json",
