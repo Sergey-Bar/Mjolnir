@@ -86,7 +86,7 @@ ${windowClose(width, height)}
 /**
  * Builds the hero SVG from a real scan and returns it — no writes.
  *
- * Exported so tests/contract/hero-asset-reproducibility.spec.ts can
+ * Exported so tests/contract/generated-surfaces.spec.ts can
  * compare the committed file against a freshly built one. Importing this
  * module must never write the asset: a spec that regenerates its own
  * expected value cannot fail.

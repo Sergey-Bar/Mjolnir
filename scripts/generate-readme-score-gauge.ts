@@ -125,7 +125,7 @@ function frame(score: number): string {
 /**
  * Builds the score-gauge SVG and returns it — no writes: every input is
  * a pure function of a synthetic score 0–100. Exported so
- * tests/contract/score-gauge-asset-reproducibility.spec.ts can compare
+ * tests/contract/generated-surfaces.spec.ts can compare
  * the committed file against a freshly built one.
  */
 export function buildScoreGaugeSvg(): string {
