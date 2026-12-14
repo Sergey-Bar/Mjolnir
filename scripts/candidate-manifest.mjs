@@ -141,8 +141,13 @@ export function inspectCandidateWorktree(root) {
   return {
     version,
     baseSha: git(root, ["rev-parse", "HEAD"]).trim(),
-    packageSha256: sha256(packageContent),
-    lockfileSha256: sha256(readFileSync(join(root, "package-lock.json"))),
+    // Identity hashes are content hashes, so they use the same CRLF
+    // normalisation as the tree hash. Raw bytes made the manifest a property
+    // of the checkout OS: a Windows stamp failed on Linux and vice versa.
+    packageSha256: sha256(normalizeForHash(packageContent)),
+    lockfileSha256: sha256(
+      normalizeForHash(readFileSync(join(root, "package-lock.json"))),
+    ),
     workingTreeSha256: sha256(Buffer.concat(treeParts)),
     changedPathCount: allDirtyPaths.length,
     dirtyFiles: allDirtyPaths,
