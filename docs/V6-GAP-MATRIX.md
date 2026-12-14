@@ -2,7 +2,7 @@
 
 **Generated — do not edit by hand.** Regenerate: `npm run docs:v6-inventory`.
 
-Baseline commit `725b6e21152c39c9403a1d7453aeb300977d0e08`.
+Baseline commit `947d0ae160b96ba9c89a7de06da3c2126ad8aac9`.
 
 One source: gaps this inventory found by measuring the tree. The M26
 ledger's open release-blockers were removed in 6.0 with the program that

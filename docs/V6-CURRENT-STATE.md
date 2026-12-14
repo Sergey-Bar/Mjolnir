@@ -2,7 +2,7 @@
 
 **Generated — do not edit by hand.** Regenerate: `npm run docs:v6-inventory`.
 
-Baseline commit `725b6e21152c39c9403a1d7453aeb300977d0e08` · package version `7.0.0` · published stable `7.0.0`.
+Baseline commit `947d0ae160b96ba9c89a7de06da3c2126ad8aac9` · package version `7.0.0` · published stable `7.0.0`.
 
 This is the truth baseline v6 is built on. It is deliberately blunt: the
 interesting part of a current-state inventory is what the product _cannot_
