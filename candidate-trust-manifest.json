@@ -28,19 +28,19 @@
   "generatedAt": "2026-12-14",
   "identity": {
     "state": "RELEASE_CANDIDATE",
-    "baseSha": "6d3f2e6c928077bacbe576ef21da98c5496d2b7e",
+    "baseSha": "b2fe527ffba89e048d5a6b8553d34f88ca29d093",
     "candidateSha": "2ed960732480f33fbe6564752ce0201040b91e03",
     "version": "7.0.0",
     "packageSha256": "b8a851cbc0e2b648e7916b99a9f4b69136aa5eb1898680836fbe6ed2d31f18ba",
     "lockfileSha256": "c40402c4ce1d5a2128ca2b5a58a11adeeb2e6c3f2f31af385f3ff1164c403d62",
-    "workingTreeSha256": "8cc4ea0c779a3639b62a6058ad0a99f83c9c679aed77c47c9423442609ac670e",
-    "changedPathCount": 0,
+    "workingTreeSha256": "5bb7c6543f0fcce0acf827d4cae7dbed62784d6941c6891fcd69bc8947c0b190",
+    "changedPathCount": 1,
     "supportEnvelope": "self-hosted; hosted services require explicit consent and separate proof",
     "worktreeInventory": {
-      "changedPaths": [],
+      "changedPaths": ["scripts/candidate-manifest.mjs"],
       "untrackedPaths": []
     },
-    "dirtyFiles": []
+    "dirtyFiles": ["scripts/candidate-manifest.mjs"]
   },
   "claimRegistry": {
     "path": "docs/claim-registry.json",
