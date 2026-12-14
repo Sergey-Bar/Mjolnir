@@ -9,7 +9,7 @@
 
 schemaVersion: 4
 program: "7.0"
-status: "in-progress"
+status: "shipped"
 currentRelease: "v7.0.0 — the product reset"
 
 retiredProgram:
