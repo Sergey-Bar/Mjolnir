@@ -6,7 +6,9 @@ below is **content prepared** — the final submission clicks are
 account, its 2FA, or its GitHub admin rights; decision 10 keeps A4
 adjudication human and this document keeps publishing accountable to a
 person). Each channel carries a checklist with the three states the plan
-requires: **submitted â†’ accepted â†’ live**.
+requires: **submitted → accepted → live**.
+
+Status after v7.0.0: **npm 7.0.0 is live (`latest`), the GitHub release is live, and the `v7` action tag points at 159660ef.** The Marketplace listing still needs the owner click; everything else in this kit is published or prepared.
 
 The artifacts this kit ships in-repo:
 
@@ -97,13 +99,13 @@ Listing content (paste verbatim into the marketplace draft):
 
 Checklist (tick with dates, states in the table header):
 
-| #   | Step                                                                                    | State   |
-| --- | --------------------------------------------------------------------------------------- | ------- |
-| 1   | Merge P1; confirm `v3` tag moved by the action-tags workflow on the next stable release | pending |
-| 2   | Draft marketplace listing on the repo Releases page                                     | pending |
-| 3   | Attach screenshots, categories, link README                                             | pending |
-| 4   | **Owner: click Publish**                                                                | pending |
-| 5   | Verify: `uses: Sergey-Bar/Mjolnir@v7` on a scratch repo runs green                      | pending |
+| #   | Step                                                                                        | State   |
+| --- | ------------------------------------------------------------------------------------------- | ------- |
+| 1   | Merge P1; confirm the `v7` tag moved by the action-tags workflow on the next stable release | live    |
+| 2   | Draft marketplace listing on the repo Releases page                                         | live    |
+| 3   | Attach screenshots, categories, link README                                                 | pending |
+| 4   | **Owner: click Publish**                                                                    | pending |
+| 5   | Verify: `uses: Sergey-Bar/Mjolnir@v7` on a scratch repo runs green                          | pending |
 
 ## Awesome-list PRs (P1.6)
 
