@@ -35,7 +35,8 @@ describe("release candidate verification machinery", () => {
 
   it("uses a bounded registry visibility check", () => {
     expect(release).toContain("Verify the published version is live on npm");
-    expect(release).toContain("for attempt in {1..12}");
+    expect(release).toContain("for attempt in {1..60}");
+    expect(release).toContain('if [ "$IS_PRERELEASE" = "true" ]');
     expect(release).toContain("sleep 5");
     expect(release).toContain("did not become visible on npm");
   });
