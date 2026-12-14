@@ -28,39 +28,19 @@
   "generatedAt": "2026-12-14",
   "identity": {
     "state": "RELEASE_CANDIDATE",
-    "baseSha": "725b6e21152c39c9403a1d7453aeb300977d0e08",
+    "baseSha": "0a542c5369790074a825e387640f27ef1a6d7d0e",
     "candidateSha": "2ed960732480f33fbe6564752ce0201040b91e03",
     "version": "7.0.0",
     "packageSha256": "b8a851cbc0e2b648e7916b99a9f4b69136aa5eb1898680836fbe6ed2d31f18ba",
     "lockfileSha256": "c40402c4ce1d5a2128ca2b5a58a11adeeb2e6c3f2f31af385f3ff1164c403d62",
-    "workingTreeSha256": "d450055c4c89579114fdb9a99b034c023709308feefe96948504e82a514f5b10",
-    "changedPathCount": 9,
+    "workingTreeSha256": "7bbb1ed1f97766f76da663bc97b7bda581374e7c5a4f36ce2e5d7c369ce4b9ce",
+    "changedPathCount": 0,
     "supportEnvelope": "self-hosted; hosted services require explicit consent and separate proof",
     "worktreeInventory": {
-      "changedPaths": [
-        "docs/CI-MATRIX.json",
-        "docs/DOMAIN-COVERAGE.json",
-        "docs/FRAMEWORK-MATRIX.json",
-        "docs/LANGUAGE-MATRIX.json",
-        "docs/SURFACE-MATURITY.json",
-        "docs/V6-CURRENT-STATE.md",
-        "docs/V6-GAP-MATRIX.md",
-        "docs/capability-registry.json",
-        "docs/v6-inventory.json"
-      ],
+      "changedPaths": [],
       "untrackedPaths": []
     },
-    "dirtyFiles": [
-      "docs/CI-MATRIX.json",
-      "docs/DOMAIN-COVERAGE.json",
-      "docs/FRAMEWORK-MATRIX.json",
-      "docs/LANGUAGE-MATRIX.json",
-      "docs/SURFACE-MATURITY.json",
-      "docs/V6-CURRENT-STATE.md",
-      "docs/V6-GAP-MATRIX.md",
-      "docs/capability-registry.json",
-      "docs/v6-inventory.json"
-    ]
+    "dirtyFiles": []
   },
   "claimRegistry": {
     "path": "docs/claim-registry.json",
