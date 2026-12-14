@@ -40,28 +40,12 @@ async function firstRun(): Promise<{ out: string; err: string; code: number }> {
   return { out: out.join("\n"), err: err.join("\n"), code };
 }
 
-describe("the first run answers three questions on one screen", () => {
-  it("prints the verdict, the gate count and the gate command", async () => {
+describe("the v7 first run answers three questions on one screen", () => {
+  it("prints the count, the measured FP and the gate command", async () => {
     const { out } = await firstRun();
 
-    // 1. The verdict — the block a reader reads first, with a real sentence
-    //    in it rather than a bare level code.
-    expect(out).toContain("TRUST VERDICT");
-    expect(out).toMatch(
-      /(did not finish|not (clean|ready)|Run evidence|Deterministic static|Static signal|could not be established|backed)/i,
-    );
-
-    // 2. The number, in the two words that are the whole user-facing tier
-    //    vocabulary. Counted, not just named: a "GATE" with no count is a
-    //    label, and the label is not what the reader came for.
-    const counts = /(\d+) GATE · (\d+) WARN/.exec(out);
-    expect(
-      counts,
-      `the verdict block must carry "N GATE · N WARN"; got:\n${out}`,
-    ).not.toBeNull();
-    expect(Number(counts?.[1])).toBeGreaterThan(0);
-
-    // 3. The gate command, as a command.
+    expect(out).toMatch(/\d+ verification steps? in this repo cannot fail/);
+    expect(out).toContain("measured FP");
     expect(out).toContain("mjolnir ci install");
   });
 
@@ -76,11 +60,8 @@ describe("the first run answers three questions on one screen", () => {
     ).toBeLessThanOrEqual(SCREEN_ROWS);
   });
 
-  it("reads GATE / WARN and nothing else — no tiers, no rungs", async () => {
+  it("reads gate findings and next commands, not tiers or ladders", async () => {
     const { out } = await firstRun();
-    // The three tiers are internal, and the E/L ladders live in --json and
-    // `mjolnir explain`. A first run that still teaches them is teaching the
-    // wrong vocabulary first.
     for (const pattern of [
       /\bquarantine\b/i,
       /\bextended tier\b/i,
@@ -98,16 +79,11 @@ describe("the first run answers three questions on one screen", () => {
 
   it("says what to do next with a real command", async () => {
     const { out } = await firstRun();
-    expect(out).toContain("NEXT ACTION");
-    expect(out).toMatch(/mjolnir (explain|--scope changed|ci install)/);
+    expect(out).toMatch(/mjolnir (fix|ci install|--all)/);
   });
 
   it("exits with the frozen contract's code for what it found", async () => {
     const { code } = await firstRun();
-    // Demo findings are error-severity, so the gate is 1. Asserting the set
-    // rather than the exact value keeps this from becoming a change detector
-    // for the fixture while still failing if the exit stops being the
-    // contract's.
     expect([0, 1, 2]).toContain(code);
   });
 });

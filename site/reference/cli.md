@@ -125,7 +125,7 @@ it is never a statement that the entire repository is clean. Exit 0 on
 success (10 missing file, 2 invalid JSON). Zero findings → a clean,
 non-actionable artifact.
 
-### `mjolnir install [--staged-hook] [--dry-run] [--force]`
+### `mjolnir internal install [--staged-hook] [--dry-run] [--force]`
 
 Installs the trust-loop brief into detected instruction surfaces
 (`.claude/commands/mjolnir.md`, `.kilo/command/mjolnir.md`,

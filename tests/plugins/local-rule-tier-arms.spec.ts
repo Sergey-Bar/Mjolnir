@@ -117,7 +117,7 @@ describe("buildUniversalRules — local rule tier lands in tierByRuleId", () => 
   );
 
   it(
-    "a local rule declaring tier 'quarantine' is excluded unless --strict (L177 + the map consumer)",
+    "a local rule declaring tier 'quarantine' is excluded unless --all (L177 + the map consumer)",
     { timeout: 120_000 },
     async () => {
       const { buildUniversalRules } = await import("../../src/cli.js");
@@ -132,7 +132,7 @@ describe("buildUniversalRules — local rule tier lands in tierByRuleId", () => 
       });
       expect(result.tierByRuleId.get("QA-ACME-302")).toBe("quarantine");
       expect(result.rules.some((r) => r.id === "QA-ACME-302")).toBe(false);
-      // --strict keeps it.
+      // --all keeps it.
       const strict = await buildUniversalRules(d, true, {
         enablePlugins: true,
       });

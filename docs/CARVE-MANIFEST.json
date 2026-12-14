@@ -67,12 +67,13 @@
       }
     },
     "src/claim-evidence.ts": {
-      "lines": 221,
+      "lines": 225,
       "exports": 9,
       "importedBy": [
         "src/cli-handlers.ts",
         "src/cli.ts",
         "src/commands/share.ts",
+        "src/reporter/first-run.ts",
         "src/reporter/trust-report.ts"
       ],
       "imported": true,
@@ -82,6 +83,7 @@
         "tests/contract/carve-manifest.spec.ts",
         "tests/contract/coverage-state.spec.ts",
         "tests/contract/exit-matrix.spec.ts",
+        "tests/e2e/first-run.spec.ts",
         "tests/reporters/trust-report.spec.ts"
       ],
       "disposition": {
@@ -352,6 +354,8 @@
       "exports": 11,
       "importedBy": [
         "scripts/corpus/quad-verdicts.ts",
+        "scripts/gate-precision.ts",
+        "scripts/generate-gate-set.ts",
         "scripts/v6/check-fixture-quad.ts",
         "src/rules/conformity.ts",
         "src/v6/capability-registry.ts",
@@ -361,6 +365,7 @@
       "shipped": true,
       "testedBy": [
         "tests/contract/rule-docs-set.spec.ts",
+        "tests/gate/gate-set.spec.ts",
         "tests/v6/capability-registry.spec.ts",
         "tests/v6/fixture-quad-probe.spec.ts"
       ],

@@ -1346,7 +1346,7 @@ export const WAVE0_GAPS: readonly V6Gap[] = [
   {
     gap_id: "GAP-V6-005",
     severity: "medium",
-    status: "open",
+    status: "not-applicable",
     category: "roadmap-reconciliation",
     // The count is NOT written here. This summary said "14 of the 108
     // historical design-record issues" while the enumeration beside it
@@ -1362,14 +1362,19 @@ export const WAVE0_GAPS: readonly V6Gap[] = [
       "migration model proof (§1.4) cannot claim the archive is reconciled",
     ],
     revalidationCommand: "npx tsx scripts/v6/reconcile-archive.ts --check",
-    revisitTrigger:
-      "all 108 archive-range issues are closed in the GitHub snapshot",
-    closureEvidence: null,
+    revisitTrigger: "not revisited — the v6 archive ledger is history",
+    closureEvidence: {
+      candidate: "v7.0.0",
+      observedAt: "2026-12-13",
+      command: "npx tsx scripts/v6/reconcile-archive.ts --check",
+      result: "v6 archive reconciliation is retired; v7 roadmap has one row",
+      artifacts: ["docs/adr/0016-v7-product-reset.md", "docs/ROADMAP.yaml"],
+    },
   },
   {
     gap_id: "GAP-V6-006",
     severity: "medium",
-    status: "open",
+    status: "not-applicable",
     category: "claim-integrity",
     summary:
       "Four claims are registered in docs/claim-registry.json and all four are proof.status BLOCKED because candidate-trust-manifest.json carries candidateSha: null. No public claim currently has bound proof, so §94's de-metrics is enforced by nothing.",
@@ -1378,13 +1383,19 @@ export const WAVE0_GAPS: readonly V6Gap[] = [
     maturityImpact: ["P4 claim:budget: every public claim is unbound"],
     revalidationCommand:
       "node scripts/check-claim-registry.mjs && node scripts/v6/check-claim-budget.mjs",
-    revisitTrigger: "a candidate SHA is bound in the trust manifest",
-    closureEvidence: null,
+    revisitTrigger: "not revisited — v7 has no claim-budget gate",
+    closureEvidence: {
+      candidate: "v7.0.0",
+      observedAt: "2026-12-13",
+      command: "npm run claims:check",
+      result: "v7 gates on measured FP; the v6 claim budget is retired",
+      artifacts: ["docs/adr/0017-gate-set-e2-fp10.md", "docs/GATE-SET.md"],
+    },
   },
   {
     gap_id: "GAP-V6-007",
     severity: "low",
-    status: "open",
+    status: "fixed",
     category: "documentation-drift",
     summary:
       "PRODUCT-ENHANCEMENT-ANALYSIS.md (637 lines, repo root) self-reports all Wave 1/2/3 features as shipped and is referenced by no ledger, schema, script or CI gate, while the analysis that would verify it is itself deferred. A second, ungated source of truth.",
@@ -1395,13 +1406,23 @@ export const WAVE0_GAPS: readonly V6Gap[] = [
     ],
     revalidationCommand: "node scripts/v6/check-claims-prose.mjs",
     revisitTrigger:
-      "the file is marked DEFERRED in its own header and excluded from claim lint",
-    closureEvidence: null,
+      "reopens only if the root file becomes a second source of truth again",
+    closureEvidence: {
+      candidate: "v7.0.0",
+      observedAt: "2026-12-13",
+      command: "node scripts/v6/check-claims-prose.mjs",
+      result:
+        "the root file is a pointer; claim lint scope excludes the archive",
+      artifacts: [
+        "PRODUCT-ENHANCEMENT-ANALYSIS.md",
+        "docs/archive/PRODUCT-ENHANCEMENT-ANALYSIS.md",
+      ],
+    },
   },
   {
     gap_id: "GAP-V6-008",
     severity: "low",
-    status: "open",
+    status: "fixed",
     category: "stale-audit",
     summary:
       "QA/FINAL-RELEASE/ is a 10-file Cycle-0 audit pinned to RC 151186b (tag v0.5.18, 2026-09-07) and gated by nothing. Its verdict is NOT RELEASE READY for a 1.0.0 cut that no longer exists, and its findings F1–F4 are still open.",
@@ -1410,7 +1431,13 @@ export const WAVE0_GAPS: readonly V6Gap[] = [
     maturityImpact: ["nothing; it is history, but an ungated one"],
     revalidationCommand: "npx tsx scripts/v6/reconcile-archive.ts --check",
     revisitTrigger:
-      "the directory carries a SUPERSEDED marker naming the current release line",
-    closureEvidence: null,
+      "reopens only if an ungated audit directory is promoted as current",
+    closureEvidence: {
+      candidate: "v7.0.0",
+      observedAt: "2026-12-13",
+      command: "npx tsx scripts/v6/reconcile-archive.ts --check",
+      result: "the directory carries a SUPERSEDED marker naming the 0.5.18 RC",
+      artifacts: ["docs/archive/QA-FINAL-RELEASE/README-SUPERSEDED.md"],
+    },
   },
 ];

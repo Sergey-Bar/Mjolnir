@@ -35,6 +35,8 @@ does not accept prose as proof.
 | [0013](0013-the-core-ceiling-is-decided.md)                | The core ceiling is decided, not deferred                 | —                 | accepted |
 | [0014](0014-the-core-tier-carries-a-floor.md)              | The core tier carries a floor                             | ADR 0013          | accepted |
 | [0015](0015-dotnet-trx-is-evidence.md)                     | .NET runs are evidence, not an absence of it              | evidence schema   | accepted |
+| [0016](0016-v7-product-reset.md)                           | The v7 product reset: one sentence, six verbs             | ADR 0004          | accepted |
+| [0017](0017-gate-set-e2-fp10.md)                           | The gate set is E2 at measured FP <= 10%                  | D-2               | accepted |
 
 ## Amendment-to-record map
 

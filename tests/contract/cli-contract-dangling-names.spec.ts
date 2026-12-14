@@ -221,7 +221,7 @@ describe("a removed verb in a live surface, whatever launches it", () => {
   // Built from parts for the same reason as `invocation()` above: written out
   // whole, each line would be a live consumer of a removed verb in a tracked
   // file, and the repository-wide arm below would report this spec.
-  const verb = ["pr", "comment"].join("-");
+  const verb = "doctor";
   const LAUNCHES = [
     ["the built entry", `node dist/cli.mjs ${verb} --from mjolnir.json`],
     ["the Action's tarball variable", `npx --yes "$MJ_PACKAGE" ${verb}`],

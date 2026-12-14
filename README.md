@@ -1,420 +1,146 @@
-<div align="center">
+# Mjölnir
 
-<img src="assets/readme/hero.svg" alt="Mjölnir — the verification trust engine" width="100%" />
+**Find verification that cannot fail.**
 
-<br />
+A CI job with `continue-on-error`, a test command piped into `tee`, a fixed
+sleep where a condition belongs — these produce a green build that proves
+nothing. Mjölnir scans the repository and names them, with a measured
+false-positive rate for every rule that may block.
 
-**Mjölnir quantifies how much you can trust your CI — and blocks releases when verification isn't earning its keep.**
+```console
+$ npx mjolnir-qa
 
-<br />
+2 verification steps in this repo cannot fail
 
-[![npm](https://img.shields.io/npm/v/mjolnir-qa.svg?style=flat-square&color=1F6F7C&labelColor=0A1119)](https://www.npmjs.com/package/mjolnir-qa)
-[![downloads](https://img.shields.io/npm/dm/mjolnir-qa.svg?style=flat-square&color=1F6F7C&labelColor=0A1119)](https://www.npmjs.com/package/mjolnir-qa)
-[![ci](https://img.shields.io/github/actions/workflow/status/Sergey-Bar/Mjolnir/ci.yml?branch=main&style=flat-square&label=ci&labelColor=0A1119)](https://github.com/Sergey-Bar/Mjolnir/actions/workflows/ci.yml)
-[![coverage](https://img.shields.io/codecov/c/github/Sergey-Bar/Mjolnir?style=flat-square&color=1F6F7C&labelColor=0A1119&label=coverage)](https://codecov.io/gh/Sergey-Bar/Mjolnir)
-[![license](https://img.shields.io/badge/license-MIT-1F6F7C.svg?style=flat-square&labelColor=0A1119)](LICENSE)
-[![node](https://img.shields.io/badge/node-%E2%89%A5%2022.18-1F6F7C.svg?style=flat-square&labelColor=0A1119)](https://nodejs.org)
+  1. .github/workflows/release.yml:18  QA-CI-009
+     Test command does not propagate exit code
+     The pipeline reports the exit code of tee, not of the tests.
+     measured FP 0% (n=10)
+     Fix: mjolnir fix .github/workflows/release.yml
+
+  2. e2e/login.spec.ts:12  QA-PW-101
+     Fixed sleep instead of a condition wait
+     await page.waitForTimeout(5000)
+     measured FP 0% (n=20)
+     Fix: mjolnir explain QA-PW-101
+
+Next:
+  Fix the first one:   mjolnir fix .github/workflows/release.yml
+  Add the PR gate:     mjolnir ci install
+  See all 7 findings:  mjolnir --all
+```
+
+No account, no dashboard, no telemetry. One scan is local and offline.
+
+## Install
 
 ```bash
-npx mjolnir-qa@latest
+npx mjolnir-qa            # scan the current directory
+npx mjolnir-qa --demo     # scan the bundled demo repo, deterministically
 ```
 
-Pin it for reproducible CI: `npx mjolnir-qa@6.1.0`. Requires **Node.js ≥ 22.18** on Windows, macOS or Linux.
+## The PR gate
 
-[**Interactive walkthrough**](https://sergey-bar.github.io/Mjolnir/) · [Docs](https://sergey-bar.github.io/Mjolnir/) · [CHANGELOG](CHANGELOG.md) · [Video](assets/video/mjolnir-demo.mp4)
+`mjolnir ci install` writes a workflow that scans **only the changed
+surface** and blocks **only new gate-set findings**. Pre-existing debt does
+not fail the first PR. This is the adoption-safe gate every linter uses.
 
-</div>
+A finding may block only when its rule is in the [gate set](docs/GATE-SET.md):
+evidence **E2**, confidence **high**, measured FP **<= 10%**, **n >= 10**,
+outside quarantine, and a complete four-leg fixture quad. Everything else is
+advisory and cannot fail a build.
 
----
+## The gate is measured
 
-## Release status
+Every gate rule publishes its false-positive rate and sample size. A rule that
+exceeds 10% field FP is demoted in a patch and the change is published. The
+method — hand classification, Wilson intervals, a held-out split — is in
+[docs/FP-AUDIT.md](docs/FP-AUDIT.md).
 
-The published line is `6.1.0`, and this working tree is that line. The version table is
-[`docs/ROADMAP.yaml`](docs/ROADMAP.yaml). This document does not publish a tag or authorize a release.
+## Three layers, one sentence
 
----
+- **A CI job that cannot fail** — masked gates, swallowed exit codes, retries
+  that hide failure.
+- **A test that cannot fail** — focus modifiers, tautological assertions,
+  fixed sleeps.
+- **An agent-written test that cannot pass honestly** — codegen artifacts,
+  placeholders, empty assertions.
 
-## The problem: a green check is a claim, not proof
+## Commands
 
-A green check means the pipeline did not fail. It does **not** mean the tests ran, or that they could have failed.
+| Command                    | What it does                                             |
+| -------------------------- | -------------------------------------------------------- |
+| `mjolnir scan [path]`      | find verification that cannot fail (default)             |
+| `mjolnir ci install`       | add the PR gate, changed scope, blocking on new findings |
+| `mjolnir fix <file>`       | apply a safe fix and re-scan to prove it landed          |
+| `mjolnir explain <RULE>`   | why a rule fires, its measured FP, the fix               |
+| `mjolnir handoff <report>` | deterministic remediation artifact for an agent          |
+| `mjolnir mcp`              | read-only MCP server over stdio                          |
+| `mjolnir internal <verb>`  | maintainer commands, hidden from the public surface      |
+| `mjolnir help`             | the command list                                         |
 
-```yaml
-# These all ship green. None earned it.
-steps:
-  - run: npm test || true # exit code swallowed (QA-CI-002)
-  - run: npm test | tee test.log # exit code lost without pipefail (QA-CI-009)
-```
+Flags:
 
-Mjölnir reads your test suite, your CI workflows, and (when available) the report of a real run. It reports every finding with a **trust level** (L0–L5, where L3+ requires a real run) and a **measured false-positive rate** where corpus evidence exists.
+- `--all` — every rule and every finding
+- `--json` — machine-readable report
+- `--score` — the numeric score, when you ask for one
+- `--format html` — a self-contained HTML trust report
+- `--gate error|warning|advisory|none`
+- `--scope changed|all`
+- `--ci` — force CI defaults
+- `--demo` — scan the bundled demo repository
 
-<p align="center">
-  <img src="assets/readme/scan.svg" alt="Mjölnir reads a workflow line by line, flagging each finding with its rule, evidence level, and measured FP rate." width="800" />
-</p>
+`--all` is the one flag a first-week user needs: it shows the advisory rules
+and the score trend that the default surface deliberately does not lead with.
 
----
+## Exit codes
 
-## See it work
+| Code | Meaning                                                           |
+| ---- | ----------------------------------------------------------------- |
+| `0`  | clean at the configured gate                                      |
+| `1`  | gate-set findings at the configured gate                          |
+| `2`  | inconclusive — the scan did not finish; a CI step must fail on it |
+| `10` | usage error                                                       |
+| `20` | internal error                                                    |
 
-A real scan of [`examples/demo-repo`](examples/demo-repo):
-
-<p align="center">
-  <img src="assets/readme/terminal-hero.svg" alt="Mjölnir's deduction breakdown: WORTHINESS 80/100 WORTHY, the score by category, the per-severity deduction box, and a FIX THIS FIRST list" width="520" />
-</p>
-
-<sub>Generated by `npm run docs:hero` from a real scan and drift-locked in CI. The full `--verbose` report is
-[`demo.svg`](assets/readme/demo.svg); the architecture poster is [`architecture.svg`](assets/readme/architecture.svg).</sub>
-
----
-
-## Quickstart
+## Agents
 
 ```bash
-# 1. Scan — Trust Report, exits 1 on gate findings
-npx mjolnir-qa@latest
-
-# 2. Block in CI — scan only what your branch changed
-npx mjolnir-qa@latest --scope changed
-
-# 3. Fix and re-verify — safe auto-fixes, each re-scanned to prove it landed
-npx mjolnir-qa@latest fix
+npx mjolnir-qa --json > mjolnir.json
+npx mjolnir-qa handoff mjolnir.json
 ```
 
-**Prove the fix with a baseline, then delta:**
+The handoff artifact contains only gate and advisory findings, the E2/E1
+boundary, and the verify command. The MCP server exposes `scan`, `verify`,
+`explain` and `handoff`.
 
-```bash
-npx mjolnir-qa@latest --save-baseline   # once: writes .mjolnir/baseline.json
-# … make the fix …
-npx mjolnir-qa@latest ci verify   # RESOLVED (gone) / NEW (introduced)
-```
+## Badge
 
----
+If Mjölnir runs in a repository you maintain, this badge says which claim is
+being made — verification was analyzed, not that the tests pass:
 
-## What it catches
+[![verified by Mjölnir](https://img.shields.io/static/v1?label=verified%20by&message=Mj%C3%B6lnir&color=1F6F7C)](https://github.com/Sergey-Bar/Mjolnir)
 
-**The rules span ten families** — CI integrity, test hygiene, test quality, Playwright, Cypress, Selenium, Python, Java, C# and environment coupling — across TypeScript/JavaScript, Python, Java, C# and GitHub Actions YAML.
+## Docs
 
-| Family           | Example rules                                                                                                                                        |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **CI integrity** | `\|\| true` swallowing exit codes (`QA-CI-002`), `continue-on-error` on gate jobs (`QA-CI-001`), always-success steps masking failures (`QA-CI-008`) |
-| **Test hygiene** | Committed `.only`/`fit` (`QA-TEST-001`), tests with no assertions (`QA-TEST-003`), hard sleeps (`QA-TEST-004`)                                       |
-| **Test quality** | Unawaited promise assertions (`QA-TQUAL-009`), tautological assertions (`QA-TQUAL-002`)                                                              |
-| **Playwright**   | Unawaited locator assertions (`QA-PW-002`), `page.pause()` committed (`QA-PW-003`), brittle selectors (`QA-PW-004`)                                  |
-| **Python**       | Skipped tests (`QA-PY-002`), `time.sleep()` (`QA-PY-005`), tautological assertions (`QA-PY-012`)                                                     |
-| **Java / C#**    | Disabled tests, hard sleeps, no assertions, brittle selectors                                                                                        |
+- [Getting started](docs/README.md)
+- [Gate set](docs/GATE-SET.md)
+- [False-positive audit](docs/FP-AUDIT.md)
+- [CLI contract](docs/cli-contract.json)
+- [Machine contract](docs/machine-contract.md)
+- [Contract 2 migration](docs/MIGRATION-CONTRACT-2.md)
+- [Versioning](docs/VERSIONING.md)
+- [Migrating to v7](docs/MIGRATION-V7.md)
+- [v7 release checklist](docs/V7-RELEASE-CHECKLIST.md)
+- [Support](SUPPORT.md)
+- [Roadmap](https://sergey-bar.github.io/Mjolnir/reference/roadmap)
 
-Full catalog: `mjolnir explain --list --md` or [what-it-checks](https://sergey-bar.github.io/Mjolnir/guide/what-it-checks). **<!-- census:measured-of-total -->73 of 79<!-- /census:measured-of-total --> rules carry a false-positive rate measured against real OSS code.** The other <!-- census:unmeasured -->6<!-- /census:unmeasured --> ship on the author's estimate and say so on each finding.
+## Contributing
 
-<details>
-<summary><strong>Every rule named in this README</strong>, in one table</summary>
+Issues and PRs are welcome. A false-positive report with the source line and
+the rule ID is the most useful contribution; it is triaged within 48 hours.
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-<br />
+## License
 
-> `warn-only` rules run only under `--include-warn` and never gate. The severity shown is the authored severity.
-
-| ID           | Family     | Rule                                                         | Severity | Default scan |
-| ------------ | ---------- | ------------------------------------------------------------ | -------- | ------------ |
-| QA-TEST-001  | Hygiene    | Focused test committed (`.only`, `fit`)                      | error    | warn-only    |
-| QA-TEST-003  | Hygiene    | Test with no assertions                                      | error    | warn-only    |
-| QA-TEST-004  | Hygiene    | Hard sleep (`waitForTimeout`, `sleep()`, `delay()`)          | warning  | default      |
-| QA-TQUAL-002 | Quality    | Tautological assertion                                       | error    | warn-only    |
-| QA-TQUAL-009 | Quality    | Unawaited promise assertion                                  | error    | warn-only    |
-| QA-PW-002    | Playwright | Unawaited locator assertion                                  | error    | default      |
-| QA-PW-003    | Playwright | `page.pause()` / `test.only()` committed                     | error    | default      |
-| QA-PW-004    | Playwright | Brittle CSS/XPath selectors                                  | warning  | warn-only    |
-| QA-CI-001    | CI         | `continue-on-error` masks a failing gate                     | error    | warn-only    |
-| QA-CI-002    | CI         | `\|\| true` swallows exit codes                              | error    | default      |
-| QA-CI-008    | CI         | Always-success step masks failures                           | error    | warn-only    |
-| QA-CI-009    | CI         | Exit code not propagated (`\|` without pipefail, `;` chains) | error    | default      |
-| QA-PY-002    | Python     | Skipped test (`skip`, non-strict `xfail`)                    | warning  | default      |
-| QA-PY-005    | Python     | `time.sleep()` in tests                                      | warning  | default      |
-| QA-PY-012    | Python     | Tautological assertion                                       | error    | warn-only    |
-| QA-JV-101    | Java       | Disabled test (`@Disabled`)                                  | warning  | default      |
-| QA-CS-103    | C#         | Test method with no assertions                               | error    | default      |
-
-</details>
-
----
-
-## The Worthiness Score
-
-<p align="center">
-  <img src="assets/readme/score-gauge.svg" alt="Worthiness scale: UNWORTHY 0–49, NEEDS WORK 50–79, WORTHY 80–99, FORGED 100, UNKNOWN when no tests exist." width="720" />
-</p>
-
-Severity sets a base deduction (`error −8`, `warning −3`, `info −1`), discounted by evidence level: **E2** (deterministic proof) pays in full, **E1** (pattern) half, **E0** (observation) nothing. Normalized by suite exposure — deductions per test declaration, not per file.
-
----
-
-## Evidence you can gate on
-
-| Level  | Name                | Means                                              | Deduction |
-| ------ | ------------------- | -------------------------------------------------- | --------- |
-| **E2** | Deterministic proof | The defect is present in the code as written       | Full      |
-| **E1** | Pattern evidence    | A pattern strongly tied to the defect matched      | Half      |
-| **E0** | Observation         | Worth knowing. Not a claim that anything is wrong. | Zero      |
-
-Static scans stop at **L2** (proven in code). Give Mjölnir a real run report (Playwright JSON, Jest/Vitest JSON, JUnit XML) and findings lift to **L3–L5** (file ran, test ran, run agrees).
-
----
-
-## Reference
-
-<details>
-<summary><strong>Every command</strong></summary>
-
-<br />
-
-| Command                                          | What it does                                            |
-| ------------------------------------------------ | ------------------------------------------------------- |
-| `mjolnir`                                        | Trust Report: verdict, confidence, next action          |
-| `mjolnir --scope changed`                        | Only what your branch introduced (CI form)              |
-| `mjolnir --blocking error`                       | Exit 1 on error findings — gate releases                |
-| `mjolnir ci install`                             | Write the advisory PR workflow (default)                |
-| `mjolnir ci install --gate error`                | Opt into the blocking PR workflow                       |
-| `mjolnir ci verify`                              | Delta against `.mjolnir/baseline.json` — RESOLVED / NEW |
-| `mjolnir ci release-trust`                       | 12-dimension release assurance verdict                  |
-| `mjolnir share`                                  | One self-contained HTML trust report to hand over       |
-| `mjolnir contract-verify --contract <scan.json>` | Verify a persisted machine contract against a scan      |
-| `mjolnir policy`                                 | Initialize, validate, or check policy gates             |
-| `mjolnir analyze --cross-file`                   | Bounded cross-file analysis                             |
-| `mjolnir ci adapters github .`                   | Generate CI templates for supported providers           |
-| `mjolnir mcp`                                    | Read-only MCP tools over stdio                          |
-| `mjolnir explain QA-CI-001`                      | What, why and fix, plus measured/unmeasured state       |
-| `mjolnir explain src/a.spec.ts:42`               | Why this exact line was flagged. Never gates.           |
-| `mjolnir handoff`                                | Remediation plan for a coding agent                     |
-| `mjolnir --json` / `--format sarif`              | Machine-readable output, GitHub Code Scanning           |
-| `mjolnir --format codequality`                   | GitLab Code Quality report (MR widget artifact)         |
-| `mjolnir --include-warn`                         | Also run WARN-tier rules (higher FP risk)               |
-
-<details>
-<summary><strong>Every other command</strong> — flake triage, reporting, governance</summary>
-
-<br />
-
-| Command                                        | What it does                                                            |
-| ---------------------------------------------- | ----------------------------------------------------------------------- |
-| `mjolnir --classic`                            | The pre-Trust-Report score banner render                                |
-| `mjolnir explain verdict`                      | Why the saved scan's verdict is what it is                              |
-| `mjolnir explain --playwright ./test-results/` | Playwright run summary: retries, flakes, slowest                        |
-| `mjolnir fix --dry-run` / `fix`                | Safe auto-fixes, each re-scanned to prove it landed                     |
-| `mjolnir scan`                                 | The whole tree. This is the default: bare `mjolnir` is the same command |
-| `mjolnir scan --scope changed`                 | Only what this branch changed — the PR gate                             |
-| `mjolnir scan --format github-summary`         | CI annotations and a step summary from a report                         |
-| `mjolnir scan --format pr-comment`             | A scoped PR comment, as Markdown                                        |
-| `mjolnir explain --plan`                       | Onboarding map of the suite for a new QA engineer                       |
-| `mjolnir scan --suppressions`                  | List suppressed findings, for governance                                |
-| `mjolnir ci integrity`                         | Verify blocking CI scans and suppression policy                         |
-| `mjolnir doctor --frameworks`                  | Inspect bounded maturity with human calibration                         |
-| `mjolnir suppression-gate`                     | Enforce expiry, allowlist, and mass-suppression rules                   |
-| `mjolnir explain --callers`                    | Analyze duplicate, shared, and circular test signals                    |
-| `mjolnir contract-verify`                      | Verify a persisted machine contract artifact                            |
-| `mjolnir ci release-trend`                     | Persist and compare trust snapshots over time                           |
-| `mjolnir evidence-graph`                       | Build or query the verification evidence graph                          |
-| `mjolnir explain --list --unmeasured`          | The rules running on assumption, not measurement                        |
-| `mjolnir explain --list --md`                  | Full rule catalog (JSON or Markdown)                                    |
-| `mjolnir explain --list capability`            | The capability registry, at provable maturity only                      |
-| `mjolnir doctor`                               | Self-audit of Mjölnir's own rule base                                   |
-| `mjolnir stats`                                | Local all-time counters of fixes seen                                   |
-| `mjolnir --cache`                              | Incremental re-scans via a local verdict cache                          |
-| `mjolnir --format mermaid`                     | Test-architecture diagram for a PR comment                              |
-
-`mjolnir help <command>` prints usage, examples and the next step for any
-of them.
-
-</details>
-
-<details>
-<summary><strong>One finding, up close</strong> — <code>mjolnir explain QA-CI-001</code></summary>
-
-<br />
-
-Every finding answers four questions: where it is, how sure Mjölnir is,
-how often the rule is wrong, and how to fix it.
-
-<p align="center">
-  <img src="assets/readme/finding-anatomy.svg" alt="The first finding of the demo scan, exactly as the terminal prints it, with its four parts marked: where, how sure, how often the rule is wrong, and the fix." width="100%" />
-</p>
-
-`mjolnir explain QA-CI-001` prints a rule's whole trust record, including
-its measured false-positive rate and the tier that rate earned it:
-
-```text
-  ▍ QA-CI-001 — continue-on-error masks a failing verification gate
-
-Severity:    error
-Confidence:  high
-Tier:        quarantine
-Evidence:    E2
-QA impact:   False-green risk (FALSE-GREEN)
-Measured FP: 11% (19 hand-classified corpus verdicts)
-FP risk:     low (author estimate)
-Languages:   yaml
-Frameworks:  github-actions, azure-pipelines
-
-COPY-READY REVIEW COMMENT
-  Advisory finding — this does not block merging: Job `security-scan` runs a
-  verification gate under `continue-on-error: true`.
-  Why it weakens verification: This job can fail every day and CI will still
-  show green. The checkmark on this workflow cannot be trusted.
-  Confidence: high, evidence E2, tier quarantine; measured FP 11% (19 verdicts).
-  Suggested fix: Remove continue-on-error, or scope it to individual
-  non-blocking steps only.
-  Verify with: mjolnir --scope changed, then mjolnir explain QA-CI-001 if the
-  finding still appears.
-
-WHAT WAS FOUND (real detector output, not a mockup)
-  Job `security-scan` runs a verification gate under `continue-on-error: true`.
-
-WHY IT MATTERS
-  This job can fail every day and CI will still show green. The checkmark on
-  this workflow cannot be trusted.
-
-HOW TO FIX
-  Remove continue-on-error, or scope it to individual non-blocking steps only.
-
-  Example from this rule's own must-fire fixture: QA-CI-001/must-fire/masked.yml
-
-WHAT WOULD CHANGE THE VERDICT
-  - a run report next to the scan target (mjolnir.report.json or test-results/)
-  corroborating this file lifts its findings to L3–L5
-  - a documented suppression (mjolnir.config.json) lowers the finding count
-  without claiming correctness
-  - WARN-tier findings run only under --include-warn and never gate CI
-
-NEXT ACTION
-  Fix the first occurrence, then re-run: `mjolnir --scope changed`. Every
-  occurrence of this rule is listed in the scan output.
-
-HOW TO VERIFY THE FIX
-  Re-run `mjolnir` on the changed file(s) — this finding should no longer
-  appear. `mjolnir --scope changed` scopes the check to just what you touched.
-
-Docs: mjolnir explain --list --md   (full catalog, this rule included)
-```
-
-That is the unit of value: one place where CI reports a pass it did not earn.
-
-</details>
-
-<details>
-<summary><strong>Runtime forensics</strong> — what a real run report adds</summary>
-
-<br />
-
-Static analysis reasons about code that never ran. The evidence path reads
-what actually happened: Playwright JSON, Jest JSON, Vitest JSON, and JUnit
-XML from any runner. The `forensics` and `triage` verbs were retired in the
-v6 carve; the same capability is `mjolnir explain --evidence <dir|report.json>`.
-
-```text
-  ▍ FLAKINESS LEADERBOARD
-
-3 tests · 1 failed · 1 flaky · 1 retried
-
-TRUE-FLAKE completes checkout with saved card (e2e/checkout.spec.ts)
-           ████████████████████ 6.0s · 2 attempts
-FAILING    declines an expired card (e2e/checkout.spec.ts)
-           ████░░░░░░░░░░░░░░░░ 1.1s · 1 attempt
-```
-
-`TRUE-FLAKE` does not mean the test retried. It means the test **failed at
-least one attempt and then finished green**: a lucky pass, flagged whatever
-the final checkmark says. The evidence path turns that history into a
-quarantine proposal, and `mjolnir explain --playwright` summarizes a run. The same run
-reports are what lift findings to trust levels L3 and above.
-
-</details>
-
----
-
-## AI agents: SCAN → EVIDENCE → HANDOFF → AGENT → RE-SCAN → PROOF
-
-```bash
-# MCP server over stdio (read-only tools: scan, explain, diff, verify, forensics, triage, pw-report)
-claude mcp add mjolnir -- npx -y mjolnir-qa@latest mcp
-
-# Deterministic handoff plan for any agent
-mjolnir handoff
-
-# Install into your repo's agent surfaces (.claude/, .cursor/, .kilo/, AGENTS.md)
-mjolnir install
-```
-
-Every finding in a handoff carries its boundary: **E2** = deterministic, apply fix; **E1** = requires confirmation, do not suppress blindly.
-
----
-
-## Trust and security
-
-- **Local-first, zero telemetry.** No network-capable API exists in `src/`. A contract test (`privacy-network-isolation.spec.ts`) fails the build if one appears. Scanning untrusted code never executes it.
-- **Plugins are not sandboxed** — same trust model as ESLint/Vitest plugins. Opt-in per scan with `--enable-plugins`.
-- **Self-verifying.** Every CI run scans this repository with the build it produced. The gate fails on any error finding, a partial scan, or a crashed rule. `mjolnir doctor` re-audits the rule base in the same run.
-
----
-
-## Exit codes (frozen contract)
-
-| Code | Meaning                                                                          |
-| ---- | -------------------------------------------------------------------------------- |
-| `0`  | Clean — no findings at or above the gate                                         |
-| `1`  | Findings at or above the gate                                                    |
-| `2`  | Inconclusive — partial scan, unreadable files, or crashed rule. A CI step fails. |
-| `10` | Usage error                                                                      |
-| `20` | Internal error                                                                   |
-
-`2` is distinct from `0`: an incomplete scan has not found nothing — it has not finished looking. No flag turns it into `0`. [`docs/VERSIONING.md`](docs/VERSIONING.md) is the law.
-
----
-
-## What Mjölnir cannot tell you
-
-- It does not run your tests. A clean scan ≠ a passing suite.
-- It cannot tell you an assertion is **wrong** — only that it **cannot fail**.
-- It does not prove business correctness.
-- A score of 100 means: _none of Mjölnir's evaluated rules produced a deduction under this scan and evidence model._
-- <!-- census:unmeasured-of-total -->6 of 79<!-- /census:unmeasured-of-total --> rules ship on an estimate, not a measured FP rate. Each says so on its finding.
-- E1 is not E2 — heuristic findings are worth reading, not worth applying blindly.
-
----
-
-## Documentation
-
-| Document                                                     | What's in it                                            |
-| ------------------------------------------------------------ | ------------------------------------------------------- |
-| [docs/VERSIONING.md](docs/VERSIONING.md)                     | Semver policy, frozen surfaces, deprecation cycle       |
-| [docs/machine-contract.md](docs/machine-contract.md)         | The canonical machine-readable result                   |
-| [docs/MIGRATION-CONTRACT-2.md](docs/MIGRATION-CONTRACT-2.md) | Machine-contract v2: `coverageState` and degraded scans |
-| [docs/FP-AUDIT.md](docs/FP-AUDIT.md)                         | Measured false-positive rates and the method            |
-| [CONTRIBUTING.md](CONTRIBUTING.md)                           | Dev setup and contribution workflow                     |
-| [SUPPORT.md](SUPPORT.md)                                     | Where to ask, report and get help                       |
-| [SECURITY.md](SECURITY.md)                                   | Vulnerability reporting                                 |
-
-### Status
-
-**Version 6.1.0 published.** The JSON schema and the exit codes are frozen contracts. What comes next, with no invented dates:
-[the public roadmap](https://sergey-bar.github.io/Mjolnir/reference/roadmap).
-
----
-
-<p align="center">
-  <img src="assets/readme/how-it-works.svg" alt="How Mjölnir works" width="880" />
-</p>
-
-<div align="center">
-
-<img src="assets/readme/closing.svg" alt="Run it on your repo." width="100%" />
-
-```bash
-npx mjolnir-qa@latest
-```
-
-[Read the guide](https://sergey-bar.github.io/Mjolnir/guide/getting-started) · [Docs](https://sergey-bar.github.io/Mjolnir/) · [npm](https://www.npmjs.com/package/mjolnir-qa)
-
-<br />
-
-**Don't ask whether the tests passed.**  
-**Ask whether the evidence proves they deserve to be trusted.**
-
-<sub>Built by [Sergey Bar](https://www.linkedin.com/in/sergeybar/) · MIT licensed</sub>
-
-</div>
+MIT — see [LICENSE](LICENSE).

@@ -74,7 +74,7 @@ describe("audit-C4: registry reachability — no dead config rules", () => {
     expect(typescriptAdapter.isTestFile("cypress.config.mjs")).toBe(true);
   });
 
-  it("QA-CYP-003 fires end-to-end on a cypress-only repo with --strict", async () => {
+  it("QA-CYP-003 fires end-to-end on a cypress-only repo with --all", async () => {
     const dir = mkdtempSync(join(tmpdir(), "mjolnir-c4-e2e-"));
     try {
       mkdirSync(join(dir, "test"), { recursive: true });
@@ -83,7 +83,7 @@ describe("audit-C4: registry reachability — no dead config rules", () => {
         "export default { chromeWebSecurity: false };\n",
       );
       const out: string[] = [];
-      await runScanCommand([dir, "--strict", "--json"], {
+      await runScanCommand([dir, "--all", "--json"], {
         out: (...p) => out.push(p.map(String).join(" ")),
         err: () => {},
       });

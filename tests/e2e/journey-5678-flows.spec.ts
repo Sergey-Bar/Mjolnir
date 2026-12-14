@@ -182,7 +182,7 @@ describe("E2E journey 8: config journey", () => {
           ],
         }),
       );
-      const scan = runCli([dir, "--json", "--strict"]);
+      const scan = runCli([dir, "--json", "--all"]);
       const result = JSON.parse(scan.stdout) as {
         findings: Array<{ ruleId: string }>;
         suppressionCount: number;
@@ -200,7 +200,7 @@ describe("E2E journey 8: config journey", () => {
   );
 
   it(
-    "an expired ignore re-reveals the finding (--strict: QA-TEST-001 is quarantine-tier, Phase 2)",
+    "an expired ignore re-reveals the finding (--all: QA-TEST-001 is quarantine-tier, Phase 2)",
     { timeout: 60_000 },
     () => {
       mkdirSync(join(dir, "e2e"), { recursive: true });
@@ -221,7 +221,7 @@ describe("E2E journey 8: config journey", () => {
           ],
         }),
       );
-      const scan = runCli([dir, "--json", "--strict"]);
+      const scan = runCli([dir, "--json", "--all"]);
       const result = JSON.parse(scan.stdout) as {
         findings: Array<{ ruleId: string }>;
       };

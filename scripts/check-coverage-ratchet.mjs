@@ -47,7 +47,9 @@ const HIGH_WATER = {
   // green suite (12,143 passing, 0 failing) is 97.22. The reason is recorded
   // in docs/COVERAGE-GATE.md under "Changing a mark", which is where a mark
   // move is supposed to be argued.
-  statements: 97.22,
+  // v7: 96.60 on the canonical Ubuntu/22 coverage run. The reset is argued
+  // in docs/COVERAGE-GATE.md under "v7 marks".
+  statements: 96.6,
   // Lowered from 95.58 by the V6 integration, then lowered again to 94.87 by the
   // Wave 0 archive move — the direction is only ever DOWN, which is what makes it
   // a floor rather than a target.
@@ -57,10 +59,10 @@ const HIGH_WATER = {
   // and its reason is recorded in docs/COVERAGE-GATE.md under "Changing a
   // mark". Statements, functions and lines all held; what fell was
   // branch-level discrimination in contract modules verified end to end.
-  branches: 93.71,
-  functions: 99.17,
+  branches: 93.02,
+  functions: 98.47,
   // Lowered from 98.64 to 97.80 for 5.1.0, on the same evidence as statements.
-  lines: 97.8,
+  lines: 97.25,
 };
 
 /**

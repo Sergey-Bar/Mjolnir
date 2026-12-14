@@ -244,7 +244,7 @@ export async function runWhyCommand(
         maxDurationMs: Number.POSITIVE_INFINITY,
         scopeChanged: false,
         format: "terminal",
-        strict: argv.includes("--strict"),
+        all: argv.includes("--all"),
       });
     } catch (err) {
       io.err(`mjolnir explain <file:line>: scan failed: ${errorMessage(err)}`);

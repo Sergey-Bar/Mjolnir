@@ -44,7 +44,7 @@ export function runDoctorCommand(
   const json = argv.includes("--json");
   const unknownFlags = argv.filter((a) => a.startsWith("-") && a !== "--json");
   if (unknownFlags.length > 0) {
-    io.err("Usage: mjolnir doctor [--json] [repo-root]");
+    io.err("Usage: mjolnir internal doctor [--json] [repo-root]");
     return 10;
   }
   const explicitTarget = argv.find((a) => !a.startsWith("-"));
@@ -52,7 +52,7 @@ export function runDoctorCommand(
    * NO target means "audit the checkout this command is part of".
    *
    * It used to mean `process.cwd()`, which was a real bug with a narrow blast
-   * radius: running `mjolnir doctor` from a SUBDIRECTORY of a checkout found no
+   * radius: running `mjolnir internal doctor` from a SUBDIRECTORY of a checkout found no
    * `tests/fixtures` there and exited 2, telling the user to "run from the
    * mjolnir repo root" — which they were already in, just one level down.
    * Resolving from `import.meta.url` fixes that case exactly.
@@ -76,12 +76,12 @@ export function runDoctorCommand(
     if (!existsSync(fixturesRoot)) {
       io.err(
         `No fixtures directory at ${fixturesRoot}.\n` +
-          "`mjolnir doctor` is a SELF-AUDIT and needs an mjolnir checkout — it verifies\n" +
+          "`mjolnir internal doctor` is a SELF-AUDIT and needs an mjolnir checkout — it verifies\n" +
           "this tool's own registry against its own corpus and fixtures, and neither\n" +
           "ships in the published package (tests/ and docs/ are excluded on purpose:\n" +
           "see the 'files' whitelist in package.json, locked by\n" +
           "tests/integrations/package-smoke.spec.ts).\n" +
-          "Pass a checkout explicitly:  mjolnir doctor <path-to-mjolnir>",
+          "Pass a checkout explicitly:  mjolnir internal doctor <path-to-mjolnir>",
       );
       return 2;
     }

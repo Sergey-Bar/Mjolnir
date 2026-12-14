@@ -217,8 +217,8 @@ describe("--score end-to-end", () => {
   it("prints the bare numeric score and nothing else on stdout", async () => {
     const cap = capture();
     const code = await runScanCommand([dir, "--score"], cap.io);
-    // The fixture fires an error finding (test.only) → gate error → 1.
-    expect(code).toBe(1);
+    // v7: test.only is an advisory rule; a local run is advisory → 0.
+    expect(code).toBe(0);
     expect(cap.text().trim()).toMatch(/^\d+$/);
   });
 
@@ -238,7 +238,7 @@ describe("--score end-to-end", () => {
     const plain = await runScanCommand([dir]);
     // Exit code identical to the equivalent scan without --score.
     expect(code).toBe(plain);
-    expect(code).toBe(1);
+    expect(code).toBe(0);
   });
 
   it("prints unknown when no tests exist (never a fake 0)", async () => {
@@ -256,7 +256,7 @@ describe("--score end-to-end", () => {
   it("keeps stdout machine-clean when --json is also passed (stderr note)", async () => {
     const cap = capture();
     const code = await runScanCommand([dir, "--score", "--json"], cap.io);
-    expect(code).toBe(1);
+    expect(code).toBe(0);
     expect(cap.text().trim()).toMatch(/^(\d+|unknown)$/);
     expect(cap.errText()).toContain("--score overrides --json");
   });
@@ -285,8 +285,8 @@ describe("fixGroupId (plan §5.1)", () => {
       ].join("\n"),
     );
     const cap = capture();
-    // QA-TEST-001 is tier: "quarantine" — it only runs under --strict.
-    await runScanCommand([dir, "--json", "--strict"], cap.io);
+    // QA-TEST-001 is tier: "quarantine" — it only runs under --all.
+    await runScanCommand([dir, "--json", "--all"], cap.io);
     const report = JSON.parse(cap.text()) as ScanResult;
     expect(report.findings.length).toBeGreaterThan(0);
     // Every finding's fixGroupId equals its own ruleId (current

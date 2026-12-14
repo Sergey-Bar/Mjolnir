@@ -170,7 +170,14 @@ export function isKnownTemplate(content: string): boolean {
         file === action ||
         file === actionTemplateWithoutVersion(action)
       );
-    }) || file.includes(indentBlock(SUMMARY_SCRIPT_V1, 10))
+    }) ||
+    file.includes(indentBlock(SUMMARY_SCRIPT_V1, 10)) ||
+    // The 6.0 Action workflow is structurally different (fail-on/trust-artifact
+    // inputs). Recognise it by the two inputs only that version wrote, so the
+    // upgrade can replace it without --force.
+    (file.includes("Mjölnir verification trust scan") &&
+      file.includes("fail-on:") &&
+      file.includes("trust-artifact:"))
   );
 }
 
@@ -357,36 +364,16 @@ const GATES: readonly GateLevel[] = ["advisory", "error", "warning"];
  * published stable AT THIS COMMIT, which may be an older CLI than the one that
  * generated the workflow.
  */
-export const ACTION_REF =
-  "Sergey-Bar/Mjolnir@6bf46a0e64e2f3ee16266d8456d1b16e5ae16214";
+export const ACTION_REF = "Sergey-Bar/Mjolnir@v7";
 
 /**
- * The action-based workflow for one gate level (P1.3): the root
- * action.yml does checkout-independent scanning — setup-node, the scan
- * itself (writing mjolnir.json for the reporting steps), and the gate
- * via the action's `fail-on` input. Reporting steps run `if: always()`
- * exactly like the npx template, so a run that found something still
- * produces a report.
+ * The action-based workflow for one gate level (v7).
  *
- * Three defects this template used to ship, all of which made a check that
- * could never go red:
- *
- *  1. The gate read `steps.mjolnir.outputs.exit`. The Action exposes
- *     `exit_code` — and exposing it as `exit-code` was itself the bug: a
- *     hyphenated output name parses as subtraction in an expression, so the
- *     read produced an empty string, neither branch fired, and the gate exited
- *     0 on findings. This is the same class as the Action output-id mismatch
- *     fixed in `action.yml`; the generated copy had to be fixed too, or every
- *     new user inherited it.
- *  2. Exit 2 (partial) was downgraded to a warning. An analysis that did not
- *     finish is not a pass — see the exit-code contract in docs/VERSIONING.md.
- *  3. `version:` was pinned to the engine's working version, which while the
- *     candidate is a release candidate is not on npm, so the generated
- *     workflow could not install what it asked for. It was then omitted,
- *     which handed the choice to the pinned Action's default, the stable that
- *     was published when that commit was made. It now names the published
- *     version the installing package resolves, the same pin the npx template
- *     uses.
+ * The action owns the gate: it scans the changed surface, reads the saved JSON
+ * report, and fails closed on `blocked` or `inconclusive`. The generated
+ * workflow therefore passes the inputs and reads the verdict, rather than
+ * re-deriving the gate from an exit code — the copy a consumer runs is the
+ * action they pinned, not a second implementation on this side.
  */
 export const ACTION_TEMPLATE = (gate: GateLevel): string => `name: Mjölnir
 
@@ -406,23 +393,38 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+      pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Mjölnir verification trust scan
+      - name: Mjölnir — find verification that cannot fail
         id: mjolnir
-        continue-on-error: true
         uses: ${ACTION_REF}
         with:
           version: "${INSTALL_VERSION}"
           scope: changed
-          format: json
-          fail-on: ${gate === "advisory" ? "none" : gate}
-          pr-comment: "false"
-          trust-artifact: "false"
+          gate: ${gate === "advisory" ? "advisory" : gate}
+          comment: "true"
           annotations: "true"
+          sarif: "false"
+          baseline: "true"
+      - name: Verdict
+        if: always()
+        shell: bash
+        env:
+          MJ_VERDICT: \${{ steps.mjolnir.outputs.verdict }}
+          MJ_GATE_FINDINGS: \${{ steps.mjolnir.outputs.gate_findings }}
+        run: |
+          set -euo pipefail
+          echo "Mjölnir verdict: \${MJ_VERDICT:-unknown} (\${MJ_GATE_FINDINGS:-0} gate finding(s))"
+          case "\${MJ_VERDICT:-}" in
+            clean) exit 0 ;;
+            blocked) echo "::error::This PR adds verification that cannot fail."; exit 1 ;;
+            inconclusive) echo "::error::The scan was partial — no clean claim is made."; exit 1 ;;
+            *) echo "::error::Mjölnir produced no verdict; the action step did not run."; exit 1 ;;
+          esac
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -430,20 +432,6 @@ jobs:
           path: mjolnir-comment.md
           if-no-files-found: warn
           retention-days: 30
-      - name: Gate (${gate})
-        if: always()
-        shell: bash
-        env:
-          MJ_SCAN_EXIT: \${{ steps.mjolnir.outputs.exit_code }}
-        run: |
-          set -euo pipefail
-          case "\${MJ_SCAN_EXIT:-}" in
-            0) echo "Mjölnir scan clean at the configured gate." ;;
-            1) echo "::error::Mjölnir gate failed: findings at the configured gate."; exit 1 ;;
-            2) echo "::error::Mjölnir scan was PARTIAL — the surface was not fully analyzed, so no clean claim is made."; exit 1 ;;
-            "") echo "::error::Mjölnir produced no exit code; the action step did not run."; exit 1 ;;
-            *) echo "::error::Mjölnir exited \${MJ_SCAN_EXIT} (usage/internal error)."; exit 1 ;;
-          esac
 
   publish:
     needs: scan

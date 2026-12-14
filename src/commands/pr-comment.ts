@@ -16,6 +16,7 @@
  */
 
 import type { Finding, ScanResult } from "../types.js";
+import { isGateRule } from "../rules/gate-set.js";
 import { deriveEvidenceLevel } from "../types.js";
 import { sanitizeData } from "../reporter/theme.js";
 import {
@@ -79,14 +80,36 @@ export function findingLine(f: Finding): string {
  * marker lets the posting workflow find and update its own prior
  * comment instead of spawning a new one on every push.
  */
+/** The PR's promise in one sentence: what this change adds, and what it removes. */
+export function prDeltaHeadline(
+  result: ScanResult,
+  diff: UnifiedReportOptions["diff"],
+): string {
+  const gateOf = (f: { ruleId: string; gateEligible?: boolean }): boolean =>
+    f.gateEligible !== undefined ? f.gateEligible : isGateRule(f.ruleId);
+  const added = diff
+    ? diff.newFindings.filter(gateOf).length
+    : result.findings.filter(gateOf).length;
+  const removed = diff ? diff.resolvedFindings.filter(gateOf).length : 0;
+  const adds =
+    added === 0
+      ? "**This PR adds no verification step that cannot fail.**"
+      : `**This PR adds ${added} verification step${added === 1 ? "" : "s"} that cannot fail${removed > 0 ? ` and removes ${removed}` : ""}.**`;
+  return adds;
+}
+
 export function renderPrComment(
   result: ScanResult,
   options: UnifiedReportOptions = {},
 ): string {
-  return _renderUnifiedReport(result, {
+  const body = _renderUnifiedReport(result, {
     ...(options.diff ? { diff: options.diff } : {}),
     ...(options.repoUrl ? { repoUrl: options.repoUrl } : {}),
     ...(options.version ? { version: options.version } : {}),
     ...(options.commit !== undefined ? { commit: options.commit } : {}),
   });
+  return body.replace(
+    PR_COMMENT_MARKER,
+    `${PR_COMMENT_MARKER}\n\n${prDeltaHeadline(result, options.diff)}`,
+  );
 }

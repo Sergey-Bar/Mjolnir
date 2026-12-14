@@ -211,7 +211,7 @@ describe("why — command arms", () => {
       ].join("\n"),
     );
     const cap = capture();
-    const code = await runWhyCommand(["a.spec.ts:3", dir, "--strict"], cap.io);
+    const code = await runWhyCommand(["a.spec.ts:3", dir, "--all"], cap.io);
     expect(code).toBe(0);
     expect(cap.text()).toContain("QA-TEST-001");
   });
@@ -255,7 +255,7 @@ describe("why — command arms", () => {
     );
     const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
     try {
-      expect(await runWhyCommand(["a.spec.ts:3", dir, "--strict"])).toBe(0);
+      expect(await runWhyCommand(["a.spec.ts:3", dir, "--all"])).toBe(0);
       const printed = logSpy.mock.calls.map((a) => a.join(" ")).join("\n");
       expect(printed).toContain("QA-TEST-001");
     } finally {

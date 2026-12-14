@@ -70,7 +70,7 @@ describe("E2E journey 2: CI PR flow", () => {
     () => {
       writeSpec("clean.spec.ts", CLEAN);
       writeSpec("debt.spec.ts", DEBT);
-      const scan = runCli([dir, "--json", "--strict"]);
+      const scan = runCli([dir, "--json", "--all"]);
       expect(scan.status).toBe(0);
       writeFileSync(join(dir, "mjolnir.json"), scan.stdout);
       // Neutralize the Actions-runner env: this test pins the documented
@@ -112,12 +112,12 @@ describe("E2E journey 2: CI PR flow", () => {
       writeSpec("new-debt.spec.ts", DEBT);
       commitAll("add debt");
 
-      // --strict: the debt probe is a quarantine-tier rule (QA-TEST-001,
+      // --all: the debt probe is a quarantine-tier rule (QA-TEST-001,
       // demoted in Phase 2) — strict is the mode where it actually runs.
       // The tier cap makes its findings advisory (info + E0), so the scan
       // exits 0: visible, not gating.
-      const full = runCli([dir, "--json", "--strict"]);
-      const changed = runCli([dir, "--json", "--scope", "changed", "--strict"]);
+      const full = runCli([dir, "--json", "--all"]);
+      const changed = runCli([dir, "--json", "--scope", "changed", "--all"]);
       expect(full.status).toBe(0);
       expect(changed.status).toBe(0);
       const fullResult = JSON.parse(full.stdout) as {
@@ -130,7 +130,7 @@ describe("E2E journey 2: CI PR flow", () => {
           (f) =>
             f.ruleId === "QA-TEST-001" && f.file.startsWith("e2e/new-debt"),
         ),
-        "the debt probe must be detected under --strict",
+        "the debt probe must be detected under --all",
       ).toBe(true);
       const changedResult = JSON.parse(changed.stdout) as {
         testDeclarationCount: number;
@@ -163,7 +163,7 @@ describe("E2E journey 2: CI PR flow", () => {
       git(["checkout", "--detach", "HEAD"]);
       // Leave no default branch behind: the merge-base becomes unresolvable.
       git(["branch", "-D", "main"]);
-      const changed = runCli([dir, "--json", "--scope", "changed", "--strict"]);
+      const changed = runCli([dir, "--json", "--scope", "changed", "--all"]);
       const result = JSON.parse(changed.stdout) as { scopeDegraded?: string };
       expect(result.scopeDegraded).toBe("no-merge-base");
     },

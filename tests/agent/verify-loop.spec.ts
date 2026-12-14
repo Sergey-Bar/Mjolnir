@@ -239,7 +239,7 @@ describe("`mjolnir ci verify` (frozen exit contract)", () => {
     { timeout: 120_000 },
     () => {
       mkdirSync(join(dir, ".mjolnir"), { recursive: true });
-      // QA-PW-101 is core error-tier — fires without --strict.
+      // QA-PW-101 is core error-tier — fires without --all.
       writeFileSync(
         join(dir, "bad.spec.ts"),
         "test('z', () => { page.waitForTimeout(500); });\n",
@@ -254,9 +254,10 @@ describe("`mjolnir ci verify` (frozen exit contract)", () => {
           findings: [],
         }),
       );
-      const { code, out } = run(["."]);
+      const { code, out } = run([".", "--gate", "error"]);
       // QA-PW-101 is ERROR tier in a new file → the new finding fails the
-      // verb (exit 1) — the digest still renders in full.
+      // verb (exit 1) — the digest still renders in full. Local runs are
+      // advisory by default in v7; --gate error is the explicit block.
       expect(code).toBe(1);
       expect(out).toContain(
         "NEW (introduced by the change under verification)",

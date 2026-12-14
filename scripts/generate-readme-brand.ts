@@ -6,7 +6,7 @@
  * Every colour resolves through src/brand/tokens.ts and every fact comes
  * from a committed source — the demo scan's JSON report and recorded
  * terminal output, the rule registry, the trust rungs — so the brand gate
- * and tests/contract/readme-brand-assets-reproducibility.spec.ts can hold
+ * and tests/contract/generated-surfaces.spec.ts can hold
  * them. Motion plays once and settles on the complete picture; nothing
  * loops, and all of it is inert under prefers-reduced-motion.
  */

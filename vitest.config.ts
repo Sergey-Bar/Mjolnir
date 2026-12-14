@@ -112,6 +112,7 @@ export default defineConfig({
     // rebuild (tsdown cleans outDir), so the build happens once, here,
     // before any worker starts.
     globalSetup: ["tests/e2e/global-setup.ts"],
+    setupFiles: ["tests/setup/neutralize-ci.ts"],
     // 6.0: 30_000 → 120_000.
     //
     // This suite SPAWNS PROCESSES. The gate checks (unimported modules, gate

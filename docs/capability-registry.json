@@ -3,14 +3,14 @@
   "artifact": "capability-registry",
   "generatedBy": "npm run docs:capability",
   "registryId": "mjolnir-capability-registry",
-  "observedAt": "2026-10-04",
-  "baseSha": "a00f2269dc4fc1d8e7460738ccc632b489559131",
+  "observedAt": "2026-12-14",
+  "baseSha": "947d0ae160b96ba9c89a7de06da3c2126ad8aac9",
   "counts": {
     "entries": 14,
     "kind:ci-cd-provider": 4,
-    "maturity:M2": 6,
+    "maturity:M2": 3,
+    "maturity:M3": 7,
     "kind:test-framework": 9,
-    "maturity:M3": 4,
     "maturity:M1": 4,
     "kind:test-runner": 1
   },
@@ -37,12 +37,12 @@
       "blocksAxes": ["CI Integrity", "False-Green Detection"],
       "observedUpstreamMajor": null,
       "adapter": "src/adapters/azure-pipelines.ts",
-      "proven": "M2_IMPLEMENTED",
+      "proven": "M3_FIXTURE_VERIFIED",
       "maturity": "M2_IMPLEMENTED",
       "nextLevelGap": {
-        "target": "M3_FIXTURE_VERIFIED",
+        "target": "M4_CORPUS_VERIFIED",
         "missing": [
-          "positive + negative + boundary + adversarial fixtures pass deterministically in CI"
+          "real-repository corpus run, n >= 10 classified verdicts, Wilson CI recorded, precision AND recall measured, detectorRev locked"
         ],
         "owner": "provider-capability-contract",
         "revisitTrigger": "capability ci.provider.azure-pipelines gains evidence for its next level"
@@ -51,7 +51,7 @@
         "status": "LOCAL_PROVEN",
         "artifact": "docs/FP-AUDIT.md#QA-CI-001",
         "digest": null,
-        "observedAt": "2026-10-04",
+        "observedAt": "2026-12-14",
         "authority": "provider-capability-contract"
       }
     },
@@ -77,12 +77,12 @@
       "blocksAxes": ["CI Integrity", "False-Green Detection"],
       "observedUpstreamMajor": null,
       "adapter": "src/adapters/github-actions.ts",
-      "proven": "M2_IMPLEMENTED",
-      "maturity": "M2_IMPLEMENTED",
+      "proven": "M3_FIXTURE_VERIFIED",
+      "maturity": "M3_FIXTURE_VERIFIED",
       "nextLevelGap": {
-        "target": "M3_FIXTURE_VERIFIED",
+        "target": "M4_CORPUS_VERIFIED",
         "missing": [
-          "positive + negative + boundary + adversarial fixtures pass deterministically in CI"
+          "real-repository corpus run, n >= 10 classified verdicts, Wilson CI recorded, precision AND recall measured, detectorRev locked"
         ],
         "owner": "provider-capability-contract",
         "revisitTrigger": "capability ci.provider.github-actions gains evidence for its next level"
@@ -91,7 +91,7 @@
         "status": "LOCAL_PROVEN",
         "artifact": "docs/FP-AUDIT.md#QA-CI-001",
         "digest": null,
-        "observedAt": "2026-10-04",
+        "observedAt": "2026-12-14",
         "authority": "provider-capability-contract"
       }
     },
@@ -117,12 +117,12 @@
       "blocksAxes": ["CI Integrity", "False-Green Detection"],
       "observedUpstreamMajor": null,
       "adapter": "src/adapters/gitlab-ci.ts",
-      "proven": "M2_IMPLEMENTED",
-      "maturity": "M2_IMPLEMENTED",
+      "proven": "M3_FIXTURE_VERIFIED",
+      "maturity": "M3_FIXTURE_VERIFIED",
       "nextLevelGap": {
-        "target": "M3_FIXTURE_VERIFIED",
+        "target": "M4_CORPUS_VERIFIED",
         "missing": [
-          "positive + negative + boundary + adversarial fixtures pass deterministically in CI"
+          "real-repository corpus run, n >= 10 classified verdicts, Wilson CI recorded, precision AND recall measured, detectorRev locked"
         ],
         "owner": "provider-capability-contract",
         "revisitTrigger": "capability ci.provider.gitlab-ci gains evidence for its next level"
@@ -131,7 +131,7 @@
         "status": "LOCAL_PROVEN",
         "artifact": "docs/FP-AUDIT.md#QA-CI-001",
         "digest": null,
-        "observedAt": "2026-10-04",
+        "observedAt": "2026-12-14",
         "authority": "provider-capability-contract"
       }
     },
@@ -157,12 +157,12 @@
       "blocksAxes": ["CI Integrity", "False-Green Detection"],
       "observedUpstreamMajor": null,
       "adapter": "src/adapters/jenkins.ts",
-      "proven": "M2_IMPLEMENTED",
-      "maturity": "M2_IMPLEMENTED",
+      "proven": "M3_FIXTURE_VERIFIED",
+      "maturity": "M3_FIXTURE_VERIFIED",
       "nextLevelGap": {
-        "target": "M3_FIXTURE_VERIFIED",
+        "target": "M4_CORPUS_VERIFIED",
         "missing": [
-          "positive + negative + boundary + adversarial fixtures pass deterministically in CI"
+          "real-repository corpus run, n >= 10 classified verdicts, Wilson CI recorded, precision AND recall measured, detectorRev locked"
         ],
         "owner": "provider-capability-contract",
         "revisitTrigger": "capability ci.provider.jenkins gains evidence for its next level"
@@ -171,7 +171,7 @@
         "status": "LOCAL_PROVEN",
         "artifact": "docs/FP-AUDIT.md#QA-CI-001",
         "digest": null,
-        "observedAt": "2026-10-04",
+        "observedAt": "2026-12-14",
         "authority": "provider-capability-contract"
       }
     },
@@ -202,7 +202,7 @@
         "status": "LOCAL_PROVEN",
         "artifact": "docs/FP-AUDIT.md#QA-CYP-001",
         "digest": null,
-        "observedAt": "2026-10-04",
+        "observedAt": "2026-12-14",
         "authority": "framework-inventory"
       }
     },
@@ -242,7 +242,7 @@
         "status": "LOCAL_PROVEN",
         "artifact": "docs/FP-AUDIT.md#QA-JV-104",
         "digest": null,
-        "observedAt": "2026-10-04",
+        "observedAt": "2026-12-14",
         "authority": "framework-inventory"
       }
     },
@@ -280,7 +280,7 @@
         "status": "LOCAL_PROVEN",
         "artifact": "docs/FP-AUDIT.md#QA-TEST-001",
         "digest": null,
-        "observedAt": "2026-10-04",
+        "observedAt": "2026-12-14",
         "authority": "framework-inventory"
       }
     },
@@ -318,7 +318,7 @@
         "status": "LOCAL_PROVEN",
         "artifact": "docs/FP-AUDIT.md#QA-TEST-001",
         "digest": null,
-        "observedAt": "2026-10-04",
+        "observedAt": "2026-12-14",
         "authority": "framework-inventory"
       }
     },
@@ -372,7 +372,7 @@
         "status": "LOCAL_PROVEN",
         "artifact": "docs/FP-AUDIT.md#QA-PW-002",
         "digest": null,
-        "observedAt": "2026-10-04",
+        "observedAt": "2026-12-14",
         "authority": "framework-inventory"
       }
     },
@@ -420,7 +420,7 @@
         "status": "LOCAL_PROVEN",
         "artifact": "docs/FP-AUDIT.md#QA-PY-003",
         "digest": null,
-        "observedAt": "2026-10-04",
+        "observedAt": "2026-12-14",
         "authority": "framework-inventory"
       }
     },
@@ -455,7 +455,7 @@
         "status": "LOCAL_PROVEN",
         "artifact": "docs/FP-AUDIT.md#QA-SE-001",
         "digest": null,
-        "observedAt": "2026-10-04",
+        "observedAt": "2026-12-14",
         "authority": "framework-inventory"
       }
     },
@@ -493,7 +493,7 @@
         "status": "LOCAL_PROVEN",
         "artifact": "docs/FP-AUDIT.md#QA-TEST-001",
         "digest": null,
-        "observedAt": "2026-10-04",
+        "observedAt": "2026-12-14",
         "authority": "framework-inventory"
       }
     },
@@ -533,7 +533,7 @@
         "status": "LOCAL_PROVEN",
         "artifact": "docs/FP-AUDIT.md#QA-JV-104",
         "digest": null,
-        "observedAt": "2026-10-04",
+        "observedAt": "2026-12-14",
         "authority": "framework-inventory"
       }
     },
@@ -571,7 +571,7 @@
         "status": "LOCAL_PROVEN",
         "artifact": "docs/FP-AUDIT.md#QA-TEST-001",
         "digest": null,
-        "observedAt": "2026-10-04",
+        "observedAt": "2026-12-14",
         "authority": "framework-inventory"
       }
     }

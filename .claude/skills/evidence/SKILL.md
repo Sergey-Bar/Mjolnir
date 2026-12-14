@@ -46,7 +46,7 @@ you ran and their outputs. Never summarise an unrun check as run.
 The pinned version and the exact wording live in the managed instruction
 surfaces (`.claude/commands/mjolnir.md`, `.kilo/command/mjolnir.md`), which
 carry the `mjolnir:managed` stamp and are checked against what
-`mjolnir install` would write. Read the version from there rather than
+`mjolnir internal install` would write. Read the version from there rather than
 hard-coding it here, so this skill cannot drift from the surface.
 
 The loop, in order:

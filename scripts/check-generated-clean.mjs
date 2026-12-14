@@ -96,6 +96,7 @@ export const GENERATED_SURFACES = [
   "docs/CORE-READINESS.md",
   "docs/DEPTH-ADJUDICATION.md",
   "docs/FP-AUDIT.md",
+  "docs/GATE-SET.md",
   "docs/README.md",
   "docs/RULE-CAPABILITY-MATRIX.json",
   "docs/RULE-CAPABILITY-MATRIX.md",
@@ -105,6 +106,7 @@ export const GENERATED_SURFACES = [
   "site/.vitepress/theme/styles/vars.css",
   "site/reference/roadmap.md",
   "src/rules/measured-fp.generated.ts",
+  "src/rules/gate-set.generated.ts",
   "tests/corpus/detector-hashes.json",
   "tests/golden",
   // docs:counts stamps census sentinels into these two prose surfaces.

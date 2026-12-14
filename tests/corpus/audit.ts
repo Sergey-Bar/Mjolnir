@@ -395,13 +395,13 @@ export const CORPUS: CorpusRepo[] = [
   {
     name: "positive-fixtures",
     url: "local:tests/corpus/positive-fixtures",
-    ref: "0a772cca2cfe374ebb1525a6b2b51d1e6aba7001",
+    ref: "c86b9d7c4f9f6d411861bff3ccbc66ffcbf75c2f",
     note: "committed class-B positive corpus — realistic anti-pattern variants per rule that MUST fire; every fire classifies TP.",
   },
   {
     name: "negative-fixtures",
     url: "local:tests/corpus/negative-fixtures",
-    ref: "de4996258f669b9df715b9cc37fe1a9f5deb662a",
+    ref: "a59c9803e4e8aeeeac26c25de3d74fba74d45f5e",
     note: "committed class-C negative corpus — realistic legitimate code per rule that must NOT fire; any fire classifies FP (real precision evidence).",
   },
 ];

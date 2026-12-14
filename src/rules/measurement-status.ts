@@ -96,7 +96,7 @@ export function getProvisionalRules(
 }
 
 /**
- * Rules in the quarantine tier. These rules are opt-in only via --strict
+ * Rules in the quarantine tier. These rules are opt-in only via --all
  * and their findings are capped to severity=info, evidence=E0.
  */
 export function getQuarantinedRules(

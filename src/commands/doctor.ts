@@ -1,5 +1,5 @@
 /**
- * `mjolnir doctor` — self-audit of Mjolnir's own rule base.
+ * `mjolnir internal doctor` — self-audit of Mjolnir's own rule base.
  *
  * The product must be able to fail because of a bug in the product.
  * This command checks, against the repo it runs in (the Mjolnir source
@@ -1639,7 +1639,7 @@ export function runDoctorSelfAudit(
   fixturesRoot: string,
   /**
    * The checkout the fixtures belong to. Passed in rather than derived from
-   * `process.cwd()` because `mjolnir doctor` is now reachable with no target,
+   * `process.cwd()` because `mjolnir internal doctor` is now reachable with no target,
    * in which case CWD is wherever the user happened to be — a user's project,
    * not the checkout. Two checks read files beside the fixtures, so a wrong
    * CWD read the wrong CHANGELOG and the wrong disposition register and

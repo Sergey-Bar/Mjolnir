@@ -80,7 +80,7 @@ answer to "how many rules are measured" — derived from the live
 registry and revision-valid measurements (currently
 <!-- census:census -->73/6/79, 28<!-- /census:census --> quarantine).
 
-**Machine contract:** `mjolnir doctor --json` emits
+**Machine contract:** `mjolnir internal doctor --json` emits
 `mjolnir.doctor-report@1` — frozen key order
 (`schema, healthy, summary, checks, measurement`), details truncated
 exactly like the text render, byte-deterministic on the same tree,
@@ -165,7 +165,7 @@ zero absolute paths, `NON_DETERMINISTIC_FIELDS` empty (Law 7).
 
 ## 7. Evidence transport — CI gates and determinism (Laws 7, 8, 20, 26)
 
-- `certification` job: runs `dist/cli.mjs doctor . --json` on the built
+- `certification` job: runs `dist/cli.mjs internal doctor . --json` on the built
   artifact; non-zero exit fails the job; **no** `continue-on-error`, no
   `|| true`, no masking. Byte-equality replay: a second run must diff
   clean. Report uploaded as a 90-day artifact. Exit-code table is

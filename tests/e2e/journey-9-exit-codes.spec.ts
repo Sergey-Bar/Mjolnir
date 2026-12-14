@@ -38,10 +38,10 @@ function writeClean(): void {
 }
 
 function writeFinding(): void {
-  mkdirSync(join(dir, "e2e"), { recursive: true });
+  mkdirSync(join(dir, ".github", "workflows"), { recursive: true });
   writeFileSync(
-    join(dir, "e2e", "focused.spec.ts"),
-    "test.only('a', () => { expect(1 + 1).toBe(2); });\n",
+    join(dir, ".github", "workflows", "ci.yml"),
+    "name: ci\non: [push]\njobs:\n  t:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm test | tee test.log\n",
   );
 }
 
@@ -54,7 +54,7 @@ describe("E2E journey 9: exit-code contract sweep", () => {
       writeClean();
       expect(runCli(["scan", cleanDir, "--json"]).status).toBe(0);
       writeFinding();
-      expect(runCli(["scan", dir, "--json"]).status).toBe(1);
+      expect(runCli(["scan", dir, "--json", "--gate", "error"]).status).toBe(1);
       writeFileSync(join(dir, "mjolnir.config.json"), "{ broken");
       expect(runCli(["scan", dir, "--json"]).status).toBe(10);
     },

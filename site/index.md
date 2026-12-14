@@ -1,9 +1,9 @@
 ---
 layout: page
-title: Mjölnir — the Verification Trust Engine for QA
+title: Mjölnir — find verification that cannot fail
 # The title above is already the full brand string; don't append "· Mjölnir".
 titleTemplate: false
-description: Mjölnir audits test suites and CI pipelines, reports a worthiness score, and shows exactly where trust breaks — across TypeScript, Python, Java, C# and CI workflows.
+description: Mjölnir finds CI gates, tests and assertions that cannot fail — with a measured false-positive rate and a gate that blocks only new findings on changed lines.
 pageClass: mj-landing
 sidebar: false
 footer: false

@@ -39,7 +39,7 @@
  * blocks the path Regex → AST → "old measurement says Core" → Core.
  *
  * Consumers: `mjolnir explain`, the rules catalog, the generated rule
- * docs, `mjolnir doctor`'s tier ratchets, the capability matrix, and
+ * docs, `mjolnir internal doctor`'s tier ratchets, the capability matrix, and
  * `src/engine/scan-pipeline.ts`.
  *
  * The pipeline use is the one that matters for findings: it resolves the tier

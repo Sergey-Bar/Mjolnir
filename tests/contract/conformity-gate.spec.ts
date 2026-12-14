@@ -106,6 +106,7 @@ function runGate(
         `--opt-outs=${optOuts}`,
         `--report=${reportBeside(optOuts)}`,
         `--today=${TODAY}`,
+        "--all-rules",
         ...args,
       ],
       { cwd: ROOT, encoding: "utf8", stdio: "pipe" },

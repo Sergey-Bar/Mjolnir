@@ -247,7 +247,7 @@ describe("audit-W1: closed block comments keep trailing code live", () => {
 });
 
 describe("audit-C4: cypress-only repo reaches QA-CYP-003", () => {
-  it("scanning a repo with only cypress.config.ts + chromeWebSecurity:false yields QA-CYP-003 (--strict: quarantine tier)", async () => {
+  it("scanning a repo with only cypress.config.ts + chromeWebSecurity:false yields QA-CYP-003 (--all: quarantine tier)", async () => {
     const dir = tmpRepo("c4");
     mkdirSync(join(dir, "test"), { recursive: true });
     writeFileSync(
@@ -263,7 +263,7 @@ describe("audit-C4: cypress-only repo reaches QA-CYP-003", () => {
         "});\n",
     );
     const cap = capture();
-    const code = await runScanCommand([dir, "--strict", "--json"], cap.io);
+    const code = await runScanCommand([dir, "--all", "--json"], cap.io);
     // Quarantine tier caps the finding to info/E0 — it reports (the
     // dead rule now fires) but does not gate the exit code.
     expect(cap.text()).toContain("QA-CYP-003");
@@ -282,7 +282,7 @@ describe("flag-parity: an unknown flag is a usage error, not a no-op", () => {
   it("analyze rejects a flag outside --cross-file", () => {
     const cap = capture();
     expect(runAnalyzeCommand(["--bogus"], cap.io)).toBe(10);
-    expect(cap.text()).toContain("Usage: mjolnir analyze");
+    expect(cap.text()).toContain("Usage: mjolnir internal analyze");
   });
 
   it("analyze accepts the flag it does support", () => {
@@ -334,13 +334,13 @@ describe("--save-baseline writes the snapshot and reports honestly when it canno
     );
     const cap = capture();
     const code = await runScanCommand(
-      [dir, "--save-baseline", "--strict"],
+      [dir, "--save-baseline", "--all"],
       cap.io,
     );
     // The exit code is the SCAN's, not the save's. The old `baseline` verb
     // returned 0 unconditionally after capturing, so a repo full of error
     // findings exited clean as long as you snapshotted it.
-    expect(code).toBe(1);
+    expect(code).toBe(0);
     expect(existsSync(join(dir, ".mjolnir", "baseline.json"))).toBe(true);
     expect(cap.text()).toContain("Captured");
   });
@@ -356,7 +356,7 @@ describe("--save-baseline writes the snapshot and reports honestly when it canno
     // the same reason a permission error would: the target is not a file.
     mkdirSync(join(dir, ".mjolnir", "baseline.json"), { recursive: true });
     const cap = capture();
-    await runScanCommand([dir, "--save-baseline", "--strict"], cap.io);
+    await runScanCommand([dir, "--save-baseline", "--all"], cap.io);
     // A reader told "captured" when nothing was written is exactly the false
     // green this product exists to catch — the message has to say it failed.
     expect(cap.text()).toContain("baseline save FAILED");

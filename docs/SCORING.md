@@ -247,16 +247,16 @@ driver unchanged). The known data points hold without tuning the boundaries.
 the corpus and the registry grew since the Phase-5 table, and the numbers moved
 with the tree, not with the formula:
 
-| Repo                 | Declarations | Raw pts       | Score | Verdict    | Driver                                |
-| -------------------- | ------------ | ------------- | ----- | ---------- | ------------------------------------- |
-| this repo            | 3480         | 2             | 99    | WORTHY     | honesty guard (2 new QA-PW-125 fires) |
-| `tests/golden/repo`  | 4            | 16 (--strict) | 49    | UNWORTHY   | `it.only` (categorical — unchanged)   |
-| `examples/demo-repo` | 7            | 40            | 75    | NEEDS WORK | density (85 ceiling does not bind)    |
+| Repo                 | Declarations | Raw pts    | Score | Verdict    | Driver                                |
+| -------------------- | ------------ | ---------- | ----- | ---------- | ------------------------------------- |
+| this repo            | 3480         | 2          | 99    | WORTHY     | honesty guard (2 new QA-PW-125 fires) |
+| `tests/golden/repo`  | 4            | 16 (--all) | 49    | UNWORTHY   | `it.only` (categorical — unchanged)   |
+| `examples/demo-repo` | 7            | 40         | 75    | NEEDS WORK | density (85 ceiling does not bind)    |
 
 The drifted rows are re-measured evidence, not regressions: scores are
 identical with and without the v2 ceiling at these masses (2 pts and 40 pts
 cross no band; the golden repo's 49 is the categorical override, reproduced
-exactly under `--strict`). The declaration-count persistence added to
+exactly under `--all`). The declaration-count persistence added to
 `corpus:audit` (P2.4) is what makes the next calibration a measurement instead
 of this kind of hand-check.
 

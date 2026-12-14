@@ -800,8 +800,8 @@ function appendFooter(
       lines,
       p,
       `Rule coverage: ${withheld} of the ${applied !== undefined ? applied + withheld : ""} registered rules` +
-        ` were withheld (quarantine tier; not run). This scan is coverage-${result.analysisStatus.coverageState ?? "PARTIAL"}` +
-        ` — pass \`--strict\` to include them, or \`--require-full-coverage\` to fail the run instead.`,
+        ` were withheld (non-default rules; not run). This scan is coverage-${result.analysisStatus.coverageState ?? "PARTIAL"}` +
+        ` — pass \`--all\` to include them, or \`--require-full-coverage\` to fail the run instead.`,
       width,
     );
   }

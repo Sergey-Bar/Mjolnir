@@ -120,6 +120,8 @@ import {
   renderGateNotice,
   type SkippedRuleSource,
 } from "../plugins/trust-gate.js";
+import { gateEntry, isDefaultScanRule, isGateRule } from "../rules/gate-set.js";
+import { GATE_SET_VERSION } from "../rules/gate-set.generated.js";
 
 const UNIVERSAL_RULES = RULES.map(asUniversal);
 /**
@@ -168,7 +170,7 @@ export const OVERLAP_META_BY_RULE_ID: ReadonlyMap<string, OverlapMeta> =
 // declarative-safe and load without the gate.
 export async function buildUniversalRules(
   root: string,
-  strict?: boolean,
+  all?: boolean,
   opts: {
     /** CLI trust-gate flag (`--enable-plugins`) for this scan. */
     enablePlugins?: boolean;
@@ -183,7 +185,9 @@ export async function buildUniversalRules(
   externalRules: QADoctorRule[];
   /** Rules that ran, after the quarantine filter. */
   rulesApplied: number;
-  /** Rules removed by the quarantine filter because `--strict` was absent. */
+  /** Gate-set rules among those that ran. */
+  gateRulesApplied: number;
+  /** Rules removed by the quarantine filter because `--all` was absent. */
   rulesWithheld: number;
   /** The same rules, named. The count is the disclosure; this is the evidence. */
   withheldRuleIds: string[];
@@ -227,37 +231,36 @@ export async function buildUniversalRules(
     if (r.tier) tierByRuleId.set(r.id, r.tier);
   }
   let rules = [...UNIVERSAL_RULES, ...externalRules];
-  // Phase 4 (Tempering): exclude quarantine-tier rules unless --strict.
-  // §18: the tier map covers EXTERNAL rules too — a workspace-local
-  // quarantine rule is excluded exactly like a core one.
+  // v7 default surface (ADR 0016). The registry's gate set decides which
+  // rules run by default: every gate rule plus every E2 advisory rule at
+  // <=30% measured FP. Registry rules outside that set are EXPERIMENTAL or
+  // RETIRE-CANDIDATE and run only under `--all`.
   //
-  // 6.0: the withheld set is captured HERE and not anywhere else, because
-  // this is the last point at which it is knowable. The count used to be
-  // discarded here: the rule set simply came back smaller, and every
-  // downstream surface — the machine contract, the report, the PR comment —
-  // reported a scan that had covered the registry. `rulesWithheld` is what
-  // `coverageState` is derived from, and it never feeds `partial`.
+  // This replaces the 6.x quarantine-only filter. The quarantine TIER is
+  // still a statistical claim and still caps severity, but it is no longer
+  // the default-surface membership rule: gate membership is the committed
+  // `gate-set.generated.ts`, and a rule that is not in it cannot silently
+  // join a default scan by declaring a tier.
   //
-  // The ids travel alongside the count for the one consumer that cannot use
-  // a number: lifecycle resolution has to decide, per baseline finding,
-  // whether the rule that raised it could have run at all. A count cannot
-  // answer that; the set can.
-  //
-  // Under `--include-warn` the quarantine tier RUNS, so nothing is withheld
-  // and the set must be empty as well as the count. It listed the whole tier
-  // regardless, which made every such scan's own `--json` report fail
-  // `validateReportJson` (count 0, set 34), so nothing could render it, and
-  // made lifecycle resolution read rules that had run as rules that had not.
-  const quarantined = rules
-    .filter((r) => tierByRuleId.get(r.id) === "quarantine")
-    .map((r) => r.id)
-    .sort();
-  const withheldRuleIds = strict ? [] : quarantined;
-  if (!strict) {
-    rules = rules.filter((r) => tierByRuleId.get(r.id) !== "quarantine");
+  // External (plugin / workspace-local) rules have no gate entry. They keep
+  // the quarantine behavior: included unless they declare quarantine, which
+  // `--all` releases.
+  const registryIds = new Set(RULES.map((r) => r.id));
+  const withheldRuleIds = all
+    ? []
+    : rules
+        .filter((r) => {
+          if (registryIds.has(r.id)) return !isDefaultScanRule(r.id);
+          return tierByRuleId.get(r.id) === "quarantine";
+        })
+        .map((r) => r.id)
+        .sort();
+  if (!all) {
+    rules = rules.filter((r) => !withheldRuleIds.includes(r.id));
   }
   const rulesWithheld = withheldRuleIds.length;
   const rulesApplied = rules.length;
+  const gateRulesApplied = rules.filter((r) => isGateRule(r.id)).length;
   const pluginMeta = [
     ...plugins.map((p) => ({
       name: p.name,
@@ -279,6 +282,7 @@ export async function buildUniversalRules(
     pluginMeta,
     externalRules: local.rules,
     rulesApplied,
+    gateRulesApplied,
     rulesWithheld,
     withheldRuleIds,
   };
@@ -306,6 +310,12 @@ export interface CliArgs {
   verbose: boolean;
   maxDurationMs: number;
   scopeChanged: boolean;
+  /** `--scope all`: explicitly scan the full tree even in CI. */
+  scopeAll?: boolean;
+  /** `--ci`: force CI defaults (changed scope, blocking gate). */
+  ci?: boolean;
+  /** `--demo`: scan the bundled examples/demo-repo instead of the target. */
+  demo?: boolean;
   /**
    * The output shape.
    *
@@ -321,6 +331,7 @@ export interface CliArgs {
     | "sarif"
     | "mermaid"
     | "codequality"
+    | "html"
     | "trust-report"
     | "pr-comment"
     | "github-summary";
@@ -331,10 +342,15 @@ export interface CliArgs {
   /** --tone blunt: opt-in blunter messages (Sprint 9 Task 40). */
   tone?: "blunt";
   /**
-   * --include-warn (was --strict): include quarantine-tier rules in the scan
-   * (Phase 4). The internal name predates the 6.0 flag rename and names a scan
-   * option rather than a user-facing promise; renaming it would touch every
-   * call site for a rename no user would ever see.
+   * --all: run every rule, including quarantine, experimental and
+   * retire-candidate detectors. This is the v7 replacement for the 6.x
+   * `--all` / `--all` pair, and it is a test surface, not a gate:
+   * a rule outside the gate set may report, but it never blocks.
+   */
+  all?: boolean;
+  /**
+   * @deprecated v7 spelling. Kept only so an internal caller that still sets
+   * the old field (fix, tests) keeps compiling; user input is `--all`.
    */
   strict?: boolean;
   /**
@@ -412,7 +428,7 @@ export interface CliArgs {
    * Off by default, and the default is the point. Coverage-PARTIAL is the
    * state of every ordinary scan — the quarantine tier is non-empty — so
    * making it gate by default would exit 2 on nearly every run. The fix a
-   * user reaches for is `--strict`, which switches the quarantine ON, and
+   * user reaches for is `--all`, which switches the quarantine ON, and
    * then the flag has nothing left to check. A flag that inverts its own
    * remedy is worse than no flag.
    *
@@ -1068,6 +1084,16 @@ export function applyPostScanProcessing(
     if (m) {
       f.measuredFpRate = m.fpRate;
       f.measuredFpN = m.n;
+      f.measuredFp = m.fpRate;
+      f.sampleSize = m.n;
+    }
+    const entry = gateEntry(f.ruleId);
+    if (entry !== undefined) {
+      f.gateEligible = entry.disposition === "gate";
+      if (f.measuredFp === undefined && entry.fpRate !== null) {
+        f.measuredFp = entry.fpRate;
+      }
+      if (f.sampleSize === undefined) f.sampleSize = entry.n;
     }
   }
   for (const f of findings) {
@@ -1161,7 +1187,7 @@ export interface AssembleScanResultInput {
    */
   degradations?: readonly DegradationCount[];
   /**
-   * Rules removed from the run by the quarantine filter because `--strict`
+   * Rules removed from the run by the quarantine filter because `--all`
    * was absent. Threaded from the rule loader — the only site that knows
    * the withheld set — into `coverageState`. Never an input to `partial`.
    */
@@ -1470,6 +1496,7 @@ export function assembleScanResult(o: AssembleScanResultInput): ScanResult {
     : null;
   const result: ScanResult = {
     schemaVersion: SCHEMA_VERSION,
+    gateSetVersion: GATE_SET_VERSION,
     partial: completion.partial,
     scopeIntegrity,
     runIdentity,
@@ -1716,7 +1743,7 @@ async function runScanInProject(
     rulesApplied,
     rulesWithheld,
     withheldRuleIds,
-  } = await buildUniversalRules(workspace.root, args.strict, {
+  } = await buildUniversalRules(workspace.root, args.all ?? args.strict, {
     ...(args.enablePlugins !== undefined
       ? { enablePlugins: args.enablePlugins }
       : {}),

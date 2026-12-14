@@ -81,7 +81,7 @@ describe("doctor tells the truth when there is no checkout to audit", () => {
     expect(text).toContain("No fixtures directory");
     // The old message's advice was wrong in the subdirectory case, which is the
     // case this change exists for. The new one names the fix.
-    expect(text).toContain("mjolnir doctor <path-to-mjolnir>");
+    expect(text).toContain("mjolnir internal doctor <path-to-mjolnir>");
     expect(text).toContain("SELF-AUDIT");
     // And it must not tell someone to cd somewhere they already are.
     expect(text).not.toContain("Run from the mjolnir repo root");

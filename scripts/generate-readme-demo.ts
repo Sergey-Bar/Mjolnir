@@ -11,7 +11,7 @@
  * The animation is decoration only. The underlying content is a valid,
  * complete static SVG: every line is present from the first frame, just
  * transparent until its reveal delay (and fully opaque under
- * prefers-reduced-motion). `tests/contract/demo-asset-reproducibility.spec.ts`
+ * prefers-reduced-motion). `tests/forensics/sample-reproducibility.spec.ts`
  * asserts the committed file still matches the current reporter output.
  *
  * Usage: npm run docs:demo
@@ -112,7 +112,7 @@ ${windowClose(width, height)}
 /**
  * Builds the SVG from a real scan and returns it — no writes, no console.
  *
- * Exported so tests/contract/demo-asset-reproducibility.spec.ts can
+ * Exported so tests/forensics/sample-reproducibility.spec.ts can
  * compare the committed file against a freshly built one. Importing this
  * module must never write the asset: a spec that regenerates its own
  * expected value cannot fail.

@@ -105,12 +105,14 @@ export type GateLevel = "advisory" | "error" | "warning";
  * also why the report says WARN for everything under it: nothing is being
  * suppressed, the user chose not to gate.
  */
-export function isAtGate<T extends { severity: string }>(
-  finding: T,
-  gate: GateLevel,
-  isAdvisory?: (finding: T) => boolean,
-): boolean {
+export function isAtGate<
+  T extends { severity: string; gateEligible?: boolean },
+>(finding: T, gate: GateLevel, isAdvisory?: (finding: T) => boolean): boolean {
   if (gate === "advisory") return false;
+  // v7: a registry finding may block only when it belongs to the committed
+  // gate set. Findings from external/plugin rules carry no `gateEligible`
+  // field and keep the 6.x severity behaviour; a `false` is decisive.
+  if (finding.gateEligible === false) return false;
   const gateSeverities: readonly string[] =
     gate === "warning" ? ["error", "warning"] : ["error"];
   return (
@@ -136,7 +138,9 @@ export function isAtGate<T extends { severity: string }>(
  * partial scan into a pass — `--blocking none` suppresses *findings*, not the
  * fact that the analysis did not finish.
  */
-export function scanExitCode<T extends { severity: string }>(input: {
+export function scanExitCode<
+  T extends { severity: string; gateEligible?: boolean },
+>(input: {
   /** False only when the analysis covered the whole surface. */
   partial: boolean;
   findings: readonly T[];
@@ -151,7 +155,7 @@ export function scanExitCode<T extends { severity: string }>(input: {
    * it always has: `--require-full-coverage` is how a project that has
    * decided quarantine-tier rules must be live says so. It is not on by
    * default because a default that fires on every ordinary scan trains
-   * people to pass `--strict`, and `--strict` disables the quarantine the
+   * people to pass `--all`, and `--all` disables the quarantine the
    * flag is checking for.
    *
    * Returns `EXIT_PARTIAL` for the same reason `partial` does: a result

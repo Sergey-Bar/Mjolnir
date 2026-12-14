@@ -4,14 +4,14 @@
   "generatedBy": "npm run docs:capability",
   "projectionOf": "mjolnir-capability-registry",
   "axis": "ci-provider",
-  "observedAt": "2026-10-04",
-  "baseSha": "a00f2269dc4fc1d8e7460738ccc632b489559131",
+  "observedAt": "2026-12-14",
+  "baseSha": "947d0ae160b96ba9c89a7de06da3c2126ad8aac9",
   "rowCount": 4,
   "rows": [
     {
       "provider": "github-actions",
       "capabilityId": "ci.provider.github-actions",
-      "maturity": "M2",
+      "maturity": "M3",
       "rules": [
         "QA-CI-001",
         "QA-CI-002",
@@ -47,7 +47,7 @@
     {
       "provider": "jenkins",
       "capabilityId": "ci.provider.jenkins",
-      "maturity": "M2",
+      "maturity": "M3",
       "rules": [
         "QA-CI-001",
         "QA-CI-002",
@@ -65,7 +65,7 @@
     {
       "provider": "gitlab-ci",
       "capabilityId": "ci.provider.gitlab-ci",
-      "maturity": "M2",
+      "maturity": "M3",
       "rules": [
         "QA-CI-001",
         "QA-CI-002",

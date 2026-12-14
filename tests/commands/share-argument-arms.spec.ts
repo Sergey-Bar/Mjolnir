@@ -1,5 +1,5 @@
 /**
- * `mjolnir share` — the argument arms, and the exit codes they return.
+ * `mjolnir internal share` — the argument arms, and the exit codes they return.
  *
  * `tests/contract/share-artifact.spec.ts` proves what the artifact IS. This
  * file proves what the command does when a reader gets the invocation wrong,
@@ -55,7 +55,7 @@ function capture(): {
   };
 }
 
-describe("mjolnir share rejects a malformed invocation before it scans", () => {
+describe("mjolnir internal share rejects a malformed invocation before it scans", () => {
   it("--out with no value is a usage error, and names the flag", async () => {
     const { io, err } = capture();
     expect(await runShareCommand(["--out"], io)).toBe(10);
@@ -117,12 +117,12 @@ describe("mjolnir share rejects a malformed invocation before it scans", () => {
   });
 });
 
-describe("mjolnir share --help answers without scanning", () => {
+describe("mjolnir internal share --help answers without scanning", () => {
   it("prints the usage and exits 0", async () => {
     const { io, out } = capture();
     expect(await runShareCommand(["--help"], io)).toBe(0);
     const text = out.join("\n");
-    expect(text).toContain("mjolnir share [target]");
+    expect(text).toContain("mjolnir internal share [target]");
     expect(text).toContain("--max-duration <sec>");
     // Exit 0 with the gate command named, because that is the sentence the
     // whole artifact exists to deliver.
@@ -132,7 +132,7 @@ describe("mjolnir share --help answers without scanning", () => {
   it("-h is the same flag", async () => {
     const { io, out } = capture();
     expect(await runShareCommand(["-h"], io)).toBe(0);
-    expect(out.join("\n")).toContain("mjolnir share [target]");
+    expect(out.join("\n")).toContain("mjolnir internal share [target]");
   });
 
   it("accepts a valid --max-duration, and says nothing about it", async () => {
@@ -145,7 +145,7 @@ describe("mjolnir share --help answers without scanning", () => {
       0,
     );
     expect(err).toEqual([]);
-    expect(out.join("\n")).toContain("mjolnir share [target]");
+    expect(out.join("\n")).toContain("mjolnir internal share [target]");
   });
 });
 
@@ -169,6 +169,6 @@ describe("an unwritable destination is exit 20, not an uncaught throw", () => {
     );
 
     expect(code).toBe(20);
-    expect(err.join("\n")).toContain("mjolnir share:");
+    expect(err.join("\n")).toContain("mjolnir internal share:");
   }, 120_000);
 });

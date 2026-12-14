@@ -2,7 +2,7 @@
 
 **Generated — do not edit by hand.** Regenerate: `npm run docs:v6-inventory`.
 
-Baseline commit `eeba196a678168a541399f9a9332412a3b58334e` · package version `6.1.0` · published stable `6.1.0`.
+Baseline commit `947d0ae160b96ba9c89a7de06da3c2126ad8aac9` · package version `7.0.0` · published stable `7.0.0`.
 
 This is the truth baseline v6 is built on. It is deliberately blunt: the
 interesting part of a current-state inventory is what the product _cannot_
@@ -14,7 +14,7 @@ demonstrate, not what it contains.
 
 - The ecosystem census derives maturity from observed evidence only, and
   three of its criteria have no gate today, so **every** ecosystem entry is
-  capped at **M2**. Distribution: **M1** 24 · **M2** 5 · **M3** 4.
+  capped at **M2**. Distribution: **M1** 24 · **M2** 2 · **M3** 7.
 - `M3 FIXTURE_VERIFIED` is unreachable for frameworks and adapters: there is
   no machine gate that verifies a positive/negative/boundary/adversarial
   fixture quad per capability (`GAP-V6-004`).
@@ -28,10 +28,10 @@ demonstrate, not what it contains.
 
 | Fact                            | Value                                                                                                                                   | Source                                       |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| Package version                 | `6.1.0`                                                                                                                                 | `package.json`                               |
-| Published stable                | `6.1.0`                                                                                                                                 | `package.json`                               |
-| Source files (`src/**.ts`)      | 298                                                                                                                                     | derived                                      |
-| Test specs (`tests/**.spec.ts`) | 693                                                                                                                                     | derived                                      |
+| Package version                 | `7.0.0`                                                                                                                                 | `package.json`                               |
+| Published stable                | `7.0.0`                                                                                                                                 | `package.json`                               |
+| Source files (`src/**.ts`)      | 301                                                                                                                                     | derived                                      |
+| Test specs (`tests/**.spec.ts`) | 703                                                                                                                                     | derived                                      |
 | Live rules                      | 79                                                                                                                                      | `src/rules/index.ts`                         |
 | Retired rule ids (preserved)    | 22                                                                                                                                      | `RETIRED_RULE_IDS`                           |
 | Rules with a valid measurement  | 73                                                                                                                                      | `MEASURED_FP` + `detectorRev`                |
@@ -52,11 +52,11 @@ contained is `docs/archive/ROADMAP-M26-M50.yaml`; the live ladder is
 
 ### Largest source areas
 
-- `src/rules/` — 88
+- `src/rules/` — 90
 - `src/engine/` — 44
 - `src/commands/` — 34
 - `src/forensics/` — 18
-- `src/reporter/` — 14
+- `src/reporter/` — 15
 - `src/adapters/` — 11
 - `src/discovery/` — 10
 - `src/v6/` — 10
@@ -228,9 +228,10 @@ with the M26 program in 6.0 and cannot be regenerated without `gh`, so the
 reconciliation is a dated record rather than a gate:
 `docs/archive/V6-ARCHIVE-RECONCILIATION.json`.
 
-The finding is unchanged and still open — `GAP-V6-005` in
-`docs/V6-GAP-MATRIX.md`. It was never closed by this section; the section
-only ever measured it, and the measurement's input is gone.
+The finding is archived, not fixed: `GAP-V6-005` is `not-applicable`
+in v7 because the whole v6 archive reconciliation was retired with the
+v6 program (ADR 0016). The measurement's input is gone, and v7 does not
+replace it with a new ledger.
 
 ## 7. The six orthogonal claim axes (ADR 0011)
 

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="20" role="img" aria-label="verified by Mjölnir">
+  <title>verified by Mjölnir</title>
+  <rect width="180" height="20" rx="3" fill="#1b1f24"/>
+  <rect x="0" y="0" width="72" height="20" rx="3" fill="#2f6f4e"/>
+  <g fill="#fff" font-family="Verdana,DejaVu Sans,sans-serif" font-size="11">
+    <text x="8" y="14">verified by</text>
+    <text x="80" y="14">Mjölnir</text>
+  </g>
+</svg>

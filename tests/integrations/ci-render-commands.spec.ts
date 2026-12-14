@@ -94,20 +94,9 @@ const RENDERS: ReadonlyArray<{
   render: Render;
 }> = [
   {
-    consumer: "action.yml: Generate unified PR report",
-    argv: cliArgs(
-      runOf(actionSteps, "Generate unified PR report"),
-      '"$MJ_PACKAGE"',
-    ),
+    consumer: "action.yml: Render PR comment body",
+    argv: cliArgs(runOf(actionSteps, "Render PR comment body"), '"$PKG"'),
     render: "pr-comment",
-  },
-  {
-    consumer: "action.yml: Emit annotations + step summary",
-    argv: cliArgs(
-      runOf(actionSteps, "Emit annotations + step summary"),
-      '"$MJ_PACKAGE"',
-    ),
-    render: "github-summary",
   },
   {
     consumer: "ci install template: Annotations + Job Summary",
@@ -205,7 +194,7 @@ afterAll(() => {
 
 describe("every CI consumer's render command runs against the real CLI", () => {
   it("each consumer was found and renders the saved report", () => {
-    expect(RENDERS).toHaveLength(5);
+    expect(RENDERS).toHaveLength(4);
     for (const { consumer, argv } of RENDERS) {
       expect(argv, consumer).toContain("mjolnir.json");
     }
@@ -254,20 +243,24 @@ describe("every scan argument a consumer passes is one the CLI parses", () => {
     );
   }
 
-  const groups = [
-    ...argGroups(runOf(actionSteps, "Scan")),
-    ...argGroups(runOf(actionSteps, "Capture JSON report for reporting")),
-  ];
+  const groups = [...argGroups(runOf(actionSteps, "Scan changed surface"))];
 
   it("the Action's scan steps were read", () => {
     // `--scope changed`, the tier flag, four formats and three gates, plus the
     // capture scan's own group.
-    expect(groups.length).toBeGreaterThanOrEqual(10);
+    expect(groups.length).toBeGreaterThanOrEqual(6);
   });
 
   it.each(groups.map((g) => [g.join(" "), g] as const))(
     "action.yml passes `%s`, which parses with no deprecation",
-    (_label, tokens) => {
+    (_label, rawTokens) => {
+      const tokens = rawTokens.map((token) =>
+        token
+          .replace("$MJ_SCOPE", "all")
+          .replace("$MJ_GATE", "error")
+          .replace("$MJ_PATH", ".")
+          .replace(/^"|"$/g, ""),
+      );
       const errors: unknown[] = [];
       const args = parseArgs([".", ...tokens], (detail) => errors.push(detail));
       expect(errors).toEqual([]);

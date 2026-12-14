@@ -104,6 +104,63 @@ once shipped, so this file is the record of what changed between versions.
   It was checked against the checksums file of the same release, which only
   proved the two downloads agreed.
 
+## [7.0.0] — 2026-12-13
+
+The product reset (ADR 0016). Breaking by design; see `docs/MIGRATION-V7.md`.
+
+### Added
+
+- **A measured gate set.** `src/rules/gate-set.ts` implements the ADR 0017
+  predicate: E2, high confidence, measured FP <= 10%, n >= 10, outside
+  quarantine, complete fixture quad. The committed result is
+  `src/rules/gate-set.generated.ts`; `docs/GATE-SET.md` publishes FP, n and the
+  Wilson interval for every gate rule. `npm run gate:precision` fails if a gate
+  rule exceeds the ceiling, loses its quad/holdout, or its interval regresses.
+- **A first-run surface** (`src/reporter/first-run.ts`): a count of
+  verification steps that cannot fail, the top findings with measured FP/n, and
+  one next command. No score, no logo.
+- **`--all`, `--demo`, `--ci`, `--gate error|warning|advisory|none`,
+  `--scope changed|all`, `--format html`.**
+- **JSON gate fields** (`gateEligible`, `measuredFp`, `sampleSize`,
+  `gateSetVersion`) and a `gate:precision` release gate.
+- **`action:smoke`, `tests/e2e/action.spec.ts` and
+  `tests/contract/pr-comment.spec.ts`.**
+- **Field-study tooling** (`scripts/field-study.ts`) and a method page.
+- **Discovery assets:** `llms.txt`, `ADOPTERS.md`, false-negative and adoption
+  issue forms, and a "verified by Mjölnir" badge asset.
+
+### Changed
+
+- **Six visible verbs.** `scan`, `ci`, `fix`, `explain`, `handoff`, `mcp`;
+  `help` and `--version` implicit. Every other root command moved under
+  `mjolnir internal <verb>`.
+- **Default scan membership is the gate set plus E2 advisory rules at <= 30%
+  measured FP.** Experimental, quarantine and retire-candidate rules run only
+  under `--all`.
+- **Local runs are advisory; CI runs block on gate-set findings.** The exit
+  matrix is 0/1/2/10/20 and a partial scan is inconclusive.
+- **The Action scans the changed surface by default** and blocks only new
+  gate-set findings. It comments, annotates, optionally uploads SARIF, and fails
+  closed on a partial scan.
+- **The README leads with the false-green problem**, not a Worthiness Score.
+- **The public site is twelve pages**, with new Trust model, Fixes, Reports,
+  FAQ, Troubleshooting and Security pages.
+
+### Removed
+
+- `--include-warn` and `--strict` (use `--all`).
+- Root dispatch for `doctor`, `policy`, `analyze`, `stats`, `share`, `install`,
+  `contract-verify`, `suppression-gate`, `evidence-graph` (use
+  `mjolnir internal <verb>`).
+- The Action's `fail-on`, `pr-comment` and `trust-artifact` inputs.
+- The README's score hero, asset wall and rule tables.
+
+### Fixed
+
+- `fix` now repairs gate CI rules (`continue-on-error`, `|| true`, `pipefail`,
+  `;` sequencing) by content and re-scans to prove the finding is gone.
+- Withheld-rule wording names the default surface, not only quarantine.
+
 ## [6.1.0] — 2026-10-28
 
 A minor release from the second half of the maintenance review. Most of it

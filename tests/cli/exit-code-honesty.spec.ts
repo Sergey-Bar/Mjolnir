@@ -70,7 +70,7 @@ function addGateFinding(): void {
   mkdirSync(join(dir, ".github", "workflows"), { recursive: true });
   writeFileSync(
     join(dir, ".github", "workflows", "ci.yml"),
-    "name: ci\non: [push]\njobs:\n  t:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm test || true\n",
+    "name: ci\non: [push]\njobs:\n  t:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm test | tee test.log\n",
   );
 }
 
@@ -146,7 +146,9 @@ describe("ci verify uses the same gate as scan", () => {
   it("--blocking none does not fail on a new error finding", async () => {
     await runScanCommand([dir, "--save-baseline"], capture().io);
     addGateFinding();
-    expect(await runVerifyCommand([dir], capture().io)).toBe(1);
+    expect(
+      await runVerifyCommand([dir, "--blocking", "error"], capture().io),
+    ).toBe(1);
     expect(
       await runVerifyCommand([dir, "--blocking", "none"], capture().io),
     ).toBe(0);

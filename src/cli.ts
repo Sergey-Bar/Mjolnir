@@ -117,6 +117,7 @@ export function parseArgs(
       if (fmt === "sarif") args.format = "sarif";
       else if (fmt === "mermaid") args.format = "mermaid";
       else if (fmt === "codequality") args.format = "codequality";
+      else if (fmt === "html") args.format = "html";
       // The v6 collapse's REPLACE arm (plan §3). `trust-report`,
       // `pr-comment` and `summary` were three verbs whose whole body was
       // "scan, then render" — a verb per output shape, which is a command
@@ -147,7 +148,10 @@ export function parseArgs(
     else if (a === "--scope") {
       const mode = argv[++i];
       if (mode === "changed") args.scopeChanged = true;
-      else return reject({ flag: "--scope", token: mode });
+      else if (mode === "all") {
+        args.scopeChanged = false;
+        args.scopeAll = true;
+      } else return reject({ flag: "--scope", token: mode });
     } else if (a === "--base") {
       const ref = argv[++i];
       if (!ref || ref.startsWith("-"))
@@ -171,22 +175,6 @@ export function parseArgs(
       const tone = argv[++i];
       if (tone === "blunt") args.tone = "blunt";
       else return reject({ flag: "--tone", token: tone });
-    } else if (a === "--include-warn") {
-      // The one spelling from 6.0. The internal field is still called
-      // `strict` because it names a scan option, not a user-facing promise,
-      // and renaming it would touch every call site in the pipeline for a
-      // rename no user would ever see.
-      args.strict = true;
-    } else if (a === "--strict") {
-      // Deprecated in 6.0, removed at 7.0, per the deprecation cycle in
-      // docs/VERSIONING.md: the old name keeps working, says so, and names
-      // its replacement. Removing a frozen surface's spelling without the
-      // cycle is the violation the cycle exists to prevent.
-      args.strict = true;
-      (args.deprecatedFlags ??= []).push({
-        flag: "--strict",
-        replacement: "--include-warn",
-      });
     } else if (a === "--debug") {
       args.debug = true;
     } else if (a === "--record-milestones") {
@@ -206,6 +194,17 @@ export function parseArgs(
       args.categories = [...(args.categories ?? []), cat as RuleCategory];
     } else if (a === "--score") {
       args.scoreOnly = true;
+    } else if (a === "--all") {
+      args.all = true;
+    } else if (a === "--ci") {
+      args.ci = true;
+    } else if (a === "--demo") {
+      args.demo = true;
+    } else if (a === "--gate") {
+      const level = argv[++i];
+      if (level === "error" || level === "warning") args.blocking = level;
+      else if (level === "advisory" || level === "none") args.blocking = "none";
+      else return reject({ flag: "--gate", token: level });
     } else if (a === "--require-full-coverage") {
       // Opt-in coverage gate. Exits EXIT_PARTIAL when the quarantine filter
       // withheld rules; a whole scan with quarantined detectors removed is
@@ -262,8 +261,10 @@ export const KNOWN_SCAN_FLAGS = [
   "--no-ascii",
   "--tone",
   "--classic",
-  "--include-warn",
-  "--strict",
+  "--all",
+  "--gate",
+  "--ci",
+  "--demo",
   "--debug",
   "--record-milestones",
   "--save-baseline",
@@ -627,7 +628,11 @@ import { runReleaseTrustCommand } from "./commands/release-trust.js";
 import { runPolicyCommand } from "./commands/policy.js";
 import { runAnalyzeCommand } from "./commands/analyze.js";
 import { runCiAdapterCommand } from "./commands/ci-adapter.js";
-import { CLI_COMMAND_NAMES } from "./engine/cli-command-names.js";
+import {
+  CLI_COMMAND_NAMES,
+  INTERNAL_COMMAND_NAMES,
+  INTERNAL_COMMAND_NAMES_SET,
+} from "./engine/cli-command-names.js";
 import { runContractVerifyCommand } from "./commands/contract-verify.js";
 import { runShareCommand } from "./commands/share.js";
 import { runTrustTrendCommand } from "./commands/release-trend.js";
@@ -741,23 +746,23 @@ export async function main(
     argv: string[],
     io: { out: Output; err: Output },
   ) => Promise<number> | number;
+  // The six PUBLIC verbs. Everything else is `internal`.
   const VERBS: Record<string, VerbHandler | undefined> = {
     scan: (a, o) => runScanCommand(a, o),
-    // Wave 1: the registry is inspectable, and deliberately not editable.
-    // There is no --set and no --promote, because maturity is derived from
-    // evidence (ADR 0001) — a verb that could raise a level would be a verb
-    // that could lie about one.
+    fix: (a, o) => runFixCommand(a, o),
+    explain: (a, o) => runExplainCommand(a, o),
+    handoff: (a, o) => runHandoffCommand(a, o),
+  };
+  // `internal <verb>` keeps every maintainer command reachable without making
+  // it part of the public promise. A hidden verb is not deprecated; it is
+  // simply not the door a new user is handed.
+  const INTERNAL_VERBS: Record<string, VerbHandler | undefined> = {
+    doctor: (a, o) => runDoctorCommand(a, o),
     policy: (a, o) => runPolicyCommand(a, o),
     analyze: (a, o) => runAnalyzeCommand(a, o),
     stats: (a, o) => runStatsCommand(a, o),
-    fix: (a, o) => runFixCommand(a, o),
-    doctor: (a, o) => runDoctorCommand(a, o),
-    explain: (a, o) => runExplainCommand(a, o),
-    handoff: (a, o) => runHandoffCommand(a, o),
-    install: (a, o) => runInstallCommand(a, o),
     share: (a, o) => runShareCommand(a, o),
-    // PENDING MERGE: the plan folds this into `ci verify`, which does not
-    // yet run the contract validators. Kept as its own verb until it does.
+    install: (a, o) => runInstallCommand(a, o),
     "contract-verify": (a, o) => runContractVerifyCommand(a, o),
     "suppression-gate": (a, o) => runSuppressionGateCommand(a, o),
     "evidence-graph": (a, o) => runEvidenceGraphCommand(a, o),
@@ -765,31 +770,56 @@ export async function main(
   // Contract: tests/contract/readme-commands.spec.ts reads known subcommands
   // from argv[0] === "..." literals in this source file. Keep in sync with VERBS:
   // argv[0] === "scan"
-  // argv[0] === "stats"
   // argv[0] === "fix"
-  // argv[0] === "doctor"
   // argv[0] === "explain"
   // argv[0] === "handoff"
-  // argv[0] === "install"
-  // argv[0] === "share"
   // argv[0] === "mcp"
-  // argv[0] === "policy"
-  // argv[0] === "analyze"
+  // argv[0] === "internal"
   // argv[0] === "help"
-  // `doctor --frameworks`: the plan's MOVE for `framework-maturity` and
-  // `doctor:playwright` (both marked internal). One audit asked two ways, so
-  // it is a FLAG and not a second `argv[0] === "doctor"` branch — the known
-  // subcommand set is read from those literals, and one verb with two entries
-  // in it is a set that no longer means what it says.
-  if (argv[0] === "doctor" && argv.includes("--frameworks")) {
-    return runFrameworkMaturityCommand(
-      argv.filter((a) => a !== "--frameworks"),
-      io,
-    );
+  if (argv[0] === "internal") {
+    const sub = argv[1];
+    if (sub === undefined) {
+      io.err("mjolnir internal: name a verb.");
+      io.err(`Known: ${INTERNAL_COMMAND_NAMES.join(", ")}.`);
+      return EXIT_USAGE;
+    }
+    const handler = Object.hasOwn(INTERNAL_VERBS, sub)
+      ? INTERNAL_VERBS[sub]
+      : undefined;
+    if (handler === undefined) {
+      io.err(`mjolnir internal: unknown verb "${sub}".`);
+      io.err(`Known: ${INTERNAL_COMMAND_NAMES.join(", ")}.`);
+      return EXIT_USAGE;
+    }
+    if (sub === "doctor" && argv.includes("--frameworks")) {
+      return runFrameworkMaturityCommand(
+        argv.slice(2).filter((a) => a !== "--frameworks"),
+        io,
+      );
+    }
+    return await handler(argv.slice(2), io);
   }
   const verb = argv[0] ?? "";
   const handler = Object.hasOwn(VERBS, verb) ? VERBS[verb] : undefined;
   if (handler) return await handler(argv.slice(1), io);
+  // Hidden compatibility bridge: a 6.x script that still calls `doctor` or
+  // `stats` keeps working, but the verb is not in the public surface, not in
+  // root help, and not part of the contract. The `internal` form is the one
+  // the documentation teaches.
+  if (INTERNAL_COMMAND_NAMES_SET.has(verb)) {
+    const internal = Object.hasOwn(INTERNAL_VERBS, verb)
+      ? INTERNAL_VERBS[verb]
+      : undefined;
+    if (internal) {
+      if (verb === "doctor" && argv.includes("--frameworks")) {
+        return runFrameworkMaturityCommand(
+          argv.slice(1).filter((a) => a !== "--frameworks"),
+          io,
+        );
+      }
+      return await internal(argv.slice(1), io);
+    }
+  }
   if (argv[0] === "mcp") {
     await runStdioTransport(process.stdin, process.stdout);
     return EXIT_CLEAN;

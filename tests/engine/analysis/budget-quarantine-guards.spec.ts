@@ -104,7 +104,7 @@ describe("H-1: quarantine findings are capped to info/E0 and never gate", () => 
   });
 
   it("the audit's repro now exits 0 instead of gating on a 100%-FP rule", async () => {
-    const code = await runScanCommand([dir, "--strict", "--json"], {
+    const code = await runScanCommand([dir, "--all", "--json"], {
       out: () => {},
       err: () => {},
     });
@@ -181,13 +181,13 @@ describe("H-7: config.gate drives the exit code", () => {
     writeFileSync(join(dir, "mjolnir.config.json"), JSON.stringify(cfg));
 
   const scan = async () =>
-    runScanCommand([dir, "--json", "--strict"], {
+    runScanCommand([dir, "--json", "--all"], {
       out: () => {},
       err: () => {},
     });
 
-  it("no config → default gate error → an error finding exits 1", async () => {
-    expect(await scan()).toBe(1);
+  it("no config → local gate is advisory → the finding exits 0", async () => {
+    expect(await scan()).toBe(0);
   });
 
   it("gate advisory → findings reported, exit 0", async () => {

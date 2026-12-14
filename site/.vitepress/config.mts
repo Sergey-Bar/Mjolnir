@@ -7,37 +7,29 @@ const ORIGIN = "https://sergey-bar.github.io";
 const SITE_URL = ORIGIN + BASE;
 const REPO_BLOB = "https://github.com/Sergey-Bar/Mjolnir/blob/main/";
 const TAGLINE =
-  "Verification Trust Engine for QA — audits test suites and CI pipelines, reports a worthiness score and prioritized findings.";
+  "Find verification that cannot fail — CI gates, tests and assertions that stay green no matter what, with a measured false-positive rate.";
 
 const SIDEBAR = [
   {
-    text: "Guide",
+    text: "Get started",
     items: [
       { text: "Getting started", link: "/guide/getting-started" },
-      { text: "Example report", link: "/guide/example-report" },
-      { text: "What Mjölnir checks", link: "/guide/what-it-checks" },
-      { text: "How the score works", link: "/guide/scoring" },
-      { text: "Runtime forensics", link: "/guide/forensics" },
-      { text: "CI integration", link: "/guide/ci" },
-      { text: "Agent integration", link: "/guide/agents" },
-      { text: "Configuration", link: "/guide/configuration" },
+      { text: "CI Action", link: "/guide/ci" },
+      { text: "Rules", link: "/rules/" },
+      { text: "Trust model", link: "/guide/trust-model" },
+      { text: "Fixes", link: "/guide/fixes" },
+      { text: "Agents & MCP", link: "/guide/agents" },
+      { text: "Reports", link: "/reference/reports" },
     ],
-  },
-  {
-    text: "Rules",
-    items: [{ text: "Rule catalog", link: "/rules/" }],
   },
   {
     text: "Reference",
     items: [
-      { text: "CLI reference", link: "/reference/cli" },
-      { text: "Exit codes & contracts", link: "/reference/exit-codes" },
-      { text: "Terminology", link: "/reference/terminology" },
-      { text: "False-positive audit", link: "/reference/fp-audit" },
-      { text: "Rule lifecycle", link: "/reference/rule-lifecycle" },
-      { text: "SARIF integration", link: "/reference/sarif" },
-      { text: "Roadmap", link: "/reference/roadmap" },
+      { text: "CLI", link: "/reference/cli" },
+      { text: "FAQ", link: "/guide/faq" },
+      { text: "Troubleshooting", link: "/guide/troubleshooting" },
       { text: "Contributing", link: "/reference/contributing" },
+      { text: "Security", link: "/reference/security" },
     ],
   },
 ];
@@ -66,7 +58,33 @@ export default defineConfig({
   // is where the unreadable light-mode navbar wordmark came from (D12).
   // "force-dark" also removes the appearance switch from the navbar.
   appearance: "force-dark",
-  sitemap: { hostname: SITE_URL },
+  sitemap: {
+    hostname: SITE_URL,
+    // v7's public site is twelve pages. Older guides stay on disk for deep
+    // links, but they are not part of the index a crawler is handed.
+    transformItems(items) {
+      const publicPages = new Set([
+        "",
+        "index",
+        "guide/getting-started",
+        "guide/ci",
+        "rules",
+        "rules/index",
+        "guide/trust-model",
+        "guide/fixes",
+        "guide/agents",
+        "reference/reports",
+        "reference/cli",
+        "guide/faq",
+        "guide/troubleshooting",
+        "reference/contributing",
+        "reference/security",
+      ]);
+      return items.filter((item) =>
+        publicPages.has(item.url.replace(/\.html$/, "").replace(/\/$/, "")),
+      );
+    },
+  },
   // Included docs (docs/*.md) carry links relative to the repo, not the
   // site; markdown.config below rewrites them, this silences the checker.
   ignoreDeadLinks: true,

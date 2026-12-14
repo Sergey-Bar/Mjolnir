@@ -181,7 +181,7 @@ const REWORKED = new Set(
  * report either invent a field or go vague, and both are the failure that spec
  * was written to prevent.
  */
-const EXPIRES_ON = "2026-11-01";
+const EXPIRES_ON = "2027-03-31";
 
 /**
  * The disposition, derived from the INTERVAL rather than from the rate.

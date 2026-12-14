@@ -21,7 +21,7 @@ export interface RuleCatalogEntry {
   confidence: string;
   /**
    * Which report the rule ships in: core + extended by default,
-   * quarantine only with --strict. Resolved measurement-dependently
+   * quarantine only with --all. Resolved measurement-dependently
    * (plan §11.2 Step 2): an omitted tier resolves to core only with a
    * valid measurement, otherwise extended.
    */

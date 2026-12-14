@@ -1,5 +1,5 @@
 /**
- * `mjolnir stats` — Sprint 6 Task 26 (Master-Stabilization-Plan.md).
+ * `mjolnir internal stats` — Sprint 6 Task 26 (Master-Stabilization-Plan.md).
  *
  * Local-only cumulative counters ("47 hard sleeps removed all-time"). No
  * telemetry, no network (verified by

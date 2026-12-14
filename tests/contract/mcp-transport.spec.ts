@@ -131,12 +131,9 @@ describe("tools/list — the catalog is 1:1 with canonical semantics", () => {
     // calls the CLI verbs make (parity-locked by tests/mcp/parity.spec.ts).
     expect(MCP_TOOLS.map((t) => t.name)).toEqual([
       "scan",
-      "explain",
-      "diff",
       "verify",
-      "forensics",
-      "triage",
-      "pw-report",
+      "explain",
+      "handoff",
     ]);
   });
 
@@ -640,7 +637,7 @@ describe("handleMcpMessage — the full JSON-RPC surface (§21)", () => {
       id: 41,
     });
     const result = res?.result as { tools: unknown[] };
-    expect(result.tools).toHaveLength(7);
+    expect(result.tools).toHaveLength(4);
   });
 
   it("tools/list returns the full catalog", async () => {
@@ -652,12 +649,9 @@ describe("handleMcpMessage — the full JSON-RPC surface (§21)", () => {
     const result = res?.result as { tools: Array<{ name: string }> };
     expect(result.tools.map((t) => t.name)).toEqual([
       "scan",
-      "explain",
-      "diff",
       "verify",
-      "forensics",
-      "triage",
-      "pw-report",
+      "explain",
+      "handoff",
     ]);
   });
 

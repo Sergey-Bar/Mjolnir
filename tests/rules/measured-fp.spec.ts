@@ -121,13 +121,17 @@ describe("measured-fp.generated.ts", () => {
     }
   });
 
-  it("the README's headline coverage number matches the map size", () => {
+  it("the README does NOT lead with a coverage count (v7 surface)", () => {
     const readme = readFileSync(join(ROOT, "README.md"), "utf8");
     const n = Object.keys(MEASURED_FP).length;
+    // P1.6: the README is a landing page, not a status ledger. Every number it
+    // could drift is published in docs/GATE-SET.md and docs/FP-AUDIT.md instead.
     expect(
       readme,
-      `README should state "${n} of ${RULES.length}" rules measured`,
-    ).toContain(`${n} of ${RULES.length}`);
+      `README must not state "${n} of ${RULES.length}"`,
+    ).not.toContain(`${n} of ${RULES.length}`);
+    expect(readme).not.toMatch(/\bM[0-5]_/);
+    expect(readme).not.toMatch(/\b\d+ (?:stars|downloads)\b/i);
   });
 });
 

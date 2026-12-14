@@ -41,7 +41,7 @@ export type RoadmapFacts = {
  * the precedent the M26 retirement set: preserve the thinking, retire the
  * version.
  */
-const VERSIONS = ["6.0"] as const;
+const VERSIONS = ["7.0"] as const;
 const STATUSES = new Set(["shipped", "in-progress", "deferred", "blocked"]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -82,8 +82,8 @@ export function validateRoadmap(
   // Both pinned rather than derived, and deliberately so: a validator that reads
   // its expectations out of the file it is validating cannot fail. Bumping
   // SCHEMA_VERSION is the explicit act of saying the shape changed.
-  const SCHEMA_VERSION = 3;
-  const PROGRAM = "6.0";
+  const SCHEMA_VERSION = 4;
+  const PROGRAM = "7.0";
   if (roadmap.schemaVersion !== SCHEMA_VERSION) {
     errors.push(`schemaVersion must be ${SCHEMA_VERSION}`);
   }

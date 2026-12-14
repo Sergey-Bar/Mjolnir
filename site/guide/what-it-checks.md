@@ -30,7 +30,7 @@ Each family name links into the [rule catalog](/rules/), pre-filtered.
 
 Every rule ships with must-fire **and** must-not-fire fixtures. A rule
 that fires on its own negative fixture cannot ship — that is the firewall,
-and it is enforced by `mjolnir doctor`, not by convention.
+and it is enforced by `mjolnir internal doctor`, not by convention.
 
 Detection also runs on a comment- and string-free view of the source
 (TypeScript rules use the compiler AST). A pattern inside a prose comment
@@ -42,13 +42,13 @@ The tiers are internal. What you see on a finding is `GATE` (it counts against
 your gate and can fail CI) or `WARN` (reported, never gating), assigned from the
 **measured** false-positive rate, not from how confident the author feels:
 
-| Tier         | Meaning                                  | Default scan | `--include-warn` |
-| ------------ | ---------------------------------------- | :----------: | :--------------: |
-| `core`       | ≤ 10 % measured FP                       |      ✅      |        ✅        |
-| `extended`   | ≤ 30 % measured FP                       |      ✅      |        ✅        |
-| `quarantine` | above 30 %, or not yet measured (n < 10) |      ❌      |        ✅        |
+| Tier         | Meaning                                  | Default scan | `--all` |
+| ------------ | ---------------------------------------- | :----------: | :-----: |
+| `core`       | ≤ 10 % measured FP                       |      ✅      |   ✅    |
+| `extended`   | ≤ 30 % measured FP                       |      ✅      |   ✅    |
+| `quarantine` | above 30 %, or not yet measured (n < 10) |      ❌      |   ✅    |
 
-`--include-warn` was `--strict` until 6.0. The old name is deprecated and warns;
+`--all` was `--all` until 6.0. The old name is deprecated and warns;
 it widens what the scan _sees_, never what _fails_.
 
 ## How much of this is measured

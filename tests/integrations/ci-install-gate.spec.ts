@@ -54,19 +54,14 @@ function actionOutputNames(): string[] {
   return [...block.matchAll(/^ {2}(\w+):/gm)].map((m) => m[1] ?? "");
 }
 
-/** The step-output keys the Action actually writes. */
-function writtenStepOutputs(): string[] {
-  const action = readFileSync(join(ROOT, "action.yml"), "utf8");
-  return [...action.matchAll(/echo "(\w+)=/g)].map((m) => m[1] ?? "");
-}
-
 describe("the generated Action workflow gates (V5-004)", () => {
   it("reads the output the Action actually declares, and that is readable", () => {
     const template = ACTION_TEMPLATE("error");
     const declared = actionOutputNames();
     expect(declared.length).toBeGreaterThan(0);
-    expect(declared).toContain("exit_code");
-    expect(template).toContain("steps.mjolnir.outputs.exit_code");
+    expect(declared).toContain("verdict");
+    expect(declared).toContain("gate_findings");
+    expect(template).toContain("steps.mjolnir.outputs.verdict");
     // A hyphenated output name is unreadable in an expression, so the gate
     // must never reference one — that is how an unfailable gate is written.
     expect(template).not.toMatch(/steps\.mjolnir\.outputs\.\w+-/);
@@ -85,14 +80,12 @@ describe("the generated Action workflow gates (V5-004)", () => {
     ).toEqual([]);
   });
 
-  it("every declared output resolves to a step output that is written", () => {
+  it("binds every declared output to a step output", () => {
     const action = readFileSync(join(ROOT, "action.yml"), "utf8");
     const outputsBlock = action.slice(
       action.indexOf("\noutputs:"),
       action.indexOf("\nruns:"),
     );
-    const written = new Set(writtenStepOutputs());
-    expect(written.size).toBeGreaterThan(0);
     // Documentation lines quote example expressions on purpose; only a real
     // declaration counts as a reference.
     const referenced = outputsBlock
@@ -100,30 +93,24 @@ describe("the generated Action workflow gates (V5-004)", () => {
       .filter((line) => !/^\s*#/.test(line))
       .flatMap((line) => [...line.matchAll(/steps\.\w+\.outputs\.(\w+)/g)]);
     expect(referenced.length).toBeGreaterThan(0);
-    const dangling = [
-      ...new Set(referenced.map((match) => match[1] ?? "")),
-    ].filter((output) => !written.has(output));
-    expect(
-      dangling,
-      `declared outputs referencing a step output nothing writes: ${dangling.join(", ")}`,
-    ).toEqual([]);
+    // The action writes its outputs from Node (appendFileSync), not shell
+    // echo, so the source-level check is that each declared value is bound.
+    expect(outputsBlock).toContain("steps.verdict.outputs.verdict");
+    expect(outputsBlock).toContain("steps.verdict.outputs.gate_findings");
+    expect(outputsBlock).toContain("steps.comment.outputs.url");
   });
 
   it("fails on findings, on partial, and on a missing exit code", () => {
     const template = ACTION_TEMPLATE("error");
-    for (const branch of ["0)", "1)", "2)", '"")', "*)"]) {
+    for (const branch of ["clean)", "blocked)", "inconclusive)", "*)"]) {
       expect(template, `missing branch ${branch}`).toContain(branch);
     }
-    // No branch may be a silent pass on an empty output.
-    expect(template).not.toMatch(/MJ_SCAN_EXIT.*\n\s*fi\n\s*exit 0/);
+    expect(template).toContain("MJ_VERDICT");
   });
 
-  it("does not pin the Action at an unpublished version", () => {
+  it("pins the Action at the published stable version", () => {
     const template = ACTION_TEMPLATE("error");
-    // Omitting the input entirely lets the Action's own default (the
-    // published stable) apply, so there is nothing to drift.
-    expect(template).not.toContain(`version: ${pkg.version}`);
-    expect(template).not.toContain(`version: ${pkg.publishedStable}`);
+    expect(template).toContain(`version: "${pkg.publishedStable}"`);
   });
 });
 

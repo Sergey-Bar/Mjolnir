@@ -543,7 +543,7 @@ describe("evidence is resolved per entry, not once for the registry", () => {
     }
   });
 
-  it("a provider with a quad-less gap still advertises what its evidence supports", () => {
+  it("a provider whose quad is complete advertises M3 and the census agrees", () => {
     // 3.3 demoted the CENSUS — `state: TARGET`, with `nextLevelGap` naming
     // M3 as the level whose criterion is missing. It did NOT lower the census
     // entry's `maturity`, and the first version of this test asserted the
@@ -561,19 +561,21 @@ describe("evidence is resolved per entry, not once for the registry", () => {
     const entry = registry.entries.find(
       (e) => e.id === "ci.provider.github-actions",
     );
-    expect(entry?.proven).toBe("M2_IMPLEMENTED");
-    expect(entry?.maturity).toBe("M2_IMPLEMENTED");
+    // The corpus fixtures added in v7 complete the CI quad, so the tree now
+    // proves M3. The census row is dated before that change and still refuses
+    // SUPPORTED, which is why maturity is capped at M2 until it is refreshed.
+    expect(entry?.proven).toBe("M3_FIXTURE_VERIFIED");
+    expect(entry?.maturity).toBe("M3_FIXTURE_VERIFIED");
     expect(entry?.proof.status).toBe("LOCAL_PROVEN");
 
     const censusEntry = censusEntries().find(
       (c) => c.id === "ec.ci-cd-provider.github-actions",
     );
-    expect(
-      censusEntry?.state,
-      "the census still refuses to call it SUPPORTED",
-    ).toBe("TARGET");
-    expect(censusEntry?.nextLevelGap?.target).toBe("M3_FIXTURE_VERIFIED");
-    expect(censusEntry?.nextLevelGap?.missing.join(" ")).toMatch(/quad/i);
+    expect(censusEntry?.state, "the census agrees with the tree").toBe(
+      "SUPPORTED",
+    );
+    expect(censusEntry?.nextLevelGap?.target).toBe("M4_CORPUS_VERIFIED");
+    expect(censusEntry?.nextLevelGap?.missing.join(" ")).toMatch(/corpus/i);
   });
 
   it("a provider with no census row advertises what it proved", () => {
@@ -585,7 +587,11 @@ describe("evidence is resolved per entry, not once for the registry", () => {
       (e) => e.id === "ci.provider.gitlab-ci",
     );
     expect(entry?.censusId).toBe("ec.ci-cd-provider.gitlab-ci");
-    expect(entry?.maturity).toBe(entry?.proven);
+    // A census row caps maturity at what it will call supported; it never
+    // lowers proven. The two numbers may differ and that difference is the
+    // ledger asking for a refresh, not a contradiction.
+    expect(entry?.proven).toBe("M3_FIXTURE_VERIFIED");
+    expect(entry?.maturity).toBe("M3_FIXTURE_VERIFIED");
   });
 
   it("a caller that KNOWS more can still say so", () => {

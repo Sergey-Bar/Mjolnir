@@ -6,8 +6,8 @@ Checked: **79** rules · declared checks: **5**
 
 | State         | Rules |
 | ------------- | ----- |
-| CONFORMING    | 17    |
-| NONCONFORMING | 62    |
+| CONFORMING    | 21    |
+| NONCONFORMING | 58    |
 
 **6 of these rules have never been measured.** Reported
 beside the conformance state rather than inside it, because it is a
@@ -37,15 +37,15 @@ positives" comes to describe a rule nobody ever ran.
 | `QA-TQUAL-002` | NONCONFORMING              | CLAIM_OWNED, QUAD_COMPLETE                             | 2026-11-01 |
 | `QA-TQUAL-009` | NONCONFORMING · unmeasured | MEASURED, CLAIM_OWNED, QUAD_COMPLETE                   | 2026-11-01 |
 | `QA-TQUAL-011` | NONCONFORMING              | QUAD_COMPLETE                                          | 2026-12-01 |
-| `QA-PW-002`    | NONCONFORMING              | QUAD_COMPLETE                                          | 2026-12-01 |
+| `QA-PW-002`    | CONFORMING                 | —                                                      | —          |
 | `QA-PW-003`    | NONCONFORMING              | QUAD_COMPLETE                                          | 2026-12-01 |
 | `QA-PW-004`    | NONCONFORMING              | CLAIM_OWNED, QUAD_COMPLETE                             | 2026-11-01 |
 | `QA-CI-001`    | NONCONFORMING              | CLAIM_OWNED, QUAD_COMPLETE                             | 2026-11-01 |
 | `QA-CI-002`    | NONCONFORMING              | QUAD_COMPLETE                                          | 2026-12-01 |
-| `QA-CI-007`    | NONCONFORMING              | QUAD_COMPLETE                                          | 2026-12-01 |
+| `QA-CI-007`    | CONFORMING                 | —                                                      | —          |
 | `QA-CI-005`    | NONCONFORMING              | CLAIM_OWNED, QUAD_COMPLETE                             | 2026-11-01 |
 | `QA-CI-008`    | NONCONFORMING              | CLAIM_OWNED, QUAD_COMPLETE                             | 2026-11-01 |
-| `QA-CI-009`    | NONCONFORMING              | QUAD_COMPLETE                                          | 2026-12-01 |
+| `QA-CI-009`    | CONFORMING                 | —                                                      | —          |
 | `QA-CI-010`    | NONCONFORMING              | CLAIM_OWNED, QUAD_COMPLETE                             | 2026-11-01 |
 | `QA-CI-013`    | NONCONFORMING · unmeasured | MEASURED, CLAIM_OWNED, QUAD_COMPLETE                   | 2026-11-01 |
 | `QA-CI-014`    | NONCONFORMING · unmeasured | MEASURED, CLAIM_OWNED, QUAD_COMPLETE                   | 2026-11-01 |
@@ -58,7 +58,7 @@ positives" comes to describe a rule nobody ever ran.
 | `QA-PY-009`    | NONCONFORMING              | QUAD_COMPLETE                                          | 2026-12-01 |
 | `QA-PY-004`    | NONCONFORMING · unmeasured | MEASURED, DETECTOR_CURRENT, CLAIM_OWNED, QUAD_COMPLETE | 2026-11-01 |
 | `QA-PY-011`    | NONCONFORMING              | QUAD_COMPLETE                                          | 2026-12-01 |
-| `QA-PW-101`    | NONCONFORMING              | QUAD_COMPLETE                                          | 2026-12-01 |
+| `QA-PW-101`    | CONFORMING                 | —                                                      | —          |
 | `QA-PW-102`    | NONCONFORMING              | CLAIM_OWNED, QUAD_COMPLETE                             | 2026-11-01 |
 | `QA-PW-113`    | CONFORMING                 | —                                                      | —          |
 | `QA-PW-117`    | CONFORMING                 | —                                                      | —          |

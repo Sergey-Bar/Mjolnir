@@ -1,7 +1,7 @@
 /**
  * `npm run doctor` (from the repo root) — the site's own gate.
  *
- * The product is governed by executable laws (`mjolnir doctor`,
+ * The product is governed by executable laws (`mjolnir internal doctor`,
  * CLAUDE.md). The site was not: `pages.yml` ran the catalog generator's
  * unit tests and `vitepress build`, and nothing else. That is how the
  * landing page came to display a hand-typed 70/100 next to a generated

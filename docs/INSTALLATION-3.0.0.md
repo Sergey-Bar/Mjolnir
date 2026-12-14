@@ -70,7 +70,7 @@ release. Use an immutable tag or SHA for stricter reproducibility.
 ```bash
 mjolnir --version
 mjolnir . --scope changed --json > mjolnir.json
-mjolnir doctor
+mjolnir internal doctor
 mjolnir release-report
 mjolnir ci release-trust --json
 ```

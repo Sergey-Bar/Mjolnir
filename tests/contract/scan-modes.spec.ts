@@ -255,7 +255,7 @@ describe("the REPLACE arm: a saved report renders without a second scan", () => 
       join(dir, ".github", "workflows", "ci.yml"),
       "name: ci\non: [push]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm test | tee test.log\n",
     );
-    const scan = run([dir, "--json"]);
+    const scan = run([dir, "--json", "--gate", "error"]);
     expect(scan.code, "the fixture must carry a gating finding").toBe(1);
     const report = join(dir, "mjolnir.json");
     writeFileSync(report, scan.out);

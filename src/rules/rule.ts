@@ -219,7 +219,7 @@ export interface RuleMeta {
    * version of this comment named a function that was never written, which is
    * the same defect as a spec pointing at a deleted file): a declared
    * tier may only ever hold a rule DOWN. Quarantining a well-measured rule is
-   * permitted (conservative, costs a reader a `--strict` flag); shipping a
+   * permitted (conservative, costs a reader a `--all` flag); shipping a
    * badly-measured rule is not (it hands a user a finding the corpus says is
    * wrong). B0 found zero rules loosening, but nothing made that structural —
    * one hand-edit could have released `QA-TEST-002` at 62% observed FP, and

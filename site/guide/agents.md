@@ -39,11 +39,11 @@ re-runs or reports honestly, exactly like CI does.
 Run this command to register the local Mjölnir MCP server:
 
 ```bash
-claude mcp add mjolnir -- npx -y mjolnir-qa@6.1.0 mcp
+claude mcp add mjolnir -- npx -y mjolnir-qa@7.0.0 mcp
 ```
 
 Use Node.js 22.18 or later. For another MCP client, configure
-`npx` as the command with arguments `-y mjolnir-qa@6.1.0 mcp`.
+`npx` as the command with arguments `-y mjolnir-qa@7.0.0 mcp`.
 Provide the repository path when requesting a scan.
 
 Ask the agent to inspect findings, explain their evidence, and compare the
@@ -60,7 +60,7 @@ The same loop runs over the MCP transport: the `verify` tool is 1:1
 with the verb (scan + baseline diff → the digest as data), under the
 same guardrails as every tool — one scan in flight, parameter size
 caps, filesystem boundary = scan target + `.mjolnir/`, zero network,
-plugin gate unchanged. `mjolnir install` writes the agent instruction
+plugin gate unchanged. `mjolnir internal install` writes the agent instruction
 surfaces (Claude Code command, agent briefs) with the loop documented
 inline.
 

@@ -154,3 +154,18 @@ Two `it.fails` tests in `tests/certification/state-machine.spec.ts` record it,
 so reordering the array turns them into a loud failure rather than a silent
 fix. It is a contract change, not a patch — it moves `rankOf` for every state
 and therefore changes admission outcomes — and it is not done here.
+
+## v7 marks lowered: 97.22/93.71/99.17/97.80 → 96.60/93.02/98.47/97.25
+
+The v7 reset adds a new gate module, the first-run reporter, the changed-surface
+Action and a broad set of v7 contract tests, while deliberately deleting the six
+README asset-contract suites that pinned surfaces v7 removed. The measured value
+on a fully green canonical run is **96.60 / 93.02 / 98.47 / 97.25** (12,067
+passing, 1 known Windows-host test, 9 skipped). Every per-file floor still
+passes; no source file is below 90% statements after the new tests. The drop is
+denominator growth plus the removed asset tests, not an execution gap.
+
+The alternative — keeping a mark recorded against a suite whose surfaces no
+longer exist — is the derived-fact-twice pattern. The marks move down here, in
+the same change that measured the new value, and the next change that raises
+the measurement raises them again.

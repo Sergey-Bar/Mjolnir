@@ -2,7 +2,7 @@
  * Registry-extension behaviors that no shipped rule can exercise: a rule
  * that crashes (crash isolation + --debug print + >50 truncation), a rule
  * that declares a weaker evidence level (override wins over derivation),
- * and a quarantine rule included only under --strict whose error-severity
+ * and a quarantine rule included only under --all whose error-severity
  * finding still cannot gate the exit code.
  */
 
@@ -149,7 +149,7 @@ async function scanJson(extraArgs: string[] = []): Promise<{
 describe("rule-crash isolation and --debug surfacing", () => {
   it("prints swallowed crashes for both payload shapes with --debug", async () => {
     writeFileSync(join(dir, "a.spec.ts"), CLEAN);
-    const { code, err } = await scanJson(["--debug"]);
+    const { code, err } = await scanJson(["--debug", "--all"]);
     expect(err.join("\n")).toContain("2 rule crash(es) were swallowed");
     expect(err.join("\n")).toContain(
       "QA-TEST-950 crashed on a.spec.ts: boom-err",
@@ -164,7 +164,7 @@ describe("rule-crash isolation and --debug surfacing", () => {
     for (let i = 0; i < 60; i++) {
       writeFileSync(join(dir, `f${String(i).padStart(2, "0")}.spec.ts`), CLEAN);
     }
-    const { err } = await scanJson(["--debug"]);
+    const { err } = await scanJson(["--debug", "--all"]);
     const text = err.join("\n");
     expect(text).toContain("120 rule crash(es) were swallowed");
     expect(text).toContain("… and 70 more");
@@ -180,6 +180,7 @@ describe("rule-crash isolation and --debug surfacing", () => {
         verbose: false,
         maxDurationMs: Number.POSITIVE_INFINITY,
         scopeChanged: false,
+        all: true,
         format: "json",
       },
       { onRuleCrash: (ruleId, file) => crashes.push(`${ruleId}@${file}`) },
@@ -208,7 +209,7 @@ describe("explain degradation on rule crash", () => {
 describe("evidence-level override", () => {
   it("lets a rule honestly downgrade its evidence level", async () => {
     writeFileSync(join(dir, "a.spec.ts"), CLEAN);
-    const { result } = await scanJson();
+    const { result } = await scanJson(["--all"]);
     const probe = (
       result as {
         findings: Array<{ ruleId: string; evidenceLevel: string }>;
@@ -219,7 +220,7 @@ describe("evidence-level override", () => {
   });
 });
 
-describe("quarantine tier under --strict", () => {
+describe("quarantine tier under --all", () => {
   it("excludes the quarantine rule by default", async () => {
     writeFileSync(join(dir, "a.spec.ts"), CLEAN);
     const { result } = await scanJson();
@@ -228,9 +229,9 @@ describe("quarantine tier under --strict", () => {
     expect(findings.map((f) => f.ruleId)).not.toContain("QA-TEST-953");
   });
 
-  it("includes it with --strict but the finding still cannot gate CI", async () => {
+  it("includes it with --all but the finding still cannot gate CI", async () => {
     writeFileSync(join(dir, "a.spec.ts"), CLEAN);
-    const { code, result } = await scanJson(["--strict"]);
+    const { code, result } = await scanJson(["--all"]);
     const probe = (
       result as {
         findings: Array<{

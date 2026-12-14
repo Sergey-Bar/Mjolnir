@@ -40,7 +40,7 @@
       },
       "authority": "release-owner",
       "expiry": "on version or support-envelope change",
-      "blockedReason": "The claim is what every consumer's first command reports, so it needs CONSENTED remote evidence: a published `mjolnir-qa@<version>` install observed from outside this checkout. No such observation exists and none can be manufactured from inside the tree that produced the tarball — that is what `scripts/revalidate-claims.mjs` §THE RULE calls self-derivation. The local half is verified continuously by the named verificationCase.",
+      "blockedReason": "The claim is what every consumer's first command reports, so it needs CONSENTED remote evidence: a published mjolnir-qa release at a fixed version, observed from outside this checkout. No such observation exists and none can be manufactured from inside the tree that produced the tarball — that is what `scripts/revalidate-claims.mjs` §THE RULE calls self-derivation. The local half is verified continuously by the named verificationCase.",
       "blockedUntil": "2026-12-27",
       "state": "CURRENT"
     },
@@ -149,7 +149,7 @@
       "authority": "security-owner",
       "expiry": "on model, data-flow, or boundary change",
       "blockedReason": "The threat model is APPROVED for the working candidate but has not been reviewed by anyone outside it. An internal approval recorded in the same repository that produced the model is the shape of self-certification this registry exists to refuse, so the claim stays BLOCKED until an external reviewer is named. `docs/adr/0012-hosted-enterprise-boundary.md` records the boundary decision.",
-      "blockedUntil": "2026-11-27",
+      "blockedUntil": "2026-12-27",
       "state": "LOCAL_PROVEN"
     }
   ],

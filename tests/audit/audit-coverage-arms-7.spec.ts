@@ -118,7 +118,7 @@ describe("scan verb through main() dispatch", () => {
     );
     const cap = capture();
     const code = await main(["scan", dir], cap.io);
-    expect(code).toBe(1); // QA-PW-101 (core) gates
+    expect(code).toBe(0); // v7: a local run is advisory
     expect(cap.text()).toContain("QA-PW-101");
   });
 });

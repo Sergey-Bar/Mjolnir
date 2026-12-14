@@ -3,7 +3,7 @@
  * console sinks and the internal-error reporter lived in cli.ts, which
  * made every command module that wanted honest IO depend on the dispatch
  * table (or duplicate it). Extracted so command modules (doctor-run et
- * al.) and cli.ts share ONE implementation.
+ * al.) and cli.ts internal share ONE implementation.
  */
 
 /** The variadic IO signature shared by all command handlers. */

@@ -6,13 +6,13 @@ works from; when planning changes, this page changes with it. Nothing on
 this page is a promise with a deadline; each item is a direction with an
 entry condition.
 
-> **Release status:** package 6.1.0 is the current stable line. 3.0.0, 4.0.0,
+> **Release status:** package 7.0.0 is the current stable line. 3.0.0, 4.0.0,
 > 5.0.0, 6.0.0 and 6.0.1 remain published and immutable; a tag alone is not a new
 > release, and republishing an existing version is not a path forward.
 
 ## Where Mjölnir is now
 
-- **v6.1.0 — current stable.** It fixes reports, config validation and
+- **v7.0.0 — current stable.** It fixes reports, config validation and
   release workflows that misbehaved silently, and makes two config checks
   strict (`ignore[].expires` and `plugins`). 6.0.1 repaired the CI reporting
   6.0.0 shipped broken. The 6.0 line: a
@@ -20,15 +20,15 @@ entry condition.
   the command that turns the scan into a blocking check. The `core` /
   `extended` / `quarantine` tiers, the `E0–E2` evidence rungs and the `L0–L5`
   trust rungs stay in `--json` and `mjolnir explain` — they are the
-  differentiator, not first-run comprehension. `--strict` is now
-  `--include-warn`, because the old name promised enforcement the flag never
+  differentiator, not first-run comprehension. `--all` is now
+  `--all`, because the old name promised enforcement the flag never
   had: a quarantined detector is advisory by design.
   <!-- census:total-rules -->79 rules<!-- /census:total-rules -->,
   <!-- census:measured -->73<!-- /census:measured --> of them carrying a
   false-positive rate measured against real OSS code
   ([FP-AUDIT](/reference/fp-audit)); the unmeasured remainder is
   quarantined, never silently shipped.
-  `mjolnir share` writes one self-contained HTML trust report — no server, no
+  `mjolnir internal share` writes one self-contained HTML trust report — no server, no
   network, byte-stable under the deterministic clock.
 - **v5.1.0 — prepared, never published; 6.0.0 superseded it.** The reporting
   surface is checked against the working tree rather than against a plan, and

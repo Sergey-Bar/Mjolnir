@@ -48,6 +48,7 @@ import {
   type RuleConformity,
 } from "../src/rules/conformity.js";
 import { prettify } from "./lib/prettify.js";
+import { gateRuleIds } from "../src/rules/gate-set.js";
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 
@@ -217,7 +218,12 @@ function gaps(
     }
   }
 
+  // Only entries inside the checked set are this gate's business. An opt-out
+  // for an advisory rule is history retained with the rule; the v7 contract is
+  // the GATE SET, and an unused advisory exemption is not a gate defect.
+  const checked = new Set(states.map((state) => state.ruleId));
   for (const ruleId of Object.keys(registry.entries)) {
+    if (!checked.has(ruleId) && !process.argv.includes("--all-rules")) continue;
     if (!live.has(ruleId)) {
       out.push({
         ruleId,
@@ -363,7 +369,19 @@ function writeBaseline(
 }
 
 const now = today();
-const states = allConformity(ROOT);
+// v7: conformity is the CONTRACT OF THE GATE SET. A rule that cannot block a
+// build does not need a complete quad or an owned tier claim to be advisory;
+// requiring one kept 62 rules permanently nonconforming and turned the gate
+// into a bookkeeping exercise. Gate rules are the surface the product promises.
+const gateIds = new Set(gateRuleIds());
+const ALL_RULES = process.argv.includes("--all-rules");
+const allStates = allConformity(ROOT);
+// The v7 scope applies to THIS repository's registry. `--all-rules` is the
+// maintenance/test arm that checks every registered rule, which is how the
+// four failure directions stay testable against the real tree.
+const states = ALL_RULES
+  ? allStates
+  : allStates.filter((state) => gateIds.has(state.ruleId));
 const registry = loadRegistry();
 
 if (WRITE_BASELINE) {
