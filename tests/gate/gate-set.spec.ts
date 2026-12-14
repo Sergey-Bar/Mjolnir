@@ -221,3 +221,29 @@ describe("membership helpers", () => {
     }
   });
 });
+
+describe("classifyRule names every deciding fact", () => {
+  const base: GateCandidate = {
+    confidence: "high",
+    tier: "extended",
+    evidenceLevel: "E2",
+    detectorRevision: 1,
+  };
+  it("covers stale, small, retire, quarantine and quad branches", () => {
+    expect(
+      classifyRule(base, { ...MEASURED, detectorRevision: 2 }, true).reason,
+    ).toContain("stale");
+    expect(classifyRule(base, { ...MEASURED, n: 4 }, true).reason).toContain(
+      "gate needs 10",
+    );
+    expect(
+      classifyRule(base, { ...MEASURED, fpRate: 0.51 }, true).disposition,
+    ).toBe("retire-candidate");
+    expect(
+      classifyRule({ ...base, tier: "quarantine" }, MEASURED, true).disposition,
+    ).toBe("experimental");
+    expect(classifyRule(base, MEASURED, false).reason).toContain(
+      "fixture quad incomplete",
+    );
+  });
+});

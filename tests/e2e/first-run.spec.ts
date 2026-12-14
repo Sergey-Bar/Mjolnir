@@ -69,6 +69,16 @@ describe("renderFirstRun", () => {
     expect(text).toContain("Add the PR gate:     mjolnir ci install");
   });
 
+  it("says the measured FP is unknown rather than inventing a number", () => {
+    const unmeasured = finding({});
+    delete unmeasured.measuredFp;
+    delete unmeasured.sampleSize;
+    delete unmeasured.measuredFpRate;
+    delete unmeasured.measuredFpN;
+    const text = renderFirstRun(result([unmeasured]));
+    expect(text).toContain("measured FP unknown");
+  });
+
   it("does not count a finding outside the gate set as a verification step", () => {
     const text = renderFirstRun(
       result([finding({ gateEligible: false, ruleId: "QA-PW-101" })]),
