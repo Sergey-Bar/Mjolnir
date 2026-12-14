@@ -411,11 +411,14 @@ jobs:
           VERSION: ${{ needs.verify.outputs.version }}
         run: |
           set -euo pipefail
-          for attempt in {1..12}; do
+          # npm's read edge can lag the write by minutes on a cold package
+          # version. v7.0.0 published successfully and still 404'd for more
+          # than 60s, which marked a good publish as a failed release.
+          for attempt in {1..60}; do
             if npm view "$PACKAGE_NAME@$VERSION" version; then
               exit 0
             fi
-            echo "npm registry read $attempt/12 did not resolve $PACKAGE_NAME@$VERSION"
+            echo "npm registry read $attempt/60 did not resolve $PACKAGE_NAME@$VERSION"
             sleep 5
           done
           echo "::error::$PACKAGE_NAME@$VERSION did not become visible on npm"
@@ -474,6 +477,11 @@ jobs:
             if [ "$NEXT" != "$VERSION" ]; then
               npm dist-tag add "$PACKAGE_NAME@$VERSION" next
             fi
+            for attempt in {1..24}; do
+              [ "$(npm view "$PACKAGE_NAME" dist-tags.next || true)" = "$VERSION" ] && break
+              echo "next tag read $attempt/24 has not caught up"
+              sleep 5
+            done
             test "$(npm view "$PACKAGE_NAME" dist-tags.next)" = "$VERSION"
             test "$(npm view "$PACKAGE_NAME" dist-tags.latest || true)" != "$VERSION"
             echo "prerelease: $VERSION is on \`next\`; \`latest\` is untouched"
@@ -482,6 +490,11 @@ jobs:
             if [ "$CURRENT_LATEST" != "$VERSION" ]; then
               npm dist-tag add "$PACKAGE_NAME@$VERSION" latest
             fi
+            for attempt in {1..24}; do
+              [ "$(npm view "$PACKAGE_NAME" dist-tags.latest || true)" = "$VERSION" ] && break
+              echo "latest tag read $attempt/24 has not caught up"
+              sleep 5
+            done
             test "$(npm view "$PACKAGE_NAME" dist-tags.latest)" = "$VERSION"
             # `next` is the prerelease channel; a stable version does not
             # belong there, so remove it if this run left it behind.
@@ -518,6 +531,7 @@ jobs:
           EXPECTED_COMMIT: ${{ needs.verify.outputs.commit }}
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
+          IS_PRERELEASE: ${{ needs.verify.outputs.is_prerelease }}
           TAG: ${{ needs.tag.outputs.tag }}
           TARBALL: ${{ needs.verify.outputs.tarball }}
         run: |
@@ -533,8 +547,9 @@ jobs:
             echo '```'
           } > release-notes.md
           if RELEASE_ASSETS=$(gh release view "$TAG" --json assets --jq '.assets[].name'); then
-            gh release edit "$TAG" \
-              --verify-tag --prerelease --title "$TAG" --notes-file release-notes.md
+            EDIT_ARGS=(--verify-tag --title "$TAG" --notes-file release-notes.md)
+            if [ "$IS_PRERELEASE" = "true" ]; then EDIT_ARGS+=(--prerelease); fi
+            gh release edit "$TAG" "${EDIT_ARGS[@]}"
             TEMP_DIR=$(mktemp -d)
             trap 'rm -rf "$TEMP_DIR"' EXIT
             MISSING_ASSETS=()
@@ -551,8 +566,10 @@ jobs:
               gh release upload "$TAG" "${MISSING_ASSETS[@]}"
             fi
           else
+            CREATE_ARGS=(--verify-tag --title "$TAG" --notes-file release-notes.md)
+            if [ "$IS_PRERELEASE" = "true" ]; then CREATE_ARGS+=(--prerelease); fi
             gh release create "$TAG" \
               "release-artifact/$TARBALL#$TARBALL" \
               "release-assets/release-trust.json#release-trust.json" \
-              --verify-tag --prerelease --title "$TAG" --notes-file release-notes.md
+              "${CREATE_ARGS[@]}"
           fi

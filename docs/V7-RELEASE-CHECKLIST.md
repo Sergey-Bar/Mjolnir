@@ -1,5 +1,7 @@
 # v7 release checklist
 
+> **Release status (2026-12-14):** v7.0.0 is live on npm (`latest`), the GitHub release and assets exist, and the `v7` action tag points at the release commit. The Marketplace listing and social preview are the two owner-UI steps left; no browser session was available to click them. The workflow hardening below is post-release and does not change the published package.
+
 Everything in the repository is implemented. The unchecked items below need
 the owner: a commit/push, npm credentials, GitHub release settings, or a
 `GITHUB_TOKEN` for the field study. They are ordered so each step only starts
