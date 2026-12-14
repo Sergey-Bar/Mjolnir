@@ -322,7 +322,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci && npm run build
-      - run: node dist/cli.mjs src --json --max-duration 180 > self-scan.json
+      - run: node dist/cli.mjs src --json --scope all --max-duration 180 > self-scan.json
       # Self-scan annotations (plan M4): inline findings on the run page
       # via the same single emitter the generated workflow uses.
       - name: Self-scan annotations

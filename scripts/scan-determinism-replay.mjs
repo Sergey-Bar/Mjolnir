@@ -40,7 +40,7 @@ const cli = process.argv[3] ?? join(ROOT, "dist", "cli.mjs");
 function scanOnce(label) {
   const r = spawnSync(
     process.execPath,
-    [cli, target, "--json", "--max-duration", "180"],
+    [cli, target, "--json", "--scope", "all", "--max-duration", "180"],
     {
       encoding: "utf8",
       maxBuffer: 256 * 1024 * 1024,
