@@ -6,7 +6,7 @@ below is **content prepared** — the final submission clicks are
 account, its 2FA, or its GitHub admin rights; decision 10 keeps A4
 adjudication human and this document keeps publishing accountable to a
 person). Each channel carries a checklist with the three states the plan
-requires: **submitted â†’ accepted â†’ live**.
+requires: **submitted → accepted â†’ live**.
 
 The artifacts this kit ships in-repo:
 
