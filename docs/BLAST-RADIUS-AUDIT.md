@@ -7,12 +7,12 @@ contract enforces: **every external import in src/ must belong to the
 allowlist**, and the shipped surface (adapters, rules, flags, formats, exit
 codes) must match this document exactly.
 
-## Inventory: 309 files, 76499 LOC
+## Inventory: 309 files, 76534 LOC
 
 | Area              | Files | LOC   |
 | ----------------- | ----- | ----- |
 | src/rules         | 90    | 14594 |
-| src/engine        | 44    | 12493 |
+| src/engine        | 44    | 12528 |
 | src/commands      | 34    | 12141 |
 | src/v6            | 10    | 6221  |
 | src/(root)        | 8     | 4251  |
@@ -65,11 +65,11 @@ codes) must match this document exactly.
 
 | Dependency         | Files importing it |
 | ------------------ | ------------------ |
-| node:fs            | 67                 |
-| node:path          | 65                 |
+| node:fs            | 68                 |
+| node:path          | 66                 |
 | node:crypto        | 15                 |
 | ts-morph           | 7                  |
-| node:url           | 5                  |
+| node:url           | 6                  |
 | node:child_process | 4                  |
 | web-tree-sitter    | 3                  |
 | yaml               | 2                  |

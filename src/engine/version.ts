@@ -8,6 +8,9 @@
  * spec. cli.ts re-exports this as CLI_VERSION.
  */
 import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { resolveGitPath } from "../scope/git-resolve.js";
 
 export const ENGINE_VERSION = "7.0.0";
@@ -60,7 +63,38 @@ export function buildIdFrom(runGit: GitQuery): string | undefined {
   return status ? `${sha}-dirty` : sha;
 }
 
+/**
+ * The package root this build is running from — the nearest package.json whose
+ * name is this package.
+ *
+ * A build identity is a property of THIS package, not of whatever repository
+ * the user happens to run it inside. Resolving git from the process cwd made an
+ * installed tarball print the consuming repository's HEAD as its own build.
+ */
+function packageRoot(): string | undefined {
+  let dir = dirname(fileURLToPath(import.meta.url));
+  for (;;) {
+    const manifest = join(dir, "package.json");
+    if (existsSync(manifest)) {
+      try {
+        const parsed = JSON.parse(readFileSync(manifest, "utf8")) as {
+          name?: string;
+        };
+        if (parsed.name === "mjolnir-qa") return dir;
+      } catch {
+        // A malformed manifest is not this package; keep walking.
+      }
+    }
+    const parent = dirname(dir);
+    if (parent === dir) return undefined;
+    dir = parent;
+  }
+}
+
 function resolveBuildId(): string | undefined {
+  const root = packageRoot();
+  // No .git at the package root means an installed package, not a checkout.
+  if (!root || !existsSync(join(root, ".git"))) return undefined;
   // The ABSOLUTE path, never the bare name. On Windows `CreateProcess` searches
   // the current directory before PATH, so a `git.exe` or `git.bat` sitting in
   // an untrusted checkout would answer `rev-parse` with whatever it liked and
@@ -70,6 +104,7 @@ function resolveBuildId(): string | undefined {
   const runGit: GitQuery = (args) => {
     try {
       return execFileSync(git, args, {
+        cwd: root,
         encoding: "utf8",
         timeout: 2_000,
         stdio: ["ignore", "pipe", "ignore"],
