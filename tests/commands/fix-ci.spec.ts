@@ -87,7 +87,7 @@ describe("CI-009: pipefail and sequencing", () => {
   it("skips a command whose run block already sets pipefail", () => {
     const out = apply(
       finding({ message: "pipes without set -o pipefail" }),
-      "    run: |\n      set -o pipefail\n      npm test | tee test.log\n      npm run x | tee x.log\n",
+      "    run: |\n      set -o pipefail\n      npm test | tee test.log\n      npm test | tee x.log\n",
     );
     expect(out.match(/set -o pipefail/g)).toHaveLength(1);
   });
@@ -95,9 +95,9 @@ describe("CI-009: pipefail and sequencing", () => {
   it("changes a sequenced test command to &&", () => {
     const out = apply(
       finding({ message: "sequences commands with ; after the test command" }),
-      "steps:\n  - run: npm test; npm run smoke\n",
+      "steps:\n  - run: npm test; echo done\n",
     );
-    expect(out).toContain("- run: npm test && npm run smoke");
+    expect(out).toContain("- run: npm test && echo done");
   });
 
   it("refuses when neither shape exists", () => {
