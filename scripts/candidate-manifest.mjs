@@ -1,7 +1,7 @@
 import { Buffer } from "node:buffer";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 /**
@@ -111,7 +111,6 @@ export function readCandidateManifest(root) {
 }
 
 export function inspectCandidateWorktree(root) {
-  const trackedPaths = pathsFromGit(root, ["ls-files", "-z"]);
   const untrackedPaths = pathsFromGit(root, [
     "ls-files",
     "--others",
@@ -124,14 +123,27 @@ export function inspectCandidateWorktree(root) {
     "-z",
     "HEAD",
   ]);
-  const treePaths = [...new Set([...trackedPaths, ...untrackedPaths])].sort();
-  const treeParts = treePaths.flatMap((path) => {
-    const absolutePath = join(root, path);
-    const content = existsSync(absolutePath)
-      ? normalizeForHash(readFileSync(absolutePath))
-      : Buffer.from("deleted");
-    return [Buffer.from(`${path}\0`), content];
-  });
+  // The BINDING hash is the committed tree, not the checkout bytes.
+  //
+  // Hashing working-tree files made the manifest a property of the checkout:
+  // CRLF, untracked scratch output, a platform-specific optional dependency.
+  // The unit that matters for a release is the tree git will archive, so hash
+  // each path with its HEAD blob id. Untracked and dirty paths stay in the
+  // inventory below as information; they are not part of the binding.
+  const treeEntries = git(root, ["ls-tree", "-r", "-z", "HEAD"])
+    .split("\0")
+    .filter(Boolean)
+    .map((entry) => {
+      const tab = entry.indexOf("\t");
+      const meta = entry.slice(0, tab).split(" ");
+      return { path: entry.slice(tab + 1), blob: meta[2] ?? "" };
+    })
+    .filter((entry) => entry.path !== MANIFEST_PATH)
+    .sort((a, b) => a.path.localeCompare(b.path));
+  const treeParts = treeEntries.flatMap((entry) => [
+    Buffer.from(`${entry.path}\0`),
+    Buffer.from(entry.blob),
+  ]);
   const allDirtyPaths = [
     ...new Set([...changedPaths, ...untrackedPaths]),
   ].sort();
