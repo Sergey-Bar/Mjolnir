@@ -1,9 +1,10 @@
 /**
  * Pack-audit gate (SC-6, master plan 1789041108156 §6): the npm tarball
  * may contain ONLY whitelisted intent — shippable product code, the
- * package metadata npm mandates, and the README set. No tests, no
- * coverage, no scratch, no sourcemaps, no machine-local agent dirs, no
- * local paths, no secret material.
+ * package metadata npm mandates, the README set, and the bundled demo
+ * repository that `--demo` scans (a deliberate product artifact). No tests
+ * of THIS package, no coverage, no scratch, no sourcemaps, no machine-local
+ * agent dirs, no local paths, no secret material.
  *
  * Runs against the EXACT tarball the publication step uploads (the
  * release job packs once, audits, then publishes that same file — no
@@ -78,6 +79,11 @@ for (const raw of listing) {
     violations.push(`entry escapes the package root: ${entry}`);
     continue;
   }
+  // The bundled demo repository is shipped product, not test debt: it is the
+  // deterministic artifact `--demo` scans. Its .github and tests/ directories
+  // are the INPUTS of the demo, not this package's suite. Content patterns
+  // below still scan every file for local paths and key material.
+  if (entry.startsWith("package/examples/demo-repo/")) continue;
   if (
     /\.map$/.test(entry) ||
     /(^|\/)(tests?|coverage|scratch|\.mjolnir|\.claude|\.agents|\.git|\.github)(\/|$)/.test(
