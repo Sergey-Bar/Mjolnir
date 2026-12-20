@@ -1,5 +1,9 @@
 # Mjölnir — Documentation
 
+New to the repository? The [reviewer's guide](REVIEWERS.md) maps the
+architecture, the evidence behind the public claims, and the commands that
+reproduce them locally.
+
 ## What the product is
 
 One command in CI: `mjolnir --scope changed` — it scans the test files,

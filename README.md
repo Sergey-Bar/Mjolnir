@@ -1,6 +1,35 @@
-# Mjölnir
+<p align="center">
+  <img src="assets/readme/logo.png" alt="Mjölnir" width="420">
+</p>
 
-**Find verification that cannot fail.**
+<h1 align="center">Find verification that cannot fail.</h1>
+
+<p align="center">
+  <a href="https://github.com/Sergey-Bar/Mjolnir/actions/workflows/ci.yml">
+    <img src="https://github.com/Sergey-Bar/Mjolnir/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status">
+  </a>
+  <a href="https://github.com/Sergey-Bar/Mjolnir/actions/workflows/corpus-audit.yml">
+    <img src="https://github.com/Sergey-Bar/Mjolnir/actions/workflows/corpus-audit.yml/badge.svg?branch=main" alt="Corpus regression guard">
+  </a>
+  <a href="https://www.npmjs.com/package/mjolnir-qa">
+    <img src="https://img.shields.io/npm/v/mjolnir-qa?style=flat-square&labelColor=0A1119&color=1F6F7C" alt="npm version">
+  </a>
+  <a href="https://www.npmjs.com/package/mjolnir-qa">
+    <img src="https://img.shields.io/npm/dm/mjolnir-qa?style=flat-square&labelColor=0A1119&color=1F6F7C" alt="npm downloads">
+  </a>
+  <a href="LICENSE">
+    <img src="https://img.shields.io/github/license/Sergey-Bar/Mjolnir?style=flat-square&labelColor=0A1119&color=1F6F7C" alt="MIT licence">
+  </a>
+  <a href="https://github.com/Sergey-Bar/Mjolnir/releases/latest">
+    <img src="https://img.shields.io/github/v/release/Sergey-Bar/Mjolnir?style=flat-square&labelColor=0A1119&color=1F6F7C" alt="latest release">
+  </a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/Sergey-Bar/Mjolnir">
+    <img src="https://img.shields.io/ossf-scorecard/github.com/Sergey-Bar/Mjolnir?style=flat-square" alt="OpenSSF Scorecard">
+  </a>
+  <a href="https://codecov.io/gh/Sergey-Bar/Mjolnir">
+    <img src="https://img.shields.io/codecov/c/github/Sergey-Bar/Mjolnir?style=flat-square" alt="coverage">
+  </a>
+</p>
 
 A CI job with `continue-on-error`, a test command piped into `tee`, a fixed
 sleep where a condition belongs — these produce a green build that proves
@@ -32,6 +61,12 @@ Next:
 
 No account, no dashboard, no telemetry. One scan is local and offline.
 
+<p align="center">
+  <a href="https://github.com/Sergey-Bar/Mjolnir/blob/main/assets/video/mjolnir-demo.mp4">
+    <img src="assets/video/mjolnir-demo-poster.png" alt="Watch the Mjölnir demo video" width="680">
+  </a>
+</p>
+
 ## Install
 
 ```bash
@@ -55,7 +90,9 @@ advisory and cannot fail a build.
 Every gate rule publishes its false-positive rate and sample size. A rule that
 exceeds 10% field FP is demoted in a patch and the change is published. The
 method — hand classification, Wilson intervals, a held-out split — is in
-[docs/FP-AUDIT.md](docs/FP-AUDIT.md).
+[docs/FP-AUDIT.md](docs/FP-AUDIT.md), and the corpus is re-scanned on a nightly
+schedule so a rule cannot silently fire more on real code than its reviewed
+baseline.
 
 ## Three layers, one sentence
 
@@ -65,6 +102,41 @@ method — hand classification, Wilson intervals, a held-out split — is in
   fixed sleeps.
 - **An agent-written test that cannot pass honestly** — codegen artifacts,
   placeholders, empty assertions.
+
+## For reviewers
+
+New to the repository? Start with the [reviewer's guide](docs/REVIEWERS.md) —
+a short map of the architecture, the evidence behind each public claim, and
+the commands that reproduce the measured numbers locally.
+
+```bash
+npx mjolnir-qa --demo       # deterministic report on the bundled demo repo
+npm ci && npm test          # full test suite
+npm run self-scan           # the scanner scans its own repository
+```
+
+The parts reviewers usually inspect first:
+
+- [Architecture](docs/ARCHITECTURE.md) and the [ADRs](docs/adr/README.md)
+- [Gate set](docs/GATE-SET.md) and the [false-positive audit](docs/FP-AUDIT.md)
+- [Trust and certification policy](docs/CERTIFICATION-POLICY.md)
+- [Release-trust contract](docs/RELEASE-TRUST-CONTRACT.md) and the
+  [candidate trust manifest](candidate-trust-manifest.json)
+- [Changelog](CHANGELOG.md) and the [reviewer's guide](docs/REVIEWERS.md)
+
+<p align="center">
+  <img src="assets/readme/architecture.svg" alt="Mjölnir architecture: one scan path feeding CLI, Action, MCP and reports" width="820">
+</p>
+
+## What Mjölnir cannot tell you
+
+Mjölnir analyses whether verification can fail; it does not prove that the
+product works. A repository can be clean at the gate and still have wrong
+tests or untested behaviour. Evidence stays static-only unless runtime reports
+are supplied, findings outside the gate set are advisory, and external
+validation, a protected holdout and human adjudication remain open work.
+Those limits are named in the [reviewer's guide](docs/REVIEWERS.md) rather than
+buried in a footnote.
 
 ## Commands
 
@@ -123,15 +195,21 @@ being made — verification was analyzed, not that the tests pass:
 
 ## Docs
 
+- [Website and guides](https://sergey-bar.github.io/Mjolnir/)
 - [Getting started](docs/README.md)
+- [Reviewer's guide](docs/REVIEWERS.md)
+- [Architecture](docs/ARCHITECTURE.md)
 - [Gate set](docs/GATE-SET.md)
 - [False-positive audit](docs/FP-AUDIT.md)
+- [Trust and certification policy](docs/CERTIFICATION-POLICY.md)
+- [Security policy](SECURITY.md)
 - [CLI contract](docs/cli-contract.json)
 - [Machine contract](docs/machine-contract.md)
 - [Contract 2 migration](docs/MIGRATION-CONTRACT-2.md)
 - [Versioning](docs/VERSIONING.md)
 - [Migrating to v7](docs/MIGRATION-V7.md)
-- [v7 release checklist](docs/V7-RELEASE-CHECKLIST.md)
+- [ADR index](docs/adr/README.md)
+- [Changelog](CHANGELOG.md)
 - [Support](SUPPORT.md)
 - [Roadmap](https://sergey-bar.github.io/Mjolnir/reference/roadmap)
 
@@ -139,7 +217,8 @@ being made — verification was analyzed, not that the tests pass:
 
 Issues and PRs are welcome. A false-positive report with the source line and
 the rule ID is the most useful contribution; it is triaged within 48 hours.
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md). Questions and ideas are welcome in
+[GitHub Discussions](https://github.com/Sergey-Bar/Mjolnir/discussions).
 
 ## License
 

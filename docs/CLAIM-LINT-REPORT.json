@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "artifact": "claim-lint-report",
   "generatedBy": "npm run claims:prose",
-  "surfacesScanned": 351,
+  "surfacesScanned": 352,
   "findings": [],
   "bindings": [],
   "byPattern": {},
