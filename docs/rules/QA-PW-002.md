@@ -43,7 +43,6 @@ Real occurrence counts from `npm run corpus:audit` against actively-maintained O
 
 | Repo              | Occurrences |
 | ----------------- | ----------- |
-| dubinc-dub        | 12          |
 | grafana-grafana   | 6           |
 | positive-fixtures | 2           |
 | sveltejs-kit      | 17          |

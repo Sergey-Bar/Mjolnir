@@ -50,7 +50,6 @@ Real occurrence counts from `npm run corpus:audit` against actively-maintained O
 | pyca-cryptography   | 1567        |
 | pytest-dev-pytest   | 2           |
 | reflex-dev-reflex   | 235         |
-| SeleniumHQ-selenium | 2           |
 | streamlit-streamlit | 490         |
 
 ---

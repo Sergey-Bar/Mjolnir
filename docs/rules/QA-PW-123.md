@@ -43,7 +43,6 @@ Real occurrence counts from `npm run corpus:audit` against actively-maintained O
 
 | Repo                                          | Occurrences |
 | --------------------------------------------- | ----------- |
-| cypress-io-kitchensink                        | 6           |
 | nextauthjs-next-auth                          | 2           |
 | playwright-community-eslint-plugin-playwright | 9           |
 | positive-fixtures                             | 8           |

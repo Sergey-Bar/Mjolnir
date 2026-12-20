@@ -41,20 +41,18 @@ Verified against `tests/fixtures/QA-ENV-001/must-not-fire/code-as-test-data.spec
 
 Real occurrence counts from `npm run corpus:audit` against actively-maintained OSS repos — reproduce yourself, don't just trust this table (see `docs/FP-AUDIT.md`):
 
-| Repo                | Occurrences |
-| ------------------- | ----------- |
-| apache-airflow      | 4           |
-| dubinc-dub          | 5           |
-| getsentry-sentry    | 1           |
-| grafana-grafana     | 4           |
-| hashicorp-vault     | 1           |
-| positive-fixtures   | 2           |
-| SeleniumHQ-selenium | 1           |
-| sveltejs-kit        | 8           |
-| vercel-next-js      | 6           |
-| vitejs-vite         | 6           |
-| withastro-astro     | 39          |
-| yarnpkg-berry       | 5           |
+| Repo              | Occurrences |
+| ----------------- | ----------- |
+| apache-airflow    | 4           |
+| getsentry-sentry  | 1           |
+| grafana-grafana   | 4           |
+| hashicorp-vault   | 1           |
+| positive-fixtures | 2           |
+| sveltejs-kit      | 8           |
+| vercel-next-js    | 6           |
+| vitejs-vite       | 6           |
+| withastro-astro   | 39          |
+| yarnpkg-berry     | 5           |
 
 ---
 

@@ -45,7 +45,6 @@ Real occurrence counts from `npm run corpus:audit` against actively-maintained O
 | --------------------------- | ----------- |
 | microsoft-playwright-dotnet | 25          |
 | positive-fixtures           | 4           |
-| SeleniumHQ-selenium         | 3           |
 
 ---
 

@@ -41,10 +41,9 @@ Verified against `tests/fixtures/QA-SE-002/must-not-fire/LoginFlowsTests.cs` —
 
 Real occurrence counts from `npm run corpus:audit` against actively-maintained OSS repos — reproduce yourself, don't just trust this table (see `docs/FP-AUDIT.md`):
 
-| Repo                | Occurrences |
-| ------------------- | ----------- |
-| positive-fixtures   | 9           |
-| SeleniumHQ-selenium | 4           |
+| Repo              | Occurrences |
+| ----------------- | ----------- |
+| positive-fixtures | 9           |
 
 ---
 

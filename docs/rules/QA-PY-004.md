@@ -45,7 +45,7 @@ Real occurrence counts from `npm run corpus:audit` against actively-maintained O
 | ------------------- | ----------- |
 | apache-airflow      | 534         |
 | getsentry-sentry    | 889         |
-| pallets-click       | 4           |
+| pallets-click       | 3           |
 | positive-fixtures   | 1           |
 | psf-requests        | 11          |
 | pyca-cryptography   | 17          |

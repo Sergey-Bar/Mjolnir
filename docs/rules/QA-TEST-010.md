@@ -43,7 +43,6 @@ Real occurrence counts from `npm run corpus:audit` against actively-maintained O
 
 | Repo                                          | Occurrences |
 | --------------------------------------------- | ----------- |
-| cypress-io-kitchensink                        | 1           |
 | getsentry-sentry                              | 1           |
 | grafana-grafana                               | 2           |
 | negative-fixtures                             | 3           |

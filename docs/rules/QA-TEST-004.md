@@ -44,12 +44,10 @@ Real occurrence counts from `npm run corpus:audit` against actively-maintained O
 | Repo                 | Occurrences |
 | -------------------- | ----------- |
 | appsmithorg-appsmith | 7           |
-| dubinc-dub           | 7           |
 | getsentry-sentry     | 11          |
 | github-docs          | 4           |
 | grafana-grafana      | 164         |
 | puppeteer-puppeteer  | 3           |
-| SeleniumHQ-selenium  | 2           |
 | streamlit-streamlit  | 13          |
 | sveltejs-kit         | 10          |
 | tanstack-query       | 157         |

@@ -43,7 +43,6 @@ Real occurrence counts from `npm run corpus:audit` against actively-maintained O
 
 | Repo              | Occurrences |
 | ----------------- | ----------- |
-| dubinc-dub        | 2           |
 | grafana-grafana   | 5           |
 | hashicorp-vault   | 2           |
 | positive-fixtures | 8           |
