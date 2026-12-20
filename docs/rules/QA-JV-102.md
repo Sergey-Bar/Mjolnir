@@ -45,10 +45,10 @@ Real occurrence counts from `npm run corpus:audit` against actively-maintained O
 | ----------------------------- | ----------- |
 | appsmithorg-appsmith          | 10          |
 | iluwatar-java-design-patterns | 18          |
-| junit-team-junit5             | 35          |
+| junit-team-junit5             | 36          |
 | keycloak-keycloak             | 30          |
 | microsoft-playwright-java     | 1           |
-| positive-fixtures             | 5           |
+| positive-fixtures             | 14          |
 | SeleniumHQ-selenium           | 28          |
 
 ---

@@ -1,7 +1,9 @@
 {
+  "schemaVersion": 1,
+  "sourceRevision": "3a374281a8a8988f1645909b127d6e69e16efbc9",
   "countsByRule": {
-    "QA-CS-101": 139,
-    "QA-CS-102": 21,
+    "QA-CS-101": 141,
+    "QA-CS-102": 25,
     "QA-CS-103": 1,
     "QA-CS-105": 16,
     "QA-CS-106": 4,
@@ -9,6 +11,6 @@
     "QA-PW-122": 1,
     "QA-PW-143": 1
   },
-  "totalFindings": 184,
-  "partial": false
+  "totalFindings": 190,
+  "testDeclarationCount": 115
 }

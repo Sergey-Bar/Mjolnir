@@ -1,11 +1,12 @@
 {
+  "schemaVersion": 1,
+  "sourceRevision": "15684eb7f1adf98c1c0c4a5d23a154b7995e947e",
   "countsByRule": {
-    "QA-ENV-001": 33,
     "QA-PW-123": 3,
-    "QA-PW-146": 228,
+    "QA-PW-146": 231,
     "QA-TEST-003": 90,
     "QA-TEST-004": 3
   },
-  "totalFindings": 357,
-  "partial": false
+  "totalFindings": 327,
+  "testDeclarationCount": 1718
 }

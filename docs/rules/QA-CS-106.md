@@ -44,7 +44,7 @@ Real occurrence counts from `npm run corpus:audit` against actively-maintained O
 | Repo                        | Occurrences |
 | --------------------------- | ----------- |
 | microsoft-playwright-dotnet | 4           |
-| positive-fixtures           | 3           |
+| positive-fixtures           | 8           |
 
 ---
 

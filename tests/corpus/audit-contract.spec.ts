@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import {
   BASELINE_DIR,
   CORPUS,
+  classifyPartialScan,
   corpusCompletenessFailures,
   orphanBaselineNames,
   reviewCorpusMeasurement,
@@ -34,6 +35,88 @@ describe("corpus audit completeness", () => {
       "invalid baselines: legacy",
       "complete 0/6 repositories",
     ]);
+  });
+
+  it("tracks stable scope debt as non-blocking and refuses deadline/rule failures", () => {
+    const make = (partial: boolean, over: Record<string, unknown>) =>
+      ({
+        partial,
+        diagnostics: {
+          analysisStatus: {
+            discovery: "complete",
+            rules: "complete",
+            skippedFiles: 1,
+            reasons: [],
+            ...over,
+          },
+          scopeIntegrity: undefined,
+        },
+      }) as unknown as Parameters<typeof classifyPartialScan>[0];
+
+    expect(classifyPartialScan(make(false, {}))).toBe("none");
+    expect(
+      classifyPartialScan(
+        make(true, {
+          discovery: "partial",
+          truncationReasons: ["symlink-skipped"],
+          reasons: ["skipped-files:2", "truncated:symlink-skipped"],
+        }),
+      ),
+    ).toBe("tracked-debt");
+    expect(
+      classifyPartialScan(
+        make(true, {
+          discovery: "partial",
+          reasons: ["scope-unrecognized:2"],
+        }),
+      ),
+    ).toBe("tracked-debt");
+    expect(
+      classifyPartialScan(
+        make(true, {
+          truncationReasons: ["deadline"],
+          reasons: ["truncated:deadline"],
+        }),
+      ),
+    ).toBe("refused");
+    expect(
+      classifyPartialScan(
+        make(true, {
+          truncationReasons: ["file-cap"],
+          reasons: ["truncated:file-cap"],
+        }),
+      ),
+    ).toBe("refused");
+    expect(
+      classifyPartialScan(
+        make(true, { rulesCrashed: 1, reasons: ["rules-crashed:1"] }),
+      ),
+    ).toBe("refused");
+    expect(
+      classifyPartialScan(
+        make(true, { parseFallbacks: 1, reasons: ["parse-fallbacks:1"] }),
+      ),
+    ).toBe("refused");
+    expect(
+      classifyPartialScan(
+        make(true, { truncationReasons: ["dir-unreadable"] }),
+      ),
+    ).toBe("tracked-debt");
+  });
+
+  it("accepts a complete set that accounts for tracked partial debt", () => {
+    expect(
+      corpusCompletenessFailures({
+        requested: ["a", "b"],
+        complete: ["a"],
+        partialDebt: ["b"],
+        failedClones: [],
+        failedScans: [],
+        partialScans: [],
+        missingRefs: [],
+        invalidBaselines: [],
+      }),
+    ).toEqual([]);
   });
 
   it("accepts only an exact complete set", () => {

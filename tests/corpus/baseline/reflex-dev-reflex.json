@@ -12,5 +12,7 @@
     "QA-SE-003": 3
   },
   "totalFindings": 455,
-  "partial": false
+  "partial": false,
+  "schemaVersion": 1,
+  "sourceRevision": "8aab1cf6b2c3c63529c43bb26dba8f2c34e627ed"
 }

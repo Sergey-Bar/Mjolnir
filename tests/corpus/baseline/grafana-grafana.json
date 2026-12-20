@@ -22,5 +22,7 @@
   },
   "totalFindings": 928,
   "testDeclarationCount": 29456,
-  "partial": false
+  "partial": false,
+  "schemaVersion": 1,
+  "sourceRevision": "4a20de9a9ed6af3317098ad8785e1e1aa5cc933f"
 }

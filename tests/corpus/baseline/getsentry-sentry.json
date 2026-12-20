@@ -17,5 +17,7 @@
     "QA-TQUAL-011": 1
   },
   "totalFindings": 2662,
-  "partial": false
+  "partial": false,
+  "schemaVersion": 1,
+  "sourceRevision": "67610b2a57909ca921d6a52dcbf7410bc851b100"
 }

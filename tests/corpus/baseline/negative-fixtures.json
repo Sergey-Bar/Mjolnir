@@ -1,20 +1,19 @@
 {
   "schemaVersion": 1,
-  "sourceRevision": "de4996258f669b9df715b9cc37fe1a9f5deb662a",
+  "sourceRevision": "a59c9803e4e8aeeeac26c25de3d74fba74d45f5e",
   "countsByRule": {
     "QA-PW-115": 1,
     "QA-PW-122": 60,
     "QA-PW-124": 12,
     "QA-PW-141": 24,
-    "QA-PW-143": 60,
-    "QA-PW-146": 2,
-    "QA-PY-004": 1,
+    "QA-PW-143": 61,
+    "QA-PW-146": 3,
     "QA-PY-005": 1,
     "QA-PY-012": 1,
     "QA-TEST-003": 14,
     "QA-TEST-010": 3,
     "QA-TQUAL-002": 1
   },
-  "totalFindings": 180,
-  "partial": false
+  "totalFindings": 181,
+  "testDeclarationCount": 94
 }

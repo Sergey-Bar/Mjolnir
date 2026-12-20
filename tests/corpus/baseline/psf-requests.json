@@ -7,5 +7,7 @@
     "QA-PY-007": 42
   },
   "totalFindings": 61,
-  "partial": false
+  "partial": false,
+  "schemaVersion": 1,
+  "sourceRevision": "611c6162cbc4ac2020a2f91c7cfa4f3abf9bbb60"
 }

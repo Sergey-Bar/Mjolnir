@@ -43,16 +43,16 @@ Real occurrence counts from `npm run corpus:audit` against actively-maintained O
 
 | Repo                                          | Occurrences |
 | --------------------------------------------- | ----------- |
-| github-docs                                   | 76          |
+| github-docs                                   | 67          |
 | grafana-grafana                               | 253         |
-| hashicorp-vault                               | 32          |
+| hashicorp-vault                               | 36          |
 | Humanizr-Humanizer                            | 18          |
 | keycloak-keycloak                             | 67          |
-| negative-fixtures                             | 2           |
+| negative-fixtures                             | 3           |
 | nextauthjs-next-auth                          | 1           |
 | playwright-community-eslint-plugin-playwright | 235         |
-| positive-fixtures                             | 15          |
-| puppeteer-puppeteer                           | 228         |
+| positive-fixtures                             | 25          |
+| puppeteer-puppeteer                           | 231         |
 | sveltejs-kit                                  | 409         |
 | vercel-next-js                                | 158         |
 | vitejs-vite                                   | 117         |

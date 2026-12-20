@@ -43,7 +43,7 @@ Real occurrence counts from `npm run corpus:audit` against actively-maintained O
 
 | Repo                | Occurrences |
 | ------------------- | ----------- |
-| positive-fixtures   | 2           |
+| positive-fixtures   | 9           |
 | SeleniumHQ-selenium | 4           |
 
 ---

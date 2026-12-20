@@ -11,5 +11,7 @@
     "QA-TEST-003": 309
   },
   "totalFindings": 1989,
-  "partial": false
+  "partial": false,
+  "schemaVersion": 1,
+  "sourceRevision": "421c23f5221daa65bb64675a1475645458544ddf"
 }

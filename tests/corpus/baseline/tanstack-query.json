@@ -6,5 +6,7 @@
     "QA-TQUAL-009": 1
   },
   "totalFindings": 179,
-  "partial": false
+  "partial": false,
+  "schemaVersion": 1,
+  "sourceRevision": "bf07891f8a97f09b0ea1a42075389c0f1658f6df"
 }

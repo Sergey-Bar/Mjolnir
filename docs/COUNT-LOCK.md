@@ -168,15 +168,16 @@ workflow-dense docs repo (small code footprint) — QA-CI-001 and QA-CI-007 surf
 
 Source: [`https://github.com/github/docs`](https://github.com/github/docs)
 
-Total findings: **103**
+Total findings: **96**
 
 | Rule ID     | Findings |
 | ----------- | -------- |
 | QA-PW-101   | 10       |
 | QA-PW-124   | 1        |
 | QA-PW-143   | 1        |
-| QA-PW-146   | 76       |
-| QA-TEST-002 | 11       |
+| QA-PW-146   | 67       |
+| QA-TEST-002 | 12       |
+| QA-TEST-003 | 1        |
 | QA-TEST-004 | 4        |
 
 ## grafana-grafana
@@ -215,7 +216,7 @@ real monorepo with UI tests and mature CI — QA-PW-004, QA-CI-001/008 and QA-PW
 
 Source: [`https://github.com/hashicorp/vault`](https://github.com/hashicorp/vault)
 
-Total findings: **38**
+Total findings: **42**
 
 | Rule ID    | Findings |
 | ---------- | -------- |
@@ -224,7 +225,7 @@ Total findings: **38**
 | QA-PW-124  | 1        |
 | QA-PW-141  | 1        |
 | QA-PW-143  | 1        |
-| QA-PW-146  | 32       |
+| QA-PW-146  | 36       |
 
 ## Humanizr-Humanizer
 
@@ -261,12 +262,12 @@ real Java framework repo with Maven+Gradle CI workflows — QA-CI-005/008 on JVM
 
 Source: [`https://github.com/junit-team/junit5`](https://github.com/junit-team/junit5)
 
-Total findings: **945**
+Total findings: **946**
 
 | Rule ID   | Findings |
 | --------- | -------- |
 | QA-JV-101 | 77       |
-| QA-JV-102 | 35       |
+| QA-JV-102 | 36       |
 | QA-JV-103 | 833      |
 
 ## keycloak-keycloak
@@ -295,12 +296,12 @@ real Playwright .NET test suite — C# adapter FP surface (same library-suite ca
 
 Source: [`https://github.com/microsoft/playwright-dotnet`](https://github.com/microsoft/playwright-dotnet)
 
-Total findings: **184**
+Total findings: **190**
 
 | Rule ID   | Findings |
 | --------- | -------- |
-| QA-CS-101 | 139      |
-| QA-CS-102 | 21       |
+| QA-CS-101 | 141      |
+| QA-CS-102 | 25       |
 | QA-CS-103 | 1        |
 | QA-CS-105 | 16       |
 | QA-CS-106 | 4        |
@@ -314,15 +315,15 @@ real Playwright Java test suite — Java adapter FP surface (library-suite cavea
 
 Source: [`https://github.com/microsoft/playwright-java`](https://github.com/microsoft/playwright-java)
 
-Total findings: **98**
+Total findings: **100**
 
 | Rule ID   | Findings |
 | --------- | -------- |
 | QA-JV-101 | 8        |
 | QA-JV-102 | 1        |
 | QA-JV-103 | 43       |
-| QA-JV-104 | 2        |
-| QA-JV-105 | 40       |
+| QA-JV-104 | 3        |
+| QA-JV-105 | 41       |
 | QA-JV-106 | 4        |
 
 ## microsoft-playwright-mcp
@@ -357,7 +358,7 @@ committed §08 class-C negative corpus — realistic legitimate code per rule th
 
 Source: [`local:tests/corpus/negative-fixtures`](local:tests/corpus/negative-fixtures)
 
-Total findings: **180**
+Total findings: **181**
 
 | Rule ID      | Findings |
 | ------------ | -------- |
@@ -365,9 +366,8 @@ Total findings: **180**
 | QA-PW-122    | 60       |
 | QA-PW-124    | 12       |
 | QA-PW-141    | 24       |
-| QA-PW-143    | 60       |
-| QA-PW-146    | 2        |
-| QA-PY-004    | 1        |
+| QA-PW-143    | 61       |
+| QA-PW-146    | 3        |
 | QA-PY-005    | 1        |
 | QA-PY-012    | 1        |
 | QA-TEST-003  | 14       |
@@ -432,13 +432,14 @@ small real Playwright-rules repo — compact QA-PW / QA-TQUAL surface, fast clon
 
 Source: [`https://github.com/playwright-community/eslint-plugin-playwright`](https://github.com/playwright-community/eslint-plugin-playwright)
 
-Total findings: **577**
+Total findings: **611**
 
 | Rule ID      | Findings |
 | ------------ | -------- |
 | QA-PW-102    | 1        |
 | QA-PW-123    | 9        |
 | QA-PW-146    | 235      |
+| QA-PW-147    | 34       |
 | QA-TEST-003  | 165      |
 | QA-TEST-010  | 165      |
 | QA-TQUAL-011 | 2        |
@@ -449,7 +450,7 @@ committed §08 class-B positive corpus — realistic anti-pattern variants per r
 
 Source: [`local:tests/corpus/positive-fixtures`](local:tests/corpus/positive-fixtures)
 
-Total findings: **699**
+Total findings: **987**
 
 | Rule ID      | Findings |
 | ------------ | -------- |
@@ -461,61 +462,63 @@ Total findings: **699**
 | QA-CI-009    | 10       |
 | QA-CI-010    | 9        |
 | QA-CS-102    | 4        |
-| QA-CS-103    | 8        |
-| QA-CS-104    | 4        |
-| QA-CS-106    | 3        |
+| QA-CS-103    | 12       |
+| QA-CS-104    | 10       |
+| QA-CS-106    | 8        |
 | QA-CS-107    | 7        |
-| QA-CS-109    | 6        |
-| QA-CYP-002   | 3        |
-| QA-CYP-003   | 1        |
-| QA-ENV-001   | 3        |
+| QA-CS-109    | 7        |
+| QA-CYP-002   | 10       |
+| QA-CYP-003   | 9        |
+| QA-ENV-001   | 2        |
 | QA-JV-101    | 3        |
-| QA-JV-102    | 5        |
+| QA-JV-102    | 14       |
 | QA-JV-103    | 5        |
 | QA-JV-104    | 8        |
-| QA-JV-106    | 2        |
-| QA-JV-107    | 7        |
+| QA-JV-106    | 8        |
+| QA-JV-107    | 10       |
 | QA-JV-109    | 10       |
+| QA-PW-002    | 2        |
 | QA-PW-003    | 9        |
 | QA-PW-004    | 8        |
-| QA-PW-101    | 1        |
-| QA-PW-102    | 3        |
+| QA-PW-101    | 2        |
+| QA-PW-102    | 9        |
 | QA-PW-104    | 10       |
 | QA-PW-113    | 11       |
 | QA-PW-115    | 6        |
-| QA-PW-116    | 1        |
+| QA-PW-116    | 10       |
 | QA-PW-117    | 4        |
 | QA-PW-121    | 12       |
-| QA-PW-122    | 62       |
+| QA-PW-122    | 118      |
 | QA-PW-123    | 8        |
 | QA-PW-124    | 14       |
+| QA-PW-125    | 10       |
 | QA-PW-140    | 10       |
 | QA-PW-141    | 24       |
 | QA-PW-142    | 8        |
-| QA-PW-143    | 62       |
+| QA-PW-143    | 118      |
 | QA-PW-144    | 13       |
-| QA-PW-146    | 15       |
+| QA-PW-146    | 25       |
 | QA-PW-147    | 1        |
 | QA-PY-001    | 12       |
-| QA-PY-003    | 13       |
-| QA-PY-004    | 11       |
-| QA-PY-005    | 13       |
+| QA-PY-003    | 17       |
+| QA-PY-004    | 1        |
+| QA-PY-005    | 14       |
 | QA-PY-009    | 10       |
 | QA-PY-011    | 5        |
 | QA-PY-012    | 15       |
-| QA-PY-101    | 4        |
-| QA-PY-103    | 5        |
-| QA-PY-104    | 5        |
-| QA-PY-105    | 12       |
-| QA-PY-106    | 4        |
-| QA-PY-107    | 3        |
-| QA-PY-108    | 9        |
-| QA-SE-001    | 1        |
-| QA-SE-002    | 2        |
-| QA-SE-003    | 7        |
-| QA-TEST-001  | 11       |
+| QA-PY-101    | 10       |
+| QA-PY-103    | 6        |
+| QA-PY-104    | 10       |
+| QA-PY-105    | 8        |
+| QA-PY-106    | 14       |
+| QA-PY-107    | 10       |
+| QA-PY-108    | 14       |
+| QA-SE-001    | 10       |
+| QA-SE-002    | 9        |
+| QA-SE-003    | 14       |
+| QA-TEST-001  | 18       |
 | QA-TEST-002  | 1        |
-| QA-TEST-003  | 69       |
+| QA-TEST-003  | 104      |
 | QA-TEST-006  | 5        |
 | QA-TEST-010  | 11       |
 | QA-TQUAL-002 | 12       |
@@ -544,13 +547,12 @@ real TS monorepo with mocha tests and multi-job Actions — QA-CI surface plus Q
 
 Source: [`https://github.com/puppeteer/puppeteer`](https://github.com/puppeteer/puppeteer)
 
-Total findings: **357**
+Total findings: **327**
 
 | Rule ID     | Findings |
 | ----------- | -------- |
-| QA-ENV-001  | 33       |
 | QA-PW-123   | 3        |
-| QA-PW-146   | 228      |
+| QA-PW-146   | 231      |
 | QA-TEST-003 | 90       |
 | QA-TEST-004 | 3        |
 
@@ -575,14 +577,14 @@ large real pytest suite — Python adapter FP surface (QA-PY-001..012)
 
 Source: [`https://github.com/pytest-dev/pytest`](https://github.com/pytest-dev/pytest)
 
-Total findings: **153**
+Total findings: **158**
 
 | Rule ID   | Findings |
 | --------- | -------- |
 | QA-PY-002 | 19       |
-| QA-PY-003 | 30       |
-| QA-PY-004 | 84       |
-| QA-PY-007 | 11       |
+| QA-PY-003 | 93       |
+| QA-PY-004 | 35       |
+| QA-PY-007 | 2        |
 | QA-PY-009 | 3        |
 | QA-PY-011 | 1        |
 | QA-PY-012 | 5        |
@@ -755,12 +757,11 @@ real TS monorepo with a large vitest suite of its own — QA-TEST-001/010, QA-TQ
 
 Source: [`https://github.com/vitest-dev/vitest`](https://github.com/vitest-dev/vitest)
 
-Total findings: **1228**
+Total findings: **1230**
 
 | Rule ID      | Findings |
 | ------------ | -------- |
 | QA-CI-008    | 1        |
-| QA-ENV-001   | 2        |
 | QA-PW-003    | 1        |
 | QA-PW-101    | 2        |
 | QA-PW-115    | 1        |
@@ -773,11 +774,12 @@ Total findings: **1228**
 | QA-PW-146    | 23       |
 | QA-PW-147    | 153      |
 | QA-TEST-001  | 12       |
-| QA-TEST-002  | 23       |
-| QA-TEST-003  | 568      |
+| QA-TEST-002  | 24       |
+| QA-TEST-003  | 570      |
 | QA-TEST-004  | 77       |
 | QA-TEST-010  | 218      |
 | QA-TQUAL-002 | 137      |
+| QA-TQUAL-009 | 1        |
 | QA-TQUAL-011 | 4        |
 
 ## withastro-astro

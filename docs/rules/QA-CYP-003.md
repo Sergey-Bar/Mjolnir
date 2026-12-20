@@ -44,7 +44,7 @@ Real occurrence counts from `npm run corpus:audit` against actively-maintained O
 | Repo                 | Occurrences |
 | -------------------- | ----------- |
 | appsmithorg-appsmith | 1           |
-| positive-fixtures    | 1           |
+| positive-fixtures    | 9           |
 
 ---
 
