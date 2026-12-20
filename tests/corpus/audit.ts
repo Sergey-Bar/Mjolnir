@@ -71,6 +71,9 @@ const CHILD_TIMEOUT_MS = 5 * 60 * 1000;
 export function corpusCompletenessFailures(input: {
   requested: readonly string[];
   complete: readonly string[];
+  /** Repos with a complete test surface plus deterministic scope debt
+   *  (symlinks / unrecognized non-test files). Tracked debt, not a gate. */
+  partialDebt?: readonly string[];
   failedClones: readonly string[];
   failedScans: readonly string[];
   partialScans: readonly string[];
@@ -95,19 +98,80 @@ export function corpusCompletenessFailures(input: {
   if (input.invalidBaselines.length > 0) {
     failures.push(`invalid baselines: ${input.invalidBaselines.join(", ")}`);
   }
-  if (input.complete.length !== input.requested.length) {
+  const partialDebt = input.partialDebt ?? [];
+  const accounted = [...input.complete, ...partialDebt];
+  if (accounted.length !== input.requested.length) {
     failures.push(
-      `complete ${input.complete.length}/${input.requested.length} repositories`,
+      `complete ${accounted.length}/${input.requested.length} repositories`,
     );
   }
   const requested = new Set(input.requested);
-  const unexpected = input.complete.filter((name) => !requested.has(name));
+  const unexpected = accounted.filter((name) => !requested.has(name));
   if (unexpected.length > 0) {
     failures.push(
       `unexpected completed repositories: ${unexpected.join(", ")}`,
     );
   }
   return failures;
+}
+
+/**
+ * D14 partial-scan classification.
+ *
+ * A deadline/file-budget truncation is refused outright: the scan stopped
+ * mid-work, so its counts cannot be trusted. Scope debt that is a stable
+ * property of the repository — symlinks never followed by design, max-depth
+ * or oversized-file skips, and non-test files no adapter recognizes — is
+ * TRACKED DEBT: reported by name, never compared or recorded as a baseline,
+ * and not a certification gate (see CERTIFICATION-POLICY §9.3).
+ */
+export function classifyPartialScan(scan: {
+  partial: boolean;
+  diagnostics: Pick<
+    CorpusScanEntry["diagnostics"],
+    "analysisStatus" | "scopeIntegrity"
+  >;
+}): "none" | "tracked-debt" | "refused" {
+  if (!scan.partial) return "none";
+  const status = scan.diagnostics.analysisStatus;
+  const truncation = status.truncationReasons ?? [];
+  const refusedTruncation = truncation.some(
+    (reason) =>
+      reason === "deadline" ||
+      reason === "file-cap" ||
+      reason === "file-budget",
+  );
+  const debtTruncation = new Set([
+    "symlink-skipped",
+    "max-depth",
+    "file-size",
+    "dir-unreadable",
+  ]);
+  const onlyDebtTruncation = truncation.every((reason) =>
+    debtTruncation.has(reason),
+  );
+  const reasons = status.reasons ?? [];
+  const refusedReason = reasons.some((reason) =>
+    /^(rules-partial|discovery-truncated|parse-failed|parse-fallbacks|rules-crashed|degraded:|ast-budget|scope-degraded|runtime-incomplete|identity-incomplete)/u.test(
+      reason,
+    ),
+  );
+  const scopeReasons = scan.diagnostics.scopeIntegrity?.reasons ?? [];
+  const onlyScopeDebt = scopeReasons.every((reason) =>
+    /^(unrecognized|skipped|truncated:symlink-skipped):?/u.test(reason),
+  );
+  if (
+    !refusedTruncation &&
+    onlyDebtTruncation &&
+    !refusedReason &&
+    (status.rulesCrashed ?? 0) === 0 &&
+    (status.parseFallbacks ?? 0) === 0 &&
+    (status.degradations ?? []).length === 0 &&
+    onlyScopeDebt
+  ) {
+    return "tracked-debt";
+  }
+  return "refused";
 }
 
 export function orphanBaselineNames(
@@ -728,6 +792,7 @@ async function main(): Promise<number> {
   const failedClones: string[] = [];
   const failedScans: string[] = [];
   const partialScans: string[] = [];
+  const partialDebt: string[] = [];
   const missingRefs: string[] = [];
   const invalidBaselines: string[] = [];
   const complete: string[] = [];
@@ -803,14 +868,21 @@ async function main(): Promise<number> {
     }
 
     if (current.partial) {
+      const partialKind = classifyPartialScan(current);
+      const detail = JSON.stringify({
+        analysisStatus: current.diagnostics.analysisStatus,
+        scopeIntegrity: current.diagnostics.scopeIntegrity,
+        rulesDigest: current.diagnostics.rulesDigest,
+      });
+      if (partialKind === "tracked-debt") {
+        console.error(
+          `  TRACKED DEBT: ${repo.name} partial measurement (stable scope debt; not a baseline, not a gate): ${detail}`,
+        );
+        partialDebt.push(repo.name);
+        continue;
+      }
       console.error(
-        `  FAIL: ${repo.name} produced an incomplete corpus measurement: ${JSON.stringify(
-          {
-            analysisStatus: current.diagnostics.analysisStatus,
-            scopeIntegrity: current.diagnostics.scopeIntegrity,
-            rulesDigest: current.diagnostics.rulesDigest,
-          },
-        )}`,
+        `  FAIL: ${repo.name} produced an incomplete corpus measurement: ${detail}`,
       );
       partialScans.push(repo.name);
       regressed = true;
@@ -957,12 +1029,18 @@ async function main(): Promise<number> {
   const completenessFailures = corpusCompletenessFailures({
     requested: requested.map((repo) => repo.name),
     complete,
+    partialDebt,
     failedClones,
     failedScans,
     partialScans,
     missingRefs,
     invalidBaselines: update ? [] : invalidBaselines,
   });
+  if (partialDebt.length > 0) {
+    console.log(
+      `Tracked partial debt (${partialDebt.length} repo(s), not a gate): ${partialDebt.join(", ")}`,
+    );
+  }
   if (completenessFailures.length > 0) {
     console.error(
       `Corpus completeness failed:\n${completenessFailures
