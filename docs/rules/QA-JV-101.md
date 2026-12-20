@@ -49,7 +49,6 @@ Real occurrence counts from `npm run corpus:audit` against actively-maintained O
 | keycloak-keycloak             | 69          |
 | microsoft-playwright-java     | 8           |
 | positive-fixtures             | 3           |
-| SeleniumHQ-selenium           | 316         |
 
 ---
 

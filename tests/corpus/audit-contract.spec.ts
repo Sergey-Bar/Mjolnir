@@ -224,7 +224,7 @@ describe("corpus audit completeness", () => {
     }
   });
 
-  it.fails("baseline files match the corpus manifest exactly", () => {
+  it("baseline files match the corpus manifest exactly", () => {
     const files = readdirSync(BASELINE_DIR);
     expect(
       orphanBaselineNames(

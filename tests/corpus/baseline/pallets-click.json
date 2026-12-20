@@ -1,13 +1,12 @@
 {
+  "schemaVersion": 1,
+  "sourceRevision": "06b2a678741131fd577ce170e23e5ca0aeba0309",
   "countsByRule": {
     "QA-PY-002": 1,
     "QA-PY-003": 3,
-    "QA-PY-004": 4,
+    "QA-PY-004": 3,
     "QA-PY-007": 1
   },
-  "totalFindings": 9,
-  "testDeclarationCount": 580,
-  "partial": false,
-  "schemaVersion": 1,
-  "sourceRevision": "06b2a678741131fd577ce170e23e5ca0aeba0309"
+  "totalFindings": 8,
+  "testDeclarationCount": 621
 }

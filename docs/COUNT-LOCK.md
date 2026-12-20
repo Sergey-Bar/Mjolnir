@@ -82,28 +82,6 @@ Total findings: **146**
 | QA-TQUAL-002 | 1        |
 | QA-TQUAL-011 | 2        |
 
-## cypress-io-cypress-realworld-app
-
-Total findings: **17**
-
-| Rule ID      | Findings |
-| ------------ | -------- |
-| QA-TEST-002  | 3        |
-| QA-TEST-003  | 4        |
-| QA-TQUAL-009 | 10       |
-
-## cypress-io-kitchensink
-
-Total findings: **37**
-
-| Rule ID      | Findings |
-| ------------ | -------- |
-| QA-CYP-001   | 15       |
-| QA-PW-123    | 6        |
-| QA-TEST-003  | 9        |
-| QA-TEST-010  | 1        |
-| QA-TQUAL-009 | 6        |
-
 ## cypress-realworld-app
 
 real TS consumer app with heavy e2e — QA-TQUAL-009 at scale on application code
@@ -116,25 +94,6 @@ Total findings: **7**
 | ----------- | -------- |
 | QA-TEST-002 | 3        |
 | QA-TEST-003 | 4        |
-
-## dubinc-dub
-
-mid-size real next.js app with a plain Playwright e2e config — QA-PW-141..144 consumer surface
-
-Source: [`https://github.com/dubinc/dub`](https://github.com/dubinc/dub)
-
-Total findings: **47**
-
-| Rule ID     | Findings |
-| ----------- | -------- |
-| QA-ENV-001  | 5        |
-| QA-PW-002   | 12       |
-| QA-PW-004   | 2        |
-| QA-PW-141   | 1        |
-| QA-PW-144   | 1        |
-| QA-TEST-002 | 2        |
-| QA-TEST-003 | 17       |
-| QA-TEST-004 | 7        |
 
 ## getsentry-sentry
 
@@ -417,13 +376,13 @@ real pytest suite — Python adapter FP surface
 
 Source: [`https://github.com/pallets/click`](https://github.com/pallets/click)
 
-Total findings: **9**
+Total findings: **8**
 
 | Rule ID   | Findings |
 | --------- | -------- |
 | QA-PY-002 | 1        |
 | QA-PY-003 | 3        |
-| QA-PY-004 | 4        |
+| QA-PY-004 | 3        |
 | QA-PY-007 | 1        |
 
 ## playwright-community-eslint-plugin-playwright
@@ -609,24 +568,6 @@ Total findings: **455**
 | QA-PY-012 | 1        |
 | QA-PY-103 | 2        |
 | QA-SE-003 | 3        |
-
-## SeleniumHQ-selenium
-
-Total findings: **734**
-
-| Rule ID     | Findings |
-| ----------- | -------- |
-| QA-CS-101   | 26       |
-| QA-CS-102   | 3        |
-| QA-CS-103   | 102      |
-| QA-ENV-001  | 1        |
-| QA-JV-101   | 316      |
-| QA-JV-102   | 28       |
-| QA-JV-103   | 249      |
-| QA-PY-007   | 2        |
-| QA-SE-002   | 4        |
-| QA-TEST-003 | 1        |
-| QA-TEST-004 | 2        |
 
 ## shadcn-ui-taxonomy
 

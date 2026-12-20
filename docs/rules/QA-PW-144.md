@@ -45,7 +45,6 @@ Real occurrence counts from `npm run corpus:audit` against actively-maintained O
 | ------------------------ | ----------- |
 | appsmithorg-appsmith     | 1           |
 | calcom-cal               | 1           |
-| dubinc-dub               | 1           |
 | grafana-grafana          | 1           |
 | microsoft-playwright-mcp | 1           |
 | nextauthjs-next-auth     | 1           |

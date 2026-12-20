@@ -46,10 +46,7 @@ Real occurrence counts from `npm run corpus:audit` against actively-maintained O
 | apache-airflow                                | 52          |
 | appsmithorg-appsmith                          | 37          |
 | calcom-cal                                    | 119         |
-| cypress-io-cypress-realworld-app              | 4           |
-| cypress-io-kitchensink                        | 9           |
 | cypress-realworld-app                         | 4           |
-| dubinc-dub                                    | 17          |
 | getsentry-sentry                              | 199         |
 | github-docs                                   | 1           |
 | grafana-grafana                               | 417         |
@@ -60,7 +57,6 @@ Real occurrence counts from `npm run corpus:audit` against actively-maintained O
 | playwright-community-eslint-plugin-playwright | 165         |
 | positive-fixtures                             | 104         |
 | puppeteer-puppeteer                           | 90          |
-| SeleniumHQ-selenium                           | 1           |
 | streamlit-streamlit                           | 8           |
 | sveltejs-kit                                  | 62          |
 | tanstack-query                                | 19          |
