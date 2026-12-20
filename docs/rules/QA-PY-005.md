@@ -46,7 +46,7 @@ Real occurrence counts from `npm run corpus:audit` against actively-maintained O
 | apache-airflow      | 49          |
 | getsentry-sentry    | 39          |
 | negative-fixtures   | 1           |
-| positive-fixtures   | 13          |
+| positive-fixtures   | 14          |
 | psf-requests        | 3           |
 | reflex-dev-reflex   | 16          |
 | streamlit-streamlit | 29          |

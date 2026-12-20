@@ -51,13 +51,14 @@ Real occurrence counts from `npm run corpus:audit` against actively-maintained O
 | cypress-realworld-app                         | 4           |
 | dubinc-dub                                    | 17          |
 | getsentry-sentry                              | 199         |
+| github-docs                                   | 1           |
 | grafana-grafana                               | 417         |
 | Humanizr-Humanizer                            | 1           |
 | keycloak-keycloak                             | 309         |
 | negative-fixtures                             | 14          |
 | nextauthjs-next-auth                          | 3           |
 | playwright-community-eslint-plugin-playwright | 165         |
-| positive-fixtures                             | 69          |
+| positive-fixtures                             | 104         |
 | puppeteer-puppeteer                           | 90          |
 | SeleniumHQ-selenium                           | 1           |
 | streamlit-streamlit                           | 8           |
@@ -65,7 +66,7 @@ Real occurrence counts from `npm run corpus:audit` against actively-maintained O
 | tanstack-query                                | 19          |
 | vercel-next-js                                | 1391        |
 | vitejs-vite                                   | 39          |
-| vitest-dev-vitest                             | 568         |
+| vitest-dev-vitest                             | 570         |
 | withastro-astro                               | 101         |
 | yarnpkg-berry                                 | 89          |
 

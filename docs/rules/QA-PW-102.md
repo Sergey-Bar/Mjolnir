@@ -44,7 +44,7 @@ Real occurrence counts from `npm run corpus:audit` against actively-maintained O
 | Repo                                          | Occurrences |
 | --------------------------------------------- | ----------- |
 | playwright-community-eslint-plugin-playwright | 1           |
-| positive-fixtures                             | 3           |
+| positive-fixtures                             | 9           |
 
 ---
 

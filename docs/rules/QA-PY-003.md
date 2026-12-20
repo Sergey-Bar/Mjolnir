@@ -46,10 +46,10 @@ Real occurrence counts from `npm run corpus:audit` against actively-maintained O
 | apache-airflow      | 45          |
 | getsentry-sentry    | 1           |
 | pallets-click       | 3           |
-| positive-fixtures   | 13          |
+| positive-fixtures   | 17          |
 | psf-requests        | 3           |
 | pyca-cryptography   | 44          |
-| pytest-dev-pytest   | 30          |
+| pytest-dev-pytest   | 93          |
 | reflex-dev-reflex   | 53          |
 | streamlit-streamlit | 29          |
 

@@ -48,6 +48,7 @@ Real occurrence counts from `npm run corpus:audit` against actively-maintained O
 | grafana-grafana                  | 1           |
 | positive-fixtures                | 2           |
 | tanstack-query                   | 1           |
+| vitest-dev-vitest                | 1           |
 
 ---
 

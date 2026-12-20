@@ -46,7 +46,7 @@ Real occurrence counts from `npm run corpus:audit` against actively-maintained O
 | github-docs          | 10          |
 | grafana-grafana      | 17          |
 | nextauthjs-next-auth | 4           |
-| positive-fixtures    | 1           |
+| positive-fixtures    | 2           |
 | sveltejs-kit         | 62          |
 | vercel-next-js       | 4           |
 | vitest-dev-vitest    | 2           |

@@ -44,7 +44,7 @@ Real occurrence counts from `npm run corpus:audit` against actively-maintained O
 | Repo                      | Occurrences |
 | ------------------------- | ----------- |
 | microsoft-playwright-java | 4           |
-| positive-fixtures         | 2           |
+| positive-fixtures         | 8           |
 
 ---
 

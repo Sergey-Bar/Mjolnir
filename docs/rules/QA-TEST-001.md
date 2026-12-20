@@ -43,7 +43,7 @@ Real occurrence counts from `npm run corpus:audit` against actively-maintained O
 
 | Repo              | Occurrences |
 | ----------------- | ----------- |
-| positive-fixtures | 11          |
+| positive-fixtures | 18          |
 | vitest-dev-vitest | 12          |
 
 ---

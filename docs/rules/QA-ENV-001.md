@@ -48,13 +48,11 @@ Real occurrence counts from `npm run corpus:audit` against actively-maintained O
 | getsentry-sentry    | 1           |
 | grafana-grafana     | 4           |
 | hashicorp-vault     | 1           |
-| positive-fixtures   | 3           |
-| puppeteer-puppeteer | 33          |
+| positive-fixtures   | 2           |
 | SeleniumHQ-selenium | 1           |
 | sveltejs-kit        | 8           |
 | vercel-next-js      | 6           |
 | vitejs-vite         | 6           |
-| vitest-dev-vitest   | 2           |
 | withastro-astro     | 39          |
 | yarnpkg-berry       | 5           |
 

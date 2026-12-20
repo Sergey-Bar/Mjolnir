@@ -43,7 +43,7 @@ Real occurrence counts from `npm run corpus:audit` against actively-maintained O
 
 | Repo                | Occurrences |
 | ------------------- | ----------- |
-| positive-fixtures   | 5           |
+| positive-fixtures   | 6           |
 | reflex-dev-reflex   | 2           |
 | streamlit-streamlit | 115         |
 

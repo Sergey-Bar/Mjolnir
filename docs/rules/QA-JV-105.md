@@ -43,7 +43,7 @@ Real occurrence counts from `npm run corpus:audit` against actively-maintained O
 
 | Repo                      | Occurrences |
 | ------------------------- | ----------- |
-| microsoft-playwright-java | 40          |
+| microsoft-playwright-java | 41          |
 
 ---
 

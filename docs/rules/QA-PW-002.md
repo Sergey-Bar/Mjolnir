@@ -41,11 +41,12 @@ Verified against `tests/fixtures/QA-PW-002/must-not-fire/clean.spec.ts` — a le
 
 Real occurrence counts from `npm run corpus:audit` against actively-maintained OSS repos — reproduce yourself, don't just trust this table (see `docs/FP-AUDIT.md`):
 
-| Repo            | Occurrences |
-| --------------- | ----------- |
-| dubinc-dub      | 12          |
-| grafana-grafana | 6           |
-| sveltejs-kit    | 17          |
+| Repo              | Occurrences |
+| ----------------- | ----------- |
+| dubinc-dub        | 12          |
+| grafana-grafana   | 6           |
+| positive-fixtures | 2           |
+| sveltejs-kit      | 17          |
 
 ---
 

@@ -49,7 +49,7 @@ Real occurrence counts from `npm run corpus:audit` against actively-maintained O
 | cypress-realworld-app            | 3           |
 | dubinc-dub                       | 2           |
 | getsentry-sentry                 | 9           |
-| github-docs                      | 11          |
+| github-docs                      | 12          |
 | grafana-grafana                  | 45          |
 | keycloak-keycloak                | 23          |
 | nextauthjs-next-auth             | 1           |
@@ -57,7 +57,7 @@ Real occurrence counts from `npm run corpus:audit` against actively-maintained O
 | sveltejs-kit                     | 38          |
 | vercel-next-js                   | 230         |
 | vitejs-vite                      | 5           |
-| vitest-dev-vitest                | 23          |
+| vitest-dev-vitest                | 24          |
 | withastro-astro                  | 32          |
 | yarnpkg-berry                    | 3           |
 

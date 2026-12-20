@@ -41,10 +41,11 @@ Verified against `tests/fixtures/QA-PW-147/must-not-fire/cart.spec.ts` — a leg
 
 Real occurrence counts from `npm run corpus:audit` against actively-maintained OSS repos — reproduce yourself, don't just trust this table (see `docs/FP-AUDIT.md`):
 
-| Repo              | Occurrences |
-| ----------------- | ----------- |
-| positive-fixtures | 1           |
-| vitest-dev-vitest | 153         |
+| Repo                                          | Occurrences |
+| --------------------------------------------- | ----------- |
+| playwright-community-eslint-plugin-playwright | 34          |
+| positive-fixtures                             | 1           |
+| vitest-dev-vitest                             | 153         |
 
 ---
 
