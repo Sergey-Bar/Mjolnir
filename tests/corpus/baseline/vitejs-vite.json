@@ -8,5 +8,7 @@
     "QA-TEST-004": 8
   },
   "totalFindings": 176,
-  "partial": false
+  "partial": false,
+  "schemaVersion": 1,
+  "sourceRevision": "f155b62ceabbaaf71abbf59933968787e3961c56"
 }

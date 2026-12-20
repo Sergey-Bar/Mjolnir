@@ -1,9 +1,11 @@
 {
+  "schemaVersion": 1,
+  "sourceRevision": "869b15510fa69f6f4660007202a416027eb7eb5f",
   "countsByRule": {
     "QA-JV-101": 77,
-    "QA-JV-102": 35,
+    "QA-JV-102": 36,
     "QA-JV-103": 833
   },
-  "totalFindings": 945,
-  "partial": false
+  "totalFindings": 946,
+  "testDeclarationCount": 6016
 }

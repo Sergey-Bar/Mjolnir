@@ -15,5 +15,7 @@
     "QA-TEST-006": 3
   },
   "totalFindings": 2052,
-  "partial": false
+  "partial": false,
+  "schemaVersion": 1,
+  "sourceRevision": "74d1a3b0bb386a15191c3a83ba4f83598621fe7c"
 }

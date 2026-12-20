@@ -6,5 +6,7 @@
     "QA-PY-012": 5
   },
   "totalFindings": 1633,
-  "partial": false
+  "partial": false,
+  "schemaVersion": 1,
+  "sourceRevision": "f717d797b8ba99da605ad37b2bd0d9d89ab62eab"
 }
