@@ -28,27 +28,19 @@
   "generatedAt": "2026-12-20",
   "identity": {
     "state": "RELEASE_CANDIDATE",
-    "baseSha": "559dce3845d134072eceae6097cf0571b29b1a4d",
+    "baseSha": "00e56ff74df0326f428e70c4d29b5624901936c0",
     "candidateSha": "2ed960732480f33fbe6564752ce0201040b91e03",
     "version": "7.0.0",
     "packageSha256": "d6734eed1f22e027766578975f20a139724f9ddaefa3d5c10b42fd61bd4c0987",
     "lockfileSha256": "94a6f366851314518a473029c941f29fc757e046fc324592557ec9739a00ac42",
-    "workingTreeSha256": "6b1ff9f9e1514be619483061bc9f70ed3062fb8d527dcc81a94be674b1aa8256",
-    "changedPathCount": 3,
+    "workingTreeSha256": "153613fe175b58e586bdc61045c06b56607580e4a5eed815ec9400853c86135a",
+    "changedPathCount": 1,
     "supportEnvelope": "self-hosted; hosted services require explicit consent and separate proof",
     "worktreeInventory": {
-      "changedPaths": [
-        "docs/CLAIM-LINT-REPORT.json",
-        "docs/CONFORMITY.md",
-        "package.json"
-      ],
+      "changedPaths": ["docs/MANUAL-SCRIPTS.md"],
       "untrackedPaths": []
     },
-    "dirtyFiles": [
-      "docs/CLAIM-LINT-REPORT.json",
-      "docs/CONFORMITY.md",
-      "package.json"
-    ]
+    "dirtyFiles": ["docs/MANUAL-SCRIPTS.md"]
   },
   "claimRegistry": {
     "path": "docs/claim-registry.json",
