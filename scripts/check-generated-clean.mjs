@@ -92,6 +92,8 @@ export const GENERATED_SURFACES = [
   "assets/brand/tokens.json",
   "assets/readme",
   "docs/CERTIFICATION-POLICY.md",
+  "docs/CLAIM-LINT-REPORT.json",
+  "docs/CONFORMITY.md",
   "docs/COUNT-LOCK.md",
   "docs/CORE-READINESS.md",
   "docs/DEPTH-ADJUDICATION.md",

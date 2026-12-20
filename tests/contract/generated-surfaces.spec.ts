@@ -83,6 +83,8 @@ const REGEN_STEP_OUTPUTS: Record<string, string[]> = {
   "docs:demo": ["assets/readme"],
   "docs:readme-brand": ["assets/readme"],
   "detector-hashes:update": ["tests/corpus/detector-hashes.json"],
+  conformity: ["docs/CONFORMITY.md"],
+  "claims:prose": ["docs/CLAIM-LINT-REPORT.json"],
 };
 
 describe("the generated-staleness assertion has one implementation", () => {
