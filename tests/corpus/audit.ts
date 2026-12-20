@@ -924,12 +924,18 @@ async function main(): Promise<number> {
     let repoRegressed = false;
     for (const { ruleId, before, after } of review.countDrifts) {
       if (after > before) {
-        console.error(
-          `  ⚠ ${ruleId}: ${before} → ${after} (+${after - before}) — ` +
-            `fires more on real code than the baseline. Possible new FP; ` +
-            `review the finding, then --update once it's confirmed legitimate.`,
-        );
-        repoRegressed = true;
+        if (update) {
+          console.log(
+            `  ${ruleId}: ${before} → ${after} (more fires — accepted via --update after review)`,
+          );
+        } else {
+          console.error(
+            `  ⚠ ${ruleId}: ${before} → ${after} (+${after - before}) — ` +
+              `fires more on real code than the baseline. Possible new FP; ` +
+              `review the finding, then --update once it's confirmed legitimate.`,
+          );
+          repoRegressed = true;
+        }
       } else if (after < before) {
         // Bug-audit G2: the lock used to be one-directional — a rule
         // going SILENT on real code passed as "quieter, fine". A rule
