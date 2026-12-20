@@ -139,12 +139,16 @@ describe.runIf(RUN)(
           const stdout = (err as { stdout?: Uint8Array }).stdout;
           out = stdout ? stdout.toString() : "";
         }
-        // WI-5: the default surface is the Trust Report. Assert the real
-        // hero label plus its verdict-derived next action, so the check
-        // fails loudly if either the reporter or the install stops
-        // producing a scan.
-        expect(out).toMatch(/TRUST VERDICT/);
-        expect(out).toMatch(/NEXT ACTION/);
+        // The default surface is the first-run report. A fixture with only
+        // advisory findings renders the clean-gate headline; a gate-set
+        // finding renders the Trust Report hero. Accept both real surfaces
+        // and require the verdict-derived next action, so the check still
+        // fails loudly if the reporter or the install stops producing a scan.
+        expect(out).toMatch(
+          /No gate-set finding on this surface|verification step/,
+        );
+        expect(out).toMatch(/^Next:/m);
+        expect(out).toMatch(/mjolnir --all/);
       } finally {
         rmSync(fixtureDir, { recursive: true, force: true });
       }
