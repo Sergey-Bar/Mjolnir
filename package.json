@@ -144,7 +144,7 @@
     "brand:fonts:check": "tsx scripts/vendor-fonts.ts --check",
     "brand:marks": "tsx scripts/generate-brand-marks.ts",
     "brand:marks:update": "node scripts/update-mark-hashes.mjs",
-    "docs:regen": "npm run generate-rule-docs && npm run generate-fp-audit-table && npm run gate-set:update && npm run docs:capability && npm run docs:counts && npm run docs:depth-adjudication && npm run docs:machine-contract && npm run docs:core-readiness && npm run brand:tokens && npm run golden:update && npm run docs:hero && npm run docs:architecture && npm run docs:how-it-works && npm run docs:demo && npm run docs:readme-brand && npm run detector-hashes:update",
+    "docs:regen": "npm run generate-rule-docs && npm run generate-fp-audit-table && npm run gate-set:update && npm run docs:capability && npm run docs:counts && npm run docs:depth-adjudication && npm run docs:machine-contract && npm run docs:core-readiness && npm run brand:tokens && npm run golden:update && npm run docs:hero && npm run docs:architecture && npm run docs:how-it-works && npm run docs:demo && npm run docs:readme-brand && npm run detector-hashes:update && npm run conformity && npm run claims:prose",
     "docs:refresh": "node scripts/refresh-generated.mjs",
     "docs:refresh:check": "node scripts/refresh-generated.mjs --check",
     "docs:staleness": "node scripts/check-generated-clean.mjs",

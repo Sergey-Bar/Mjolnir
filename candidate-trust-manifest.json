@@ -28,19 +28,25 @@
   "generatedAt": "2026-12-20",
   "identity": {
     "state": "RELEASE_CANDIDATE",
-    "baseSha": "33258dc7b9f0f27e33a2ce64bf593d554ace9cc6",
+    "baseSha": "063ae73b1236d7959c5196027e8d0b554ed9636e",
     "candidateSha": "2ed960732480f33fbe6564752ce0201040b91e03",
     "version": "7.0.0",
-    "packageSha256": "b8a851cbc0e2b648e7916b99a9f4b69136aa5eb1898680836fbe6ed2d31f18ba",
+    "packageSha256": "d6734eed1f22e027766578975f20a139724f9ddaefa3d5c10b42fd61bd4c0987",
     "lockfileSha256": "94a6f366851314518a473029c941f29fc757e046fc324592557ec9739a00ac42",
-    "workingTreeSha256": "6b1ff9f9e1514be619483061bc9f70ed3062fb8d527dcc81a94be674b1aa8256",
-    "changedPathCount": 0,
+    "workingTreeSha256": "591142b26bf5c9c9e78f7752039d1b4777760ec94beb45d2f58991aa3ada5fb0",
+    "changedPathCount": 2,
     "supportEnvelope": "self-hosted; hosted services require explicit consent and separate proof",
     "worktreeInventory": {
-      "changedPaths": [],
+      "changedPaths": [
+        "scripts/check-generated-clean.mjs",
+        "tests/contract/generated-surfaces.spec.ts"
+      ],
       "untrackedPaths": []
     },
-    "dirtyFiles": []
+    "dirtyFiles": [
+      "scripts/check-generated-clean.mjs",
+      "tests/contract/generated-surfaces.spec.ts"
+    ]
   },
   "claimRegistry": {
     "path": "docs/claim-registry.json",
