@@ -1,15 +1,25 @@
-# Branch Protection — Recommended Settings
+# Branch Protection — Live Settings and Solo-Maintainer Policy
 
-These settings maximize the OpenSSF Scorecard [Branch-Protection](https://securityscorecards.dev/) check.
+These are the enforced settings on `main` and the reasoning behind the
+solo-maintainer choices. Mjölnir has a single maintainer and no second human
+approver, so review capacity comes from the automated gates below and from
+external reviewers who open issues, discussions or PR feedback — never from a
+second maintainer account.
 
-## Required Settings
+## Live Settings
 
 ### Pull Request Requirements
 
-- **Require a pull request before merging**: ✅ Enabled
-- **Required approving reviews**: 1 minimum
-- **Dismiss stale pull request approvals when new commits are pushed**: ✅ Enabled
-- **Require review from Code Owners**: Optional (recommended)
+- **Require a pull request before merging**: ✅ Enabled (ruleset `01`)
+- **Required approving reviews**: **0** — the repository is maintained by a
+  solo owner with no partner or reviewer seat. Requiring an approval would
+  block every PR indefinitely. When a second maintainer joins, raise this to 1.
+- **Dismiss stale pull request approvals when new commits are pushed**: not
+  applicable while approvals are 0; enable it together with the first
+  required approval.
+- **Require review from Code Owners**: not enabled for the same solo reason;
+  `.github/CODEOWNERS` still routes notifications.
+- **Require last-push approval**: not enabled (solo).
 
 ### Status Checks
 
@@ -43,9 +53,22 @@ These settings maximize the OpenSSF Scorecard [Branch-Protection](https://securi
 - **Do not allow force pushes**: ✅ Enabled
 - **Do not allow deletions**: ✅ Enabled
 
-### Commit Signing (Optional, Recommended)
+### Commit Signing
 
-- **Require signed commits**: ✅ Enabled (improves Code-Review score)
+- **Require signed commits**: not enabled (solo maintainer; commit signing
+  identity is not configured for this account). Release npm `--provenance`
+  and the attached Sigstore/SLSA release assets are the signed supply-chain
+  evidence; ruleset `01` enforces linear history on `main`.
+
+### OpenSSF Scorecard interpretation
+
+With one maintainer and no second account, Scorecard's `Code-Review` check
+necessarily reports 0 (it counts approved changesets by someone other than
+the author). That is a property of project size, not a code-quality defect.
+The compensating controls are the 11 required status checks in ruleset `01`,
+the self-scan, generated-docs drift, certification, corpus guard and the
+signed release provenance; `Signed-Releases` is 10 and the overall score is
+published at the badge in `SECURITY.md`.
 
 ## Verification
 
