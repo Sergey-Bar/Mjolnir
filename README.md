@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/readme/logo.png" alt="Mjölnir" width="420">
+  <img src="assets/brand/logo.png" alt="Mjölnir" width="420">
 </p>
 
 <h1 align="center">Find verification that cannot fail.</h1>
@@ -117,16 +117,14 @@ npm run self-scan           # the scanner scans its own repository
 
 The parts reviewers usually inspect first:
 
-- [Architecture](docs/ARCHITECTURE.md) and the [ADRs](docs/adr/README.md)
+- [Architecture](docs/ARCHITECTURE.md), the
+  [architecture diagram](assets/readme/architecture.svg) and the
+  [ADRs](docs/adr/README.md)
 - [Gate set](docs/GATE-SET.md) and the [false-positive audit](docs/FP-AUDIT.md)
 - [Trust and certification policy](docs/CERTIFICATION-POLICY.md)
 - [Release-trust contract](docs/RELEASE-TRUST-CONTRACT.md) and the
   [candidate trust manifest](candidate-trust-manifest.json)
 - [Changelog](CHANGELOG.md) and the [reviewer's guide](docs/REVIEWERS.md)
-
-<p align="center">
-  <img src="assets/readme/architecture.svg" alt="Mjölnir architecture: one scan path feeding CLI, Action, MCP and reports" width="820">
-</p>
 
 ## What Mjölnir cannot tell you
 
