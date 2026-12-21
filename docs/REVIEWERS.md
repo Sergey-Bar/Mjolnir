@@ -109,8 +109,12 @@ These are intentionally visible to reviewers:
 - Human adjudication and design-partner evidence collection are open
   decisions, listed in [`candidate-trust-manifest.json`](../candidate-trust-manifest.json)
   and [`docs/OWNER-RUNBOOK.md`](OWNER-RUNBOOK.md).
-- Mjölnir is maintained by a solo maintainer; response expectations are in
-  [`SUPPORT.md`](../SUPPORT.md).
+- Mjölnir is maintained by a solo maintainer with no partner or second
+  approver; the PR gate is enforced by the 11 required status checks in
+  ruleset `01`, not by human approvals. External reviewers are welcome in
+  GitHub Discussions, issues and PR comments. Response expectations are in
+  [`SUPPORT.md`](../SUPPORT.md) and the solo policy is in
+  [`docs/BRANCH-PROTECTION.md`](BRANCH-PROTECTION.md).
 
 ## Repository map
 
