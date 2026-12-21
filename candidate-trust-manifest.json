@@ -25,15 +25,15 @@
     "Approve the hosted, enterprise, and agent threat-model boundaries.",
     "Approve human adjudication and design-partner evidence collection."
   ],
-  "generatedAt": "2026-12-20",
+  "generatedAt": "2026-12-21",
   "identity": {
     "state": "RELEASE_CANDIDATE",
-    "baseSha": "1c674def644c80ade9ac34079b92449d1bfc11ba",
+    "baseSha": "0fb569035ef1028e00fc734217cfe32579df2809",
     "candidateSha": "2ed960732480f33fbe6564752ce0201040b91e03",
     "version": "7.0.0",
     "packageSha256": "d6734eed1f22e027766578975f20a139724f9ddaefa3d5c10b42fd61bd4c0987",
     "lockfileSha256": "94a6f366851314518a473029c941f29fc757e046fc324592557ec9739a00ac42",
-    "workingTreeSha256": "e97b455a755de3982f8baf929030d30bb048e9e96f2cf25ca8fadba5729ea482",
+    "workingTreeSha256": "e5d6acd5d81c69ffada664d7f7d8871074e47f048d1d73dcc51163802c93f5bf",
     "changedPathCount": 0,
     "supportEnvelope": "self-hosted; hosted services require explicit consent and separate proof",
     "worktreeInventory": {
