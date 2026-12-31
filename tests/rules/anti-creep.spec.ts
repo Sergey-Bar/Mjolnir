@@ -43,13 +43,22 @@ import {
   hasValidMeasurement,
 } from "../../src/rules/measurement.js";
 
+const FIXED_TODAY = "2026-12-31";
+const REPO_ROOT = join(import.meta.dirname, "..", "..");
+
+function daysFromToday(days: number): string {
+  const date = new Date(`${FIXED_TODAY}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
 const SOUND_PROMOTION: CorePromotion = {
   rationale:
     "A mutable shared across tests is a defect regardless of how often it fires, " +
     "and the premise was reviewed against the module-level state model rather than read off a sample.",
   owner: "Sergey (maintainer)",
-  grantedAt: "2026-09-28",
-  expiresOn: "2026-12-27",
+  grantedAt: daysFromToday(-30),
+  expiresOn: daysFromToday(14),
   evidenceRefs: [
     "tests/corpus/verdicts/QA-JV-101.jsonl",
     "docs/adr/0011-core.md",
@@ -554,8 +563,10 @@ describe("corePromotion is a record, not a boolean", () => {
   });
 
   it("an expired grant is rejected by name and date", () => {
-    const problems = checkCorePromotion(sound, "2027-01-01");
-    expect(problems.join("\n")).toContain("EXPIRED on 2026-12-27");
+    const problems = checkCorePromotion(sound, daysFromToday(15));
+    expect(problems.join("\n")).toContain(
+      `EXPIRED on ${SOUND_PROMOTION.expiresOn}`,
+    );
   });
 
   it("a grant longer than 180 days is rejected as a tier in disguise", () => {
@@ -711,7 +722,7 @@ describe("the quarantine tier has the same owner/date/exit obligation", () => {
   });
 
   it("the doctor says so in one line, and names the obligation", () => {
-    const result = checkQuarantineOwnership();
+    const result = checkQuarantineOwnership(RULES, REPO_ROOT, FIXED_TODAY);
     expect(result.status, result.details.join("\n")).toBe("pass");
     const summary = result.details[0] ?? "";
     // Updated with the check (A8): the backlog is no longer REPORTED as a
@@ -747,7 +758,7 @@ describe("the quarantine tier has the same owner/date/exit obligation", () => {
         evidenceRefs: [],
       },
     };
-    const result = checkQuarantineOwnership([broken]);
+    const result = checkQuarantineOwnership([broken], REPO_ROOT, FIXED_TODAY);
     expect(result.status).toBe("fail");
     const text = result.details.join("\n");
     expect(text).toContain("quarantinePromotion");
@@ -761,12 +772,16 @@ describe("the quarantine tier has the same owner/date/exit obligation", () => {
     const quarantined = RULES.find((r) => r.tier === "quarantine");
     expect(quarantined).toBeDefined();
     if (quarantined === undefined) return;
-    const result = checkQuarantineOwnership([
-      {
-        ...quarantined,
-        quarantinePromotion: SOUND_PROMOTION,
-      },
-    ]);
+    const result = checkQuarantineOwnership(
+      [
+        {
+          ...quarantined,
+          quarantinePromotion: SOUND_PROMOTION,
+        },
+      ],
+      REPO_ROOT,
+      FIXED_TODAY,
+    );
     expect(result.status, result.details.join("\n")).toBe("pass");
     // A rule that CARRIES a promotion is not asked for a disposition, which is
     // the whole point: carrying a record is an acceptable way to discharge the
@@ -795,7 +810,7 @@ describe("the Law #3 ratchet is not vacuous on an empty tier", () => {
     // This is the arm that matters most for the change: a check that reports
     // "vacuous" forever is indistinguishable from a check that was switched off,
     // and that is exactly how the tier stayed empty for a release.
-    const result = checkTierEnforcement(VERDICTS);
+    const result = checkTierEnforcement(VERDICTS, RULES, FIXED_TODAY);
     expect(result.status).toBe("pass");
     expect(result.details[0]).toContain("2 core rules");
     expect(result.details[0]).not.toContain("Vacuous by construction");
@@ -806,7 +821,11 @@ describe("the Law #3 ratchet is not vacuous on an empty tier", () => {
     // carries no `corePromotion`, so declaring it core must fail the ratchet
     // at cap 0 — which is exactly what the previous version's empty-set pass
     // would have missed.
-    const result = checkTierEnforcement(VERDICTS, [asCore(UNMEASURED)]);
+    const result = checkTierEnforcement(
+      VERDICTS,
+      [asCore(UNMEASURED)],
+      FIXED_TODAY,
+    );
     expect(result.status).toBe("fail");
     expect(result.details.join("\n")).toContain("no corePromotion");
   });
@@ -815,9 +834,11 @@ describe("the Law #3 ratchet is not vacuous on an empty tier", () => {
     // The legitimate route. It is not a hole: the record names an owner and an
     // expiry, and `checkRegistry` independently refuses a core claim without
     // one.
-    const result = checkTierEnforcement(VERDICTS, [
-      asCore(UNMEASURED, { corePromotion: SOUND_PROMOTION }),
-    ]);
+    const result = checkTierEnforcement(
+      VERDICTS,
+      [asCore(UNMEASURED, { corePromotion: SOUND_PROMOTION })],
+      FIXED_TODAY,
+    );
     expect(result.status).toBe("pass");
     expect(result.details.join("\n")).toContain("core tier on a corePromotion");
     expect(result.details.join("\n")).toContain("owner");
@@ -827,19 +848,23 @@ describe("the Law #3 ratchet is not vacuous on an empty tier", () => {
     // Otherwise the expiry is decorative: a lapsed grant would keep satisfying
     // the ratchet forever, which is precisely the tier-in-disguise the record's
     // own `expiresOn` field exists to prevent.
-    const result = checkTierEnforcement(VERDICTS, [
-      asCore(UNMEASURED, {
-        // `grantedAt` moved with it, so the ONLY defect is the lapse. A
-        // promotion that is both backdated and expired reports the ordering
-        // problem first, which is the more useful of the two and would
-        // otherwise mask the one this test is about.
-        corePromotion: {
-          ...SOUND_PROMOTION,
-          grantedAt: "2025-10-01",
-          expiresOn: "2026-01-01",
-        },
-      }),
-    ]);
+    const result = checkTierEnforcement(
+      VERDICTS,
+      [
+        asCore(UNMEASURED, {
+          // `grantedAt` moved with it, so the ONLY defect is the lapse. A
+          // promotion that is both backdated and expired reports the ordering
+          // problem first, which is the more useful of the two and would
+          // otherwise mask the one this test is about.
+          corePromotion: {
+            ...SOUND_PROMOTION,
+            grantedAt: daysFromToday(-30),
+            expiresOn: daysFromToday(-1),
+          },
+        }),
+      ],
+      FIXED_TODAY,
+    );
     expect(result.status).toBe("fail");
     expect(result.details.join("\n")).toContain("DEFECTIVE corePromotion");
     expect(result.details.join("\n")).toContain("EXPIRED");
@@ -848,11 +873,15 @@ describe("the Law #3 ratchet is not vacuous on an empty tier", () => {
   it("a promotion with no owner does not account for anything", () => {
     // Per P9 an unowned claim is a default. The ratchet must agree with the
     // registry check, or the two would disagree about the same rule.
-    const result = checkTierEnforcement(VERDICTS, [
-      asCore(UNMEASURED, {
-        corePromotion: { ...SOUND_PROMOTION, owner: "" },
-      }),
-    ]);
+    const result = checkTierEnforcement(
+      VERDICTS,
+      [
+        asCore(UNMEASURED, {
+          corePromotion: { ...SOUND_PROMOTION, owner: "" },
+        }),
+      ],
+      FIXED_TODAY,
+    );
     expect(result.status).toBe("fail");
     expect(result.details.join("\n")).toContain("no owner");
   });
@@ -862,7 +891,11 @@ describe("the Law #3 ratchet is not vacuous on an empty tier", () => {
     // the ratchet is satisfied without one. Asserted on the COUNT rather than
     // the word "unaccounted", which appears in the summary line of every
     // result and would have made this pass for the wrong reason.
-    const result = checkTierEnforcement(VERDICTS, [asCore(MEASURED)]);
+    const result = checkTierEnforcement(
+      VERDICTS,
+      [asCore(MEASURED)],
+      FIXED_TODAY,
+    );
     expect(result.status).toBe("pass");
     expect(result.details[0]).toContain("0/1 core rules unaccounted");
     // And nothing below the summary names this rule as a problem.

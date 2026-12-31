@@ -9,8 +9,8 @@
 
 schemaVersion: 4
 program: "7.0"
-status: "shipped"
-currentRelease: "v7.0.0 — the product reset"
+status: "in-progress"
+currentRelease: "v7.0.0 — the product reset (7.0.1 GA hardening in progress)"
 
 retiredProgram:
   id: "M26-M50"

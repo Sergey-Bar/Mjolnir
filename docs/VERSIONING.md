@@ -26,6 +26,15 @@ At **1.0.0 and every later release**, these surfaces are frozen:
 | Support matrix                       | Node 22 on ubuntu-latest, windows-latest, macos-latest; Node 24 on ubuntu-latest. The CI matrix is the proof; if CI drops a combination, this document changes in the same PR.                                                                               |
 | Privacy                              | Scanning is zero-network. Telemetry decisions are governed separately and always opt-in.                                                                                                                                                                     |
 
+Support has two floors. **Runtime:** Node `>=22.18` is the consumer floor
+declared in `package.json#engines`; the release smoke installs the packed
+tarball with `--omit=dev` on Node 22.18 and runs `--version` plus a small
+scan fixture. **Development/CI:** Node 22 LTS satisfying the devDependency
+engine floor (currently `>=22.22.2`), pinned in `.node-version` to `22.24.0`.
+The split is deliberate: the patch release keeps the published runtime floor
+while giving the full developer toolchain a Node version that satisfies every
+devDependency.
+
 The exit-code row applies to scan and CI surfaces. `release-report` and
 `release-trust` have command-specific verdicts and exits documented in
 `RELEASE-TRUST-CONTRACT.md`.

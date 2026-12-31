@@ -26,7 +26,7 @@ const MCP_COMMAND = "claude mcp add mjolnir -- npx -y mjolnir-qa@7.0.0 mcp";
 const ACTION = [
   "- uses: Sergey-Bar/Mjolnir@v7",
   "  with:",
-  "    version: 7.0.0",
+  "    version: 7.0.1",
   "    scope: changed",
   "    fail-on: error",
 ].join("\n");

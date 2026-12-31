@@ -173,7 +173,7 @@ No additional lifecycle hook may be added without an equivalent row explaining w
 - installation: [`INSTALLATION-3.0.0.md`](INSTALLATION-3.0.0.md)
 - migration: [`MIGRATION-3.0.0.md`](MIGRATION-3.0.0.md)
 - rollback: [`ROLLBACK-3.0.0.md`](ROLLBACK-3.0.0.md)
-- `3.0.0`, `4.0.0`, `5.0.0` and `6.0.0` are published; do not republish or
+- `3.0.0`, `4.0.0`, `5.0.0`, `6.0.0` and `7.0.0` are published; do not republish or
   retag them for the current working tree.
 - `5.1.0` was never published. Its changelog section was cut and its stable
   run waited at the tag approval, which was not given, and 6.0.0 shipped
@@ -181,13 +181,15 @@ No additional lifecycle hook may be added without an equivalent row explaining w
 - `6.0.0` was not published by either release workflow: its npm entry has no
   provenance attestation, its GitHub Release has no assets, and its `v6`
   Action tag was never created.
-- current working version: `7.0.0`; its release is cut from protected `main`
-  after the tree is landed there.
+- current working version: `7.0.1` — the GA-hardening patch for the 7.0 line,
+  in preparation on a release branch cut from protected `main`. It is not
+  published until the approval gate and publication complete; `7.0.0` remains
+  the published stable.
 - `npm run release:decision` is the machine-readable final decision gate.
-- npm `latest` is **7.0.0** after this stable promotion; package publication does not imply Trust certification.
-- registry evidence: [`mjolnir-qa@7.0.0`](https://www.npmjs.com/package/mjolnir-qa/v/6.1.0) and its npm provenance attestation.
-- GitHub Release evidence: [`v7.0.0`](https://github.com/Sergey-Bar/Mjolnir/releases/tag/v6.1.0), with the tarball, SBOM and release-trust record attached.
-- protected `main`: the commit that carries 7.0.0, which the tag points at.
+- npm `latest` is **7.0.0** while 7.0.1 is in preparation; package publication does not imply Trust certification.
+- registry evidence: [`mjolnir-qa@7.0.0`](https://www.npmjs.com/package/mjolnir-qa/v/7.0.0) and its npm provenance attestation.
+- GitHub Release evidence: [`v7.0.0`](https://github.com/Sergey-Bar/Mjolnir/releases/tag/v7.0.0), with the tarball, SBOM and release-trust record attached.
+- protected `main`: carries the published 7.0.0 line; the 7.0.1 release branch is cut from it after review.
 - historical `v3.0.0`, `v4.0.0`, `v5.0.0`, `v6.0.0` and `v6.0.1`: remain published and
   immutable; a tag alone is not a new release.
 - historical `v2.0.3`: `460c7d71e67d54d667414ff36e6f100d604b6185`, retained unchanged; a tag alone is not an installable release.

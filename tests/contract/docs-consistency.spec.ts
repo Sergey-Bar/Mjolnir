@@ -312,26 +312,13 @@ describe("public version and install docs match the current package line", () =>
     "utf8",
   );
 
-  it("docs/PUBLISHING.md names the published stable and current prerelease", () => {
-    if (pkg.version.includes("-")) {
-      // The published line, not a literal. This assertion used to require the
-      // words "npm `latest` is **3.0.0**", so the runbook kept asserting a line
-      // that stopped being published two majors ago and no gate noticed.
-      expect(publishing).toMatch(
-        new RegExp(
-          "npm `latest` is \\*\\*" + escapeRegExp(published) + "\\*\\*",
-        ),
-      );
-      expect(publishing).toContain(
-        `current working version: \`${pkg.version}\``,
-      );
-    } else {
-      expect(publishing).toMatch(
-        new RegExp(
-          "`?latest`?\\s+is\\s+\\*\\*" + escapeRegExp(pkg.version) + "\\*\\*",
-        ),
-      );
-    }
+  it("docs/PUBLISHING.md names the published stable and current working version", () => {
+    expect(publishing).toMatch(
+      new RegExp(
+        "`?latest`?\\s+is\\s+\\*\\*" + escapeRegExp(published) + "\\*\\*",
+      ),
+    );
+    expect(publishing).toContain(`current working version: \`${pkg.version}\``);
     expect(publishing).not.toMatch(/`?latest`?\s+is\s+\*\*(?:0|1)\./);
   });
 
@@ -388,7 +375,9 @@ describe("public version and install docs match the current package line", () =>
   it("roadmap and publishing docs do not present pre-2.0 lines as current public state", () => {
     const currentLabel = pkg.version.includes("-")
       ? `v${pkg.version} — current release candidate`
-      : `v${pkg.version} — current stable`;
+      : pkg.version !== published
+        ? `v${published} — current stable`
+        : `v${pkg.version} — current stable`;
     expect(roadmap).toContain(currentLabel);
     expect(roadmap).not.toMatch(/v1\.0\.x\s+—\s+stable/);
     expect(publishing).toContain("a tag alone is not an installable release");

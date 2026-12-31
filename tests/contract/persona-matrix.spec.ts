@@ -62,19 +62,26 @@ describe("the persona matrix", () => {
     }
   });
 
-  it("pins every row to the version this tree actually is", () => {
-    // A matrix that names 5.1.0 while the tree is 6.0.0-rc.1 is the same drift
+  it("pins every row to the published version this tree installs", () => {
+    // A matrix that names 5.1.0 while the tree installs 6.0.0 is the same drift
     // the managed-surface stamp gate was written to catch, in a document nothing
-    // else checks. Reading the version from package.json is what keeps this
-    // table from becoming a second stale surface.
-    const { version } = JSON.parse(
+    // else checks. During a pre-publication version bump the runnable command
+    // must stay on `publishedStable`, never the unpublished working version.
+    const { version, publishedStable } = JSON.parse(
       readFileSync(join(ROOT, "package.json"), "utf8"),
-    ) as { version: string };
+    ) as { version: string; publishedStable?: string };
+    const published = publishedStable ?? version;
     for (const { persona, command } of rows) {
       expect(
         command,
-        `${persona} pins a version that is not ${version}`,
-      ).toContain(`mjolnir-qa@${version}`);
+        `${persona} pins a version that is not ${published}`,
+      ).toContain(`mjolnir-qa@${published}`);
+      if (published !== version) {
+        expect(
+          command,
+          `${persona} instructs installing the unpublished ${version}`,
+        ).not.toContain(`mjolnir-qa@${version}`);
+      }
     }
   });
 

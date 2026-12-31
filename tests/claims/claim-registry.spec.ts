@@ -15,20 +15,50 @@ import { describe, expect, it } from "vitest";
 
 const root = join(import.meta.dirname, "..", "..");
 const script = join(root, "scripts", "check-claim-registry.mjs");
+const FIXED_TODAY = "2026-12-31";
 
 describe("claim registry", () => {
   it("validates the current release envelope and generated sources", () => {
-    const output = execFileSync(process.execPath, [script, root], {
-      encoding: "utf8",
-    });
+    const output = execFileSync(
+      process.execPath,
+      [script, root, `--today=${FIXED_TODAY}`],
+      {
+        encoding: "utf8",
+      },
+    );
     expect(output).toContain('"status":"PASS"');
   });
 
   it("keeps historical certification sources separate from current claims", () => {
-    const output = execFileSync(process.execPath, [script, root], {
-      encoding: "utf8",
-    });
+    const output = execFileSync(
+      process.execPath,
+      [script, root, `--today=${FIXED_TODAY}`],
+      {
+        encoding: "utf8",
+      },
+    );
     expect(output).toContain('"historical":2');
+  });
+
+  it("accepts the checked-in registry at the renewed review date boundary", () => {
+    const output = execFileSync(
+      process.execPath,
+      [script, root, `--today=${FIXED_TODAY}`],
+      { encoding: "utf8" },
+    );
+    expect(output).toContain('"status":"PASS"');
+  });
+
+  it("fails the checked-in registry after the review date", () => {
+    const result = spawnSync(
+      process.execPath,
+      [script, root, "--today=2027-04-01"],
+      { encoding: "utf8" },
+    );
+    expect(result.status, result.stdout).not.toBe(0);
+    expect(`${result.stdout}${result.stderr}`).toContain(
+      "the review date has passed",
+    );
   });
 
   it("every claim names the it() title that would settle it", () => {

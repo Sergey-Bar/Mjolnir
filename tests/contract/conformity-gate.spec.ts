@@ -34,11 +34,12 @@ import {
   conformityOf,
 } from "../../src/rules/conformity.js";
 import { RULES } from "../../src/rules/index.js";
+import { gateRuleIds } from "../../src/rules/gate-set.js";
 
 const ROOT = join(import.meta.dirname, "..", "..");
 const GATE = join(ROOT, "scripts", "check-conformity.ts");
 const OPT_OUTS = join(ROOT, "docs", "conformity-opt-outs.json");
-const TODAY = "2026-10-02";
+const TODAY = "2026-12-31";
 /**
  * The gate is TypeScript importing TypeScript, so it runs under `tsx` and not
  * under bare `node` — a bare `node gate.ts` dies in the ESM resolver before it
@@ -106,7 +107,6 @@ function runGate(
         `--opt-outs=${optOuts}`,
         `--report=${reportBeside(optOuts)}`,
         `--today=${TODAY}`,
-        "--all-rules",
         ...args,
       ],
       { cwd: ROOT, encoding: "utf8", stdio: "pipe" },
@@ -123,7 +123,7 @@ function runGate(
 
 /** A rule that fails at least one check, so there is something to lapse. */
 function aFailingRule(): string {
-  const failing = allConformity(ROOT).find((s) => s.failed.length > 0);
+  const failing = allConformity(ROOT, TODAY).find((s) => s.failed.length > 0);
   if (failing === undefined) throw new Error("no rule fails any check");
   return failing.ruleId;
 }
@@ -141,12 +141,21 @@ describe("the committed registry is green", () => {
   });
 
   it("every rule is accounted for exactly once", () => {
-    const states = allConformity(ROOT);
+    const gateIds = new Set(gateRuleIds());
+    const states = allConformity(ROOT, TODAY).filter((s) =>
+      gateIds.has(s.ruleId),
+    );
     const reg = registry();
     const failing = new Set(
       states.filter((s) => s.failed.length > 0).map((s) => s.ruleId),
     );
     expect(Object.keys(reg.entries).sort()).toEqual([...failing].sort());
+  });
+
+  it("the gate result is independent of the clock for the gate set", () => {
+    const fixed = allConformity(ROOT, TODAY);
+    const real = allConformity(ROOT, new Date().toISOString().slice(0, 10));
+    expect(real).toEqual(fixed);
   });
 });
 
@@ -156,7 +165,7 @@ describe("the four gaps the gate exists to catch", () => {
     const dir = fixtureRegistry((reg) => {
       delete reg.entries[ruleId];
     });
-    const { code, output } = runGate(dir);
+    const { code, output } = runGate(dir, ["--all-rules"]);
     expect(code).toBe(1);
     expect(output).toContain(ruleId);
     expect(output).toContain("UNRECORDED");
@@ -168,17 +177,22 @@ describe("the four gaps the gate exists to catch", () => {
   it("LAPSED — an entry whose date has passed, on a fixed today", () => {
     const ruleId = aFailingRule();
     const dir = fixtureRegistry((reg) => {
-      const entry = reg.entries[ruleId];
-      if (entry) entry.expiresOn = "2026-09-01";
+      reg.entries[ruleId] = {
+        owner: "mjolnir maintainer (docs/MAINTAINERS.md)",
+        reason:
+          "planted: an opt-out with a checkable reason that has already lapsed",
+        grantedAt: "2026-10-02",
+        expiresOn: "2026-09-01",
+      };
     });
-    const { code, output } = runGate(dir);
+    const { code, output } = runGate(dir, ["--all-rules"]);
     expect(code).toBe(1);
     expect(output).toContain("LAPSED");
     expect(output).toContain("2026-09-01");
   });
 
   it("STALE — an entry for a rule that now conforms", () => {
-    const conforming = allConformity(ROOT).find(
+    const conforming = allConformity(ROOT, TODAY).find(
       (s) => s.state === "CONFORMING",
     );
     if (conforming === undefined) throw new Error("no rule conforms");
@@ -192,7 +206,7 @@ describe("the four gaps the gate exists to catch", () => {
         expiresOn: "2026-12-01",
       };
     });
-    const { code, output } = runGate(dir);
+    const { code, output } = runGate(dir, ["--all-rules"]);
     expect(code).toBe(1);
     expect(output).toContain("STALE");
     expect(output).toContain(conforming.ruleId);
@@ -201,10 +215,14 @@ describe("the four gaps the gate exists to catch", () => {
   it("UNREADABLE — a reason too short to disagree with", () => {
     const ruleId = aFailingRule();
     const dir = fixtureRegistry((reg) => {
-      const entry = reg.entries[ruleId];
-      if (entry) entry.reason = "later";
+      reg.entries[ruleId] = {
+        owner: "mjolnir maintainer (docs/MAINTAINERS.md)",
+        reason: "later",
+        grantedAt: "2026-10-02",
+        expiresOn: "2027-03-31",
+      };
     });
-    const { code, output } = runGate(dir);
+    const { code, output } = runGate(dir, ["--all-rules"]);
     expect(code).toBe(1);
     expect(output).toContain("UNREADABLE");
   });
@@ -220,7 +238,7 @@ describe("the four gaps the gate exists to catch", () => {
         expiresOn: "2026-12-01",
       };
     });
-    const { code, output } = runGate(dir);
+    const { code, output } = runGate(dir, ["--all-rules"]);
     expect(code).toBe(1);
     expect(output).toContain("not a live rule");
   });
@@ -232,7 +250,7 @@ describe("leashed mode is the mode a NEW check ships in", () => {
     const dir = fixtureRegistry((reg) => {
       delete reg.entries[ruleId];
     });
-    const { code } = runGate(dir, ["--leashed"]);
+    const { code } = runGate(dir, ["--leashed", "--all-rules"]);
     expect(code).toBe(0);
     // Still reported. A leashed run that went quiet is a gate nobody can arm.
     expect(readFileSync(reportBeside(dir), "utf8")).toContain("UNRECORDED");
@@ -263,7 +281,7 @@ describe("the checks are decidable by the tree, and say so", () => {
   it("every rule's detail is a sentence, not a boolean", () => {
     // A gate whose output is `false` tells a reader nothing they can act on, and
     // an unactionable failure is one nobody fixes.
-    for (const state of allConformity(ROOT)) {
+    for (const state of allConformity(ROOT, TODAY)) {
       for (const name of CONFORMITY_CHECKS) {
         const detail = state.checks[name].detail;
         expect(detail.length, `${state.ruleId}.${name}`).toBeGreaterThan(10);
@@ -273,7 +291,7 @@ describe("the checks are decidable by the tree, and say so", () => {
   });
 
   it("every rule is either conforming or nonconforming, and never both", () => {
-    for (const state of allConformity(ROOT)) {
+    for (const state of allConformity(ROOT, TODAY)) {
       expect(
         state.state === "CONFORMING",
         `${state.ruleId} failed ${state.failed.join(",")} but reads CONFORMING`,
@@ -288,7 +306,7 @@ describe("unmeasured is a fact beside the state, not a third state", () => {
     // gate printed `unproven: 0` on its first run: unreachable, because every
     // unmeasured rule here also fails something else. A law that can never fire
     // is not a law, and this repository already says that about its own floor.
-    const unmeasured = allConformity(ROOT).filter((s) => s.unmeasured);
+    const unmeasured = allConformity(ROOT, TODAY).filter((s) => s.unmeasured);
     expect(unmeasured.length).toBeGreaterThan(0);
     // And at least one of them is nonconforming too, which is precisely why the
     // two facts had to be separated.
@@ -300,7 +318,7 @@ describe("unmeasured is a fact beside the state, not a third state", () => {
     // taken against an older detector must not be counted as a current one.
     // Without this, a rule's false-positive rate on every display describes a
     // detector that no longer ships — and the number does not look wrong.
-    const states = allConformity(ROOT);
+    const states = allConformity(ROOT, TODAY);
     for (const state of states) {
       if (state.checks.DETECTOR_CURRENT.ok) continue;
       expect(
@@ -312,7 +330,7 @@ describe("unmeasured is a fact beside the state, not a third state", () => {
   });
 
   it("and the stale ones are a real, non-empty finding rather than a category", () => {
-    const stale = allConformity(ROOT).filter(
+    const stale = allConformity(ROOT, TODAY).filter(
       (s) => !s.checks.DETECTOR_CURRENT.ok,
     );
     expect(stale.length).toBeGreaterThan(0);
@@ -325,7 +343,7 @@ describe("unmeasured is a fact beside the state, not a third state", () => {
 describe("the opt-out registry is a ratchet", () => {
   it("no entry exists for a conforming rule", () => {
     const reg = registry();
-    for (const state of allConformity(ROOT)) {
+    for (const state of allConformity(ROOT, TODAY)) {
       if (state.state === "CONFORMING") {
         expect(
           reg.entries[state.ruleId],
@@ -352,7 +370,7 @@ describe("the opt-out registry is a ratchet", () => {
   it("every entry is for a live rule that actually fails something", () => {
     const live = new Set(RULES.map((r) => r.id));
     const failing = new Set(
-      allConformity(ROOT)
+      allConformity(ROOT, TODAY)
         .filter((s) => s.failed.length > 0)
         .map((s) => s.ruleId),
     );
@@ -365,7 +383,7 @@ describe("the opt-out registry is a ratchet", () => {
 
 describe("the whole registry is covered, so a new rule cannot slip past", () => {
   it("conformityOf answers for every live rule", () => {
-    const states = allConformity(ROOT);
+    const states = allConformity(ROOT, TODAY);
     expect(states).toHaveLength(RULES.length);
     expect(new Set(states.map((s) => s.ruleId))).toEqual(
       new Set(RULES.map((r) => r.id)),
@@ -377,7 +395,7 @@ describe("the whole registry is covered, so a new rule cannot slip past", () => 
     // one undecidable, this fails rather than the gate quietly treating the
     // absence as a pass.
     for (const rule of RULES) {
-      const state = conformityOf(rule, ROOT);
+      const state = conformityOf(rule, ROOT, TODAY);
       for (const name of CONFORMITY_CHECKS) {
         expect(typeof state.checks[name].ok, `${rule.id}.${name}`).toBe(
           "boolean",
@@ -432,6 +450,7 @@ describe("CLAIM_OWNED rejects a claim that is present but unusable", () => {
         expiresOn: "2999-01-01",
       }),
       ROOT,
+      TODAY,
     );
     expect(state.checks.CLAIM_OWNED.ok).toBe(false);
     expect(state.checks.CLAIM_OWNED.detail).toContain("no named owner");
@@ -446,6 +465,7 @@ describe("CLAIM_OWNED rejects a claim that is present but unusable", () => {
         expiresOn: "2999-01-01",
       }),
       ROOT,
+      TODAY,
     );
     expect(state.checks.CLAIM_OWNED.ok).toBe(false);
     expect(state.checks.CLAIM_OWNED.detail).toContain(
@@ -463,10 +483,26 @@ describe("CLAIM_OWNED rejects a claim that is present but unusable", () => {
         expiresOn: "2020-01-01",
       }),
       ROOT,
+      TODAY,
     );
     expect(state.checks.CLAIM_OWNED.ok).toBe(false);
     expect(state.checks.CLAIM_OWNED.detail).toContain("lapsed on 2020-01-01");
     expect(state.checks.CLAIM_OWNED.detail).toContain("nobody chose");
+  });
+
+  it("evaluates expiry against the injected now instead of a frozen clock", () => {
+    // Regression: the module used to hard-code TODAY = "2026-10-02", so a grant
+    // expiring on 2026-11-01 still read as unexpired long after that date.
+    const promotion = claiming({
+      owner: "rule-owner",
+      rationale: "a rationale long enough to clear the threshold",
+      expiresOn: "2026-11-01",
+    });
+    const before = conformityOf(promotion, ROOT, "2026-10-31");
+    expect(before.checks.CLAIM_OWNED.ok).toBe(true);
+    const after = conformityOf(promotion, ROOT, "2026-12-31");
+    expect(after.checks.CLAIM_OWNED.ok).toBe(false);
+    expect(after.checks.CLAIM_OWNED.detail).toContain("lapsed on 2026-11-01");
   });
 
   it("accepts a claim that carries all three, on either tier's field", () => {
@@ -477,11 +513,12 @@ describe("CLAIM_OWNED rejects a claim that is present but unusable", () => {
       grantedAt: "2026-01-01",
       evidenceRefs: ["docs/QUARANTINE-REMEDIATION.md"],
     };
-    expect(conformityOf(claiming(sound), ROOT).checks.CLAIM_OWNED.ok).toBe(
-      true,
-    );
     expect(
-      conformityOf(claiming(sound, "quarantine"), ROOT).checks.CLAIM_OWNED.ok,
+      conformityOf(claiming(sound), ROOT, TODAY).checks.CLAIM_OWNED.ok,
+    ).toBe(true);
+    expect(
+      conformityOf(claiming(sound, "quarantine"), ROOT, TODAY).checks
+        .CLAIM_OWNED.ok,
     ).toBe(true);
   });
 
@@ -494,6 +531,7 @@ describe("CLAIM_OWNED rejects a claim that is present but unusable", () => {
         rationale: "a rationale long enough to clear the threshold",
       }),
       ROOT,
+      TODAY,
     );
     expect(state.checks.CLAIM_OWNED.ok).toBe(true);
     expect(state.checks.CLAIM_OWNED.detail).toContain("rule-owner");
@@ -514,6 +552,7 @@ describe("CLAIM_OWNED rejects a claim that is present but unusable", () => {
         typeof conformityOf
       >[0],
       ROOT,
+      TODAY,
     );
     expect(state.checks.CLAIM_OWNED.ok).toBe(true);
     expect(state.checks.CLAIM_OWNED.detail).toContain("owned by the corpus");
@@ -538,6 +577,7 @@ describe("CLAIM_OWNED rejects a claim that is present but unusable", () => {
         corePromotion: undefined,
       } as unknown as Parameters<typeof conformityOf>[0],
       ROOT,
+      TODAY,
     );
     expect(state.checks.CLAIM_OWNED.ok).toBe(false);
     expect(state.checks.CLAIM_OWNED.detail).toContain("permanent by default");

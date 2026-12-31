@@ -40,8 +40,8 @@
       },
       "authority": "release-owner",
       "expiry": "on version or support-envelope change",
-      "blockedReason": "The claim is what every consumer's first command reports, so it needs CONSENTED remote evidence: a published mjolnir-qa release at a fixed version, observed from outside this checkout. No such observation exists and none can be manufactured from inside the tree that produced the tarball — that is what `scripts/revalidate-claims.mjs` §THE RULE calls self-derivation. The local half is verified continuously by the named verificationCase.",
-      "blockedUntil": "2026-12-27",
+      "blockedReason": "v7.0.0 is published, but this 7.0.1 candidate claim still needs CONSENTED remote evidence: a published mjolnir-qa 7.0.1 release at a fixed version, observed from outside this checkout through npm view and the GitHub release assets. No such observation exists for 7.0.1 and none can be manufactured from inside the tree that produced the tarball — that is what `scripts/revalidate-claims.mjs` §THE RULE calls self-derivation. The local half is verified continuously by the named verificationCase; re-review by 2027-03-31 with the published 7.0.1 registry evidence.",
+      "blockedUntil": "2027-03-31",
       "state": "CURRENT"
     },
     {
@@ -81,8 +81,8 @@
       },
       "authority": "rule-owner",
       "expiry": "on rule or detector revision change",
-      "blockedReason": "The census is generated FROM the verdict corpus, so the corpus cannot be the evidence that the census is right — every verdict it summarises is its own input. `docs/HOLDOUT-SPLIT.json` now exists and is the artifact this blocker asked for: a deterministic partition of the corpus repositories into measurement and holdout, gated by `npm run holdout:split`, with the exclusion derived from `isCoreCandidate` rather than declared. TWO things are still missing and both are why `proof` stays empty. (1) No holdout EVALUATION has been run against it — the split labels the repositories, it does not yet report a held-out false-positive rate, and a labelled partition nobody scored is not evidence. (2) The split is still produced by this repository, so it answers 'was the partition chosen honestly' and not 'was the classifier scored by someone else'. Promoting this needs either an externally-run evaluation or an owner ruling that a repo-level deterministic split satisfies the independence requirement. The measured count remains drift-locked by `tests/contract/census-drift.spec.ts` in the meantime.",
-      "blockedUntil": "2026-12-27",
+      "blockedReason": "v7.0.0 is published, but the 7.0.1 candidate census is still generated FROM the verdict corpus, so the corpus cannot be the evidence that the census is right — every verdict it summarises is its own input. `docs/HOLDOUT-SPLIT.json` exists and is the deterministic partition of the corpus into measurement and holdout, gated by `npm run holdout:split`. Two pieces of external evidence remain missing for 7.0.1: (1) no holdout EVALUATION has been run against the split, so there is no held-out false-positive rate, and (2) the split is still produced by this repository, so there is no independently-run evaluation or owner ruling that a repo-level deterministic split satisfies the independence requirement. The measured count remains drift-locked by `tests/contract/census-drift.spec.ts` until then.",
+      "blockedUntil": "2027-03-31",
       "state": "GENERATED"
     },
     {
@@ -116,8 +116,8 @@
       },
       "authority": "release-owner",
       "expiry": "on reporter or workflow change",
-      "blockedReason": "The marker is a string both the reporter and the workflow emit, and both sides are in this tree. A consumer-side observation — a PR comment fetched back from the GitHub API on a repository that is not this one — is the only evidence that is not the claim restating itself. That needs a token and an external repository, neither of which belongs in a PR gate.",
-      "blockedUntil": "2026-12-27",
+      "blockedReason": "v7.0.0 is published, but for the 7.0.1 candidate the marker still needs a consumer-side observation: a PR comment fetched back from the GitHub API on a repository that is not this one, showing the shipped structural markers were emitted. Both the reporter and the workflow are in this tree, so they cannot be their own evidence. That observation needs a token and an external repository, neither of which belongs in a PR gate, so the external evidence remains missing for 7.0.1.",
+      "blockedUntil": "2027-03-31",
       "state": "CURRENT"
     },
     {
@@ -148,8 +148,8 @@
       },
       "authority": "security-owner",
       "expiry": "on model, data-flow, or boundary change",
-      "blockedReason": "The threat model is APPROVED for the working candidate but has not been reviewed by anyone outside it. An internal approval recorded in the same repository that produced the model is the shape of self-certification this registry exists to refuse, so the claim stays BLOCKED until an external reviewer is named. `docs/adr/0012-hosted-enterprise-boundary.md` records the boundary decision.",
-      "blockedUntil": "2026-12-27",
+      "blockedReason": "v7.0.0 is published, but the 7.0.1 candidate threat model is APPROVED only for the working candidate and has not been reviewed by anyone outside it. An internal approval recorded in the same repository that produced the model is the self-certification this registry exists to refuse, so the claim stays BLOCKED until an external security reviewer is named and their review evidence is supplied for 7.0.1. `docs/adr/0012-hosted-enterprise-boundary.md` records the boundary decision.",
+      "blockedUntil": "2027-03-31",
       "state": "LOCAL_PROVEN"
     }
   ],

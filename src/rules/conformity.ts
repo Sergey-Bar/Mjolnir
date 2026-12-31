@@ -25,15 +25,16 @@
  *
  * Why a RATCHET over an opt-out registry rather than a gate that fails:
  *
- * Sixty-two of the seventy-nine rules fail at least one check today. A gate that
- * went red on all of them on day one would be red forever and read as noise,
- * which is how the 6.0 raise of `MAX_SAMPLES_PER_RULE` produced 1,121
- * unadjudicated rows nobody looked at. The opt-out registry is the alternative:
- * every known nonconformity is recorded, with an owner, a reason, and a DATE IT
- * LAPSES. The gate then fails on anything new, and — the part that does the real
- * work — on anything whose opt-out has expired. Maximum enforcement that is a
- * mechanism rather than an intention: the debt decays on a schedule instead of
- * persisting because nobody re-looked at it.
+ * Under the v7 contract conformity governs the GATE SET, not every advisory
+ * rule. Within that scope, a nonconformity is recorded as an opt-out with an
+ * owner, a reason, and a DATE IT LAPSES rather than turning the gate red on day
+ * one and reading as noise. The debt is enumerated, owned and dated, and the
+ * gate then fails on anything new and on anything whose opt-out has expired.
+ * Maximum enforcement that is a mechanism rather than an intention: the debt
+ * decays on a schedule instead of persisting because nobody re-looked at it.
+ * Expiry is evaluated against the injected date, never a frozen constant, so a
+ * lapsed claim cannot read as live in this module while the gate's clock says
+ * otherwise.
  *
  * `UNPROVEN` is deliberately NOT `NONCONFORMING`. A rule with no measurement has
  * not been shown to be wrong; it has not been shown to be right either, and the
@@ -106,7 +107,10 @@ export interface RuleConformity {
 
 type Tier = "core" | "extended" | "quarantine";
 
-const TODAY = "2026-10-02";
+/** Today as an ISO date. Injected so tests and the gate can fix the clock. */
+function defaultToday(): string {
+  return new Date().toISOString().slice(0, 10);
+}
 
 function claimFor(
   rule: QADoctorRule,
@@ -143,7 +147,7 @@ function checkDetectorCurrent(rule: QADoctorRule): CheckResult {
   };
 }
 
-function checkClaimOwned(rule: QADoctorRule): CheckResult {
+function checkClaimOwned(rule: QADoctorRule, now: string): CheckResult {
   const field = claimFor(rule);
   if (field === null) {
     return { ok: true, detail: "declares no tier claim." };
@@ -204,7 +208,7 @@ function checkClaimOwned(rule: QADoctorRule): CheckResult {
       detail: `${field} has no rationale a reader could check`,
     };
   }
-  if (promotion.expiresOn !== undefined && promotion.expiresOn < TODAY) {
+  if (promotion.expiresOn !== undefined && promotion.expiresOn < now) {
     return {
       ok: false,
       detail:
@@ -298,11 +302,15 @@ function checkPredicateSensitive(
 }
 
 /** One rule's state across all five checks. */
-export function conformityOf(rule: QADoctorRule, root: string): RuleConformity {
+export function conformityOf(
+  rule: QADoctorRule,
+  root: string,
+  now: string = defaultToday(),
+): RuleConformity {
   const checks: Record<ConformityCheck, CheckResult> = {
     MEASURED: checkMeasured(rule),
     DETECTOR_CURRENT: checkDetectorCurrent(rule),
-    CLAIM_OWNED: checkClaimOwned(rule),
+    CLAIM_OWNED: checkClaimOwned(rule, now),
     QUAD_COMPLETE: checkQuadComplete(rule, root),
     PREDICATE_SENSITIVE: checkPredicateSensitive(rule, root),
   };
@@ -319,6 +327,9 @@ export function conformityOf(rule: QADoctorRule, root: string): RuleConformity {
 }
 
 /** Every live rule's state, registry order. */
-export function allConformity(root: string): RuleConformity[] {
-  return RULES.map((rule) => conformityOf(rule, root));
+export function allConformity(
+  root: string,
+  now: string = defaultToday(),
+): RuleConformity[] {
+  return RULES.map((rule) => conformityOf(rule, root, now));
 }

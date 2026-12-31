@@ -7,13 +7,13 @@ contract enforces: **every external import in src/ must belong to the
 allowlist**, and the shipped surface (adapters, rules, flags, formats, exit
 codes) must match this document exactly.
 
-## Inventory: 309 files, 76534 LOC
+## Inventory: 309 files, 76546 LOC
 
 | Area              | Files | LOC   |
 | ----------------- | ----- | ----- |
-| src/rules         | 90    | 14594 |
+| src/rules         | 90    | 14605 |
 | src/engine        | 44    | 12528 |
-| src/commands      | 34    | 12141 |
+| src/commands      | 34    | 12142 |
 | src/v6            | 10    | 6221  |
 | src/(root)        | 8     | 4251  |
 | src/reporter      | 15    | 4037  |

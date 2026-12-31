@@ -13,7 +13,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { resolveGitPath } from "../scope/git-resolve.js";
 
-export const ENGINE_VERSION = "7.0.0";
+export const ENGINE_VERSION = "7.0.1";
 
 /**
  * Build identity — WHICH BUILD IS RUNNING, as distinct from WHICH RELEASE IS

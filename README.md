@@ -36,6 +36,13 @@ sleep where a condition belongs — these produce a green build that proves
 nothing. Mjölnir scans the repository and names them, with a measured
 false-positive rate for every rule that may block.
 
+> **Status:** `7.0.1` is the GA-hardening patch release for the 7.0 line. It
+> keeps the frozen CLI, JSON, and config contracts unchanged and is in
+> preparation — npm `latest` remains `7.0.0` until publication. External
+> validation and holdout evidence remain open/waived; see the
+> [field study](docs/FIELD-STUDY.md) and the
+> [claim registry](docs/claim-registry.json).
+
 ```console
 $ npx mjolnir-qa
 

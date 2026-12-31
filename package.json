@@ -1,6 +1,6 @@
 {
   "name": "mjolnir-qa",
-  "version": "7.0.0",
+  "version": "7.0.1",
   "publishedStable": "7.0.0",
   "description": "Mjölnir — the Verification Trust Engine for QA. Audits test suites and CI pipelines, reports a worthiness score and prioritized findings.",
   "type": "module",
@@ -35,7 +35,7 @@
     "test:coverage": "vitest run --coverage",
     "test:coverage:ci": "npm run skip:budget:init && vitest run --coverage --maxWorkers=4 --testTimeout=120000 --hookTimeout=120000 --reporter=default --reporter=./scripts/vitest-skip-budget-reporter.mjs",
     "coverage:ratchet": "node scripts/check-coverage-ratchet.mjs",
-    "audit:ci": "npm audit --audit-level=moderate && npm audit --workspaces --audit-level=moderate",
+    "audit:ci": "npm audit --audit-level=moderate && npm audit --workspaces --audit-level=moderate && npm --prefix site audit --audit-level=moderate",
     "enterprise:threat-model": "node scripts/enterprise/validate-threat-model.mjs --model enterprise/threat-model.json --data-flow enterprise/data-flows.json --strict",
     "claims:check": "node scripts/check-claim-registry.mjs",
     "report:honesty": "node scripts/check-report-honesty.mjs",
@@ -232,6 +232,9 @@
     "typescript": "6.0.3",
     "typescript-eslint": "^8.75.0",
     "vitest": "5.0.5"
+  },
+  "overrides": {
+    "glob": "^15.0.14"
   },
   "lint-staged": {
     "*.{ts,js,mjs}": [

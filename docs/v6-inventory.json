@@ -3,8 +3,8 @@
   "artifact": "v6-inventory",
   "generatedBy": "npm run docs:v6-inventory",
   "wave": "0",
-  "baseSha": "947d0ae160b96ba9c89a7de06da3c2126ad8aac9",
-  "version": "7.0.0",
+  "baseSha": "bf8e981a664fd22dc1a01bb6c22239cd8b1a9415",
+  "version": "7.0.1",
   "publishedStable": "7.0.0",
   "counts": {
     "srcFiles": 301,

@@ -273,6 +273,7 @@ export function checkQuarantineOwnership(
   rules: readonly QADoctorRule[] = RULES,
   /** The checkout root — see `runDoctorSelfAudit` for why this is not CWD. */
   repoRoot: string = process.cwd(),
+  today: string = new Date().toISOString().slice(0, 10),
 ): DoctorCheck {
   const quarantined = rules.filter((r) => effectiveTier(r) === "quarantine");
   const details: string[] = [];
@@ -331,7 +332,6 @@ export function checkQuarantineOwnership(
         "quarantined rule is silent. Regenerate with `npm run docs:quarantine-ledger`",
     );
   } else {
-    const TODAY = new Date().toISOString().slice(0, 10);
     for (const rule of quarantined) {
       if (rule.quarantinePromotion !== undefined) continue;
       const disposition = dispositions.get(rule.id);
@@ -353,7 +353,7 @@ export function checkQuarantineOwnership(
       }
       if (
         disposition.expiresOn !== undefined &&
-        disposition.expiresOn < TODAY
+        disposition.expiresOn < today
       ) {
         ok = false;
         details.push(
@@ -391,7 +391,7 @@ export function checkQuarantineOwnership(
   for (const rule of quarantined) {
     const promotion = rule.quarantinePromotion;
     if (promotion === undefined) continue;
-    for (const problem of checkCorePromotion(promotion)) {
+    for (const problem of checkCorePromotion(promotion, today)) {
       ok = false;
       details.push(`${rule.id}: quarantinePromotion ${problem}`);
     }
@@ -674,6 +674,7 @@ export const MAX_UNMEASURED_CORE = 0;
 export function checkTierEnforcement(
   verdictsDir: string,
   rules: readonly QADoctorRule[] = RULES,
+  today: string = new Date().toISOString().slice(0, 10),
 ): DoctorCheck {
   const details: string[] = [];
 
@@ -779,7 +780,7 @@ export function checkTierEnforcement(
     if (n >= 10) continue;
     const promotion = r.corePromotion;
     if (promotion !== undefined) {
-      const problems = checkCorePromotion(promotion);
+      const problems = checkCorePromotion(promotion, today);
       if (problems.length === 0) {
         details.push(
           `${r.id}: core tier on a corePromotion (owner ${promotion.owner}, ` +

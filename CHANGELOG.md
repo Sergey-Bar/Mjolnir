@@ -11,6 +11,53 @@ once shipped, so this file is the record of what changed between versions.
 
 ## [Unreleased]
 
+## [7.0.1] — 2026-12-31
+
+GA-hardening patch for the 7.0 line. **No breaking changes** and no public
+CLI, JSON, or config contract changes.
+
+This release restores the calendar-expired governance gates without disabling
+expiry enforcement, removes the frozen clock from the conformity state machine,
+clears the open dependency advisories, clarifies the Node support split
+(runtime `>=22.18`; development/CI on Node 22 LTS pinned in `.node-version`),
+hardens Release Smoke against unpublished-version targets, and aligns the
+release documentation. External validation and the four blocked claim-registry
+entries remain open/waived: this is an engineering/portfolio GA, not an
+enterprise-certified release.
+
+### Security
+
+- **Dependency advisories cleared.** `es-toolkit` is updated to `>=1.54.0` and
+  `minimatch` to `>=11.0.25`; a narrow `glob` override covers the dev-only
+  `@sentry/node` path whose dependency range could not reach the patched
+  release. `npm audit`, workspace audit, production-only audit, and the
+  separate `site/` dependency audit are clean; the site audit is now part of
+  `audit:ci`.
+
+### Fixed: governance gates and release tooling
+
+- **Calendar-expired governance gates restored without removing expiry
+  enforcement.** Claim review dates are renewed to `2027-03-31` with rewritten
+  blocked reasons that state what external evidence is still missing for 7.0.1.
+  Unit tests inject fixed dates; `2026-12-31` passes and `2027-04-01` fails for
+  the checked-in registry. Coverage-exemption review dates in
+  `docs/COVERAGE-EXEMPTIONS.json` are renewed to the same bounded date, with
+  the gate still failing once that date passes.
+- **The conformity state machine no longer has a frozen clock.** The hard-coded
+  `TODAY = "2026-10-02"` is replaced by an injected date (default: real UTC
+  date), so an expired tier-promotion grant is reported expired by both the
+  module and the CLI. The opt-out registry is narrowed to the v7 gate set and
+  the lapsed non-gate entries are not bulk-renewed.
+- **Node support is split explicitly and verified.** Runtime stays at Node
+  `>=22.18`; development/test/release verification jobs use the Node 22 LTS in
+  `.node-version` (`22.24.0`, satisfying the `>=22.22.2` devDependency floor).
+  A separate runtime-floor smoke installs the packed tarball with `--omit=dev`
+  on Node `22.18.0` and runs `--version` plus a scan fixture.
+- **Release Smoke never targets an unpublished version by default.** Scheduled
+  runs resolve `publishedStable`, not the working `version`; the macOS job
+  timeout is raised to 20 minutes and an exact-version dispatch remains the
+  pre-GA verification path.
+
 ### Fixed: the claim report no longer depends on a local site build
 
 - **`claims:prose` counted generated `site/rules/` pages** when they existed.
@@ -52,9 +99,10 @@ once shipped, so this file is the record of what changed between versions.
     which keeps its clones for it (`MJOLNIR_KEEP_CORPUS_CACHE=1`).
 - **The README published a rule count**, which the `count-of-rules` claim
   rule bans. The line now names the families without the count.
-- Not changed: the corpus regression job still fails. Its rule counts moved
-  on real repositories, and accepting the new numbers needs a person to
-  review the findings (Law 3).
+- **2026-12-31 evidence:** the `corpus-regression` job passes; the
+  `nightly-gates` job was failing only at the expired `claims:check` review
+  date, which 7.0.1 renews with a new bounded review date and updated blocked
+  reasons.
 
 ### Fixed: the website and READMEs
 

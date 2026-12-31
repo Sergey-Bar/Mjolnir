@@ -26,4 +26,16 @@ describe("release smoke workflow", () => {
     expect(source).toContain("windows-latest");
     expect(source).toContain("macos-latest");
   });
+
+  it("defaults to publishedStable, never the unpublished working version", () => {
+    expect(source).toContain(`require('./package.json').publishedStable`);
+    expect(source).not.toContain(`require('./package.json').version`);
+  });
+
+  it("separately verifies the Node 22.18 runtime floor with production deps only", () => {
+    expect(source).toContain('"22.18.0"');
+    expect(source).toContain("runtime-floor-install");
+    expect(source).toContain("--omit=dev");
+    expect(source).toContain("--version");
+  });
 });

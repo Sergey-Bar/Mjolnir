@@ -2,7 +2,7 @@
 
 **Generated — do not edit by hand.** Regenerate: `npm run docs:v6-inventory`.
 
-Baseline commit `947d0ae160b96ba9c89a7de06da3c2126ad8aac9` · package version `7.0.0` · published stable `7.0.0`.
+Baseline commit `bf8e981a664fd22dc1a01bb6c22239cd8b1a9415` · package version `7.0.1` · published stable `7.0.0`.
 
 This is the truth baseline v6 is built on. It is deliberately blunt: the
 interesting part of a current-state inventory is what the product _cannot_
@@ -28,7 +28,7 @@ demonstrate, not what it contains.
 
 | Fact                            | Value                                                                                                                                   | Source                                       |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| Package version                 | `7.0.0`                                                                                                                                 | `package.json`                               |
+| Package version                 | `7.0.1`                                                                                                                                 | `package.json`                               |
 | Published stable                | `7.0.0`                                                                                                                                 | `package.json`                               |
 | Source files (`src/**.ts`)      | 301                                                                                                                                     | derived                                      |
 | Test specs (`tests/**.spec.ts`) | 703                                                                                                                                     | derived                                      |

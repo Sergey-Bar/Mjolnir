@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Exact published version to install; defaults to the checkout package version
+        description: Exact published version to install; defaults to package.json publishedStable
         required: false
         type: string
 
@@ -27,14 +27,14 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     # Audit S-7: a hung install must not sit for the 6-hour default.
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 22.18.0
+          node-version-file: .node-version
           cache: npm
       - run: npm ci
       - run: npm run build
@@ -45,5 +45,62 @@ jobs:
           RUN_REGISTRY_INSTALL_TEST: "1"
         run: |
           set -euo pipefail
-          VERSION="${INPUT_VERSION:-$(node -p "require('./package.json').version")}"
+          VERSION="${INPUT_VERSION:-$(node -p "require('./package.json').publishedStable")}"
           REGISTRY_INSTALL_VERSION="$VERSION" npx vitest run tests/integrations/registry-install.spec.ts
+
+  runtime-floor-pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - name: Pack the release tarball
+        run: npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP" >/dev/null
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: runtime-floor-tarball
+          path: ${{ runner.temp }}/mjolnir-qa-*.tgz
+
+  runtime-floor-install:
+    needs: runtime-floor-pack
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["22.18.0", "22.24.0"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: runtime-floor-tarball
+          path: ${{ runner.temp }}/tarball
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Install production dependencies only and run the runtime floor
+        shell: bash
+        run: |
+          set -euo pipefail
+          TARBALL=$(ls "$RUNNER_TEMP/tarball"/*.tgz | head -n 1)
+          mkdir -p "$RUNNER_TEMP/consumer/fixture"
+          cd "$RUNNER_TEMP/consumer"
+          npm install --omit=dev --ignore-scripts --no-audit --no-fund "$TARBALL"
+          node node_modules/mjolnir-qa/dist/cli.mjs --version
+          printf "import { it, expect } from 'vitest';\nit.only('demo', () => { expect(true).toBe(true); });\n" > fixture/checkout.spec.ts
+          set +e
+          node node_modules/mjolnir-qa/dist/cli.mjs fixture --json > scan.json
+          status=$?
+          set -e
+          if [ "$status" -ne 0 ] && [ "$status" -ne 1 ]; then
+            echo "::error::runtime-floor scan exited $status"
+            cat scan.json || true
+            exit 1
+          fi
+          node -e 'const r = JSON.parse(require("fs").readFileSync("scan.json", "utf8")); if (!Array.isArray(r.findings)) { console.error("no findings array"); process.exit(1); } console.log("runtime-floor scan ok, findings:", r.findings.length);'

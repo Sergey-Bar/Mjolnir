@@ -55,7 +55,7 @@
       "classification": "SHIPPED_SURFACE",
       "shippedSurface": true,
       "owner": "maintainers",
-      "reviewBy": "2026-12-31",
+      "reviewBy": "2027-03-31",
       "removalPlan": "V5-090 — merge into cross-file; the shared-import + 20-char line heuristic is a partial duplicate of a covered analysis.",
       "justification": "Shipped as `analyze`; duplicates cross-file and resolves finding paths against process.cwd() rather than the scan root, so a scan of a subdirectory attributes paths outside it. Merged away rather than covered.",
       "defectSignatures": ["process\\.cwd\\(\\)"]
@@ -65,7 +65,7 @@
       "classification": "SHIPPED_SURFACE",
       "shippedSurface": true,
       "owner": "maintainers",
-      "reviewBy": "2026-12-31",
+      "reviewBy": "2027-03-31",
       "removalPlan": "V5-035 — the GitHub half landed in 6.0 (least-privilege permissions, structural test). Remaining: give the GitLab and Jenkins templates a security-scope statement, then cover them.",
       "justification": "Shipped as `ci-adapter`. The GitHub half of V5-035 landed: the emitted workflow now declares `permissions: contents: read` at both workflow and job level and sets `persist-credentials: false`, and tests/integrations/ci-adapter-template.spec.ts YAML-parses all three and asserts the keys. The signatures below were re-pinned by that fix, which is the mechanism working — they pinned the ABSENCE of the permissions block, so closing the defect had to break them. What is left is coverage, plus the GitLab and Jenkins templates, which still carry no security-scope statement at all.",
       "defectSignatures": [
@@ -80,7 +80,7 @@
       "classification": "SHIPPED_SURFACE",
       "shippedSurface": true,
       "owner": "maintainers",
-      "reviewBy": "2026-12-31",
+      "reviewBy": "2027-03-31",
       "removalPlan": "W7 — keep as the policy file surface, but evaluate it against the canonical proof (V5-073) and cover it.",
       "justification": "Shipped as `policy`; real behaviour that must survive to 5.0, so it gets covered rather than removed. The signature pins the validation surface that has to stay: it is the one entry in this ledger whose debt is the ABSENCE of tests, not a defect.",
       "defectSignatures": [
@@ -93,7 +93,7 @@
       "classification": "UNIMPLEMENTED_SPEC",
       "shippedSurface": false,
       "owner": "maintainers",
-      "reviewBy": "2026-12-31",
+      "reviewBy": "2027-03-31",
       "removalPlan": "SPECIFICATION, NOT BACKLOG. Nothing in src/ imports this and nothing implements the subsystem it describes. Keep it as the design of record until the subsystem is built, then wire it and reclassify as SHIPPED_SURFACE — or delete it, which is recoverable and is the cheaper answer if the wave it belongs to is not going to happen.",
       "justification": "Affected-path and selected-vs-full contracts exist with no production caller.",
       "defectSignatures": ["export function calculateAffectedPaths\\b"]
@@ -103,7 +103,7 @@
       "classification": "SHIPPED_SURFACE",
       "shippedSurface": true,
       "owner": "maintainers",
-      "reviewBy": "2026-12-31",
+      "reviewBy": "2027-03-31",
       "removalPlan": "V5-007 — single-source the version identity, then cover the drift-detection branches.",
       "justification": "Runs inside `npm run check-version` on every certify. Version drift detection that is itself untested is exactly the class of defect this ledger exists to expose. The signatures are the drift rules themselves: dropping one of them would let a surface install a version that does not exist on the registry, or hand a reader a mutable tag with no way to pin it, and nothing else would notice.",
       "defectSignatures": [
@@ -117,7 +117,7 @@
       "classification": "SHIPPED_SURFACE",
       "shippedSurface": true,
       "owner": "maintainers",
-      "reviewBy": "2026-12-31",
+      "reviewBy": "2027-03-31",
       "removalPlan": "V5-038 — retire the independent HIGH/MEDIUM/LOW triage authority so classification derives from the single evidence verdict.",
       "justification": "Shipped through `triage` and the MCP server. Low branch density, but it also carries an independent verdict authority that Wave 4 removes — fix the authority, then cover it. The signature is the authority itself.",
       "defectSignatures": [
@@ -130,7 +130,7 @@
       "classification": "SHIPPED_SURFACE",
       "shippedSurface": true,
       "owner": "maintainers",
-      "reviewBy": "2026-12-31",
+      "reviewBy": "2027-03-31",
       "removalPlan": "V5-080 — generate VERBS, help, README, and the site reference from one command manifest, which makes the entry point fully reachable by tests.",
       "justification": "The shipped entry point. Every verb registration is a branch; a generated command manifest (V5-080) is what lifts it above the floor. The signature is the hand-written dispatch table — when V5-080 replaces it with generated code, this signature stops matching and the entry is re-reviewed rather than silently outliving its own removal plan.",
       "defectSignatures": ["scan: \\(a, o\\) => runScanCommand\\(a, o\\),"]

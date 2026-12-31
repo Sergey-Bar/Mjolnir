@@ -1,6 +1,12 @@
-# v7 release checklist
+# v7.0.0 release checklist (historical)
 
-> **Release status (2026-12-14):** v7.0.0 is live on npm (`latest`), the GitHub release and assets exist, and the `v7` action tag points at the release commit. The Marketplace listing and social preview are the two owner-UI steps left; no browser session was available to click them. The workflow hardening below is post-release and does not change the published package.
+> **Historical record:** this is the checklist used for the `v7.0.0` cut on
+> 2026-12-14. It is kept for provenance, not as current GA status. Current
+> publication state lives in [PUBLISHING.md](PUBLISHING.md),
+> [ROADMAP.yaml](ROADMAP.yaml), and [CHANGELOG.md](../CHANGELOG.md); `7.0.1` is
+> the GA-hardening patch in preparation.
+
+> **Release status at the time (2026-12-14):** v7.0.0 is live on npm (`latest`), the GitHub release and assets exist, and the `v7` action tag points at the release commit. The Marketplace listing and social preview are the two owner-UI steps left; no browser session was available to click them. The workflow hardening below is post-release and does not change the published package.
 
 Everything in the repository is implemented. The unchecked items below need
 the owner: a commit/push, npm credentials, GitHub release settings, or a

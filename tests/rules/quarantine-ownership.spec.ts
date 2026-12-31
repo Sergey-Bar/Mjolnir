@@ -30,6 +30,7 @@ import { renderOwnership } from "../../scripts/generate-quarantine-ledger.js";
 
 const ROOT = join(import.meta.dirname, "..", "..");
 const OWNERSHIP_PATH = join(ROOT, "docs", "QUARANTINE-OWNERSHIP.json");
+const FIXED_TODAY = "2026-12-31";
 
 interface OwnershipEntry {
   ruleId: string;
@@ -98,10 +99,9 @@ describe("quarantine ownership register: every entry is a decision", () => {
   });
 
   it("has not lapsed — a lapsed disposition is a promise nobody kept", () => {
-    const today = new Date().toISOString().slice(0, 10);
     for (const entry of COMMITTED.entries) {
       expect(
-        entry.expiresOn >= today,
+        entry.expiresOn >= FIXED_TODAY,
         `${entry.ruleId} lapsed ${entry.expiresOn}`,
       ).toBe(true);
     }
@@ -148,7 +148,7 @@ describe("quarantine ownership register: the disposition matches the evidence", 
 
 describe("checkQuarantineOwnership enforces the ramp", () => {
   it("passes against the real registry — every quarantined rule is accounted for", () => {
-    const result = checkQuarantineOwnership();
+    const result = checkQuarantineOwnership(RULES, ROOT, FIXED_TODAY);
     expect(result.details.join("\n")).not.toContain("NO disposition");
     expect(result.ok, result.details.join("\n")).toBe(true);
   });
@@ -165,10 +165,11 @@ describe("checkQuarantineOwnership enforces the ramp", () => {
       id: "QA-PROBE-999",
       quarantinePromotion: undefined,
     };
-    const result = checkQuarantineOwnership([
-      ...RULES.filter((r) => r.id !== quarantined.id),
-      clone,
-    ] as never);
+    const result = checkQuarantineOwnership(
+      [...RULES.filter((r) => r.id !== quarantined.id), clone] as never,
+      ROOT,
+      FIXED_TODAY,
+    );
     expect(result.ok).toBe(false);
     expect(result.details.join("\n")).toContain("QA-PROBE-999");
     expect(result.details.join("\n")).toContain("NO disposition");

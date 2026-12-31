@@ -12,8 +12,11 @@ cd Mjolnir
 npm ci
 ```
 
-Requires Node `>=22.18` (see `engines` in `package.json` — `tsdown`,
-the build tool, requires it; there is no Node 20 path).
+Support has two floors. **Runtime:** Node `>=22.18` (see `engines` in
+`package.json`; the packaged CLI is tested on 22.18 with production
+dependencies only). **Development/CI:** Node 22 LTS that satisfies the
+devDependency engine floor (currently `>=22.22.2`), pinned in
+`.node-version` to `22.24.0`; there is no Node 20 path.
 
 ## The standing gate
 
