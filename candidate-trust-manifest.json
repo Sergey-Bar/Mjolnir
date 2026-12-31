@@ -28,12 +28,12 @@
   "generatedAt": "2026-12-31",
   "identity": {
     "state": "RELEASE_CANDIDATE",
-    "baseSha": "bbd0219efdf3377e82545639d1af480ae94bad5a",
+    "baseSha": "b80b3476c20d60c9607d358647e435c84c7d0ce2",
     "candidateSha": "2ed960732480f33fbe6564752ce0201040b91e03",
     "version": "7.0.1",
     "packageSha256": "67d728762175200d14c5daf7b1db5085cc6bfaca3e9cfd10b20e39723526a06f",
     "lockfileSha256": "34e943c45a3faa0af4dc01edf79f4a5463ab286e9fde5650ccf9dc55be23e37b",
-    "workingTreeSha256": "5083ce323fb3c18e59faab39018d696d7b0852997a4846667e16a422691365af",
+    "workingTreeSha256": "3c974600bc81c176ee4786f7db9ae6babed12ecebbe233808aefe194ad2e2a82",
     "changedPathCount": 0,
     "supportEnvelope": "self-hosted; hosted services require explicit consent and separate proof",
     "worktreeInventory": {
