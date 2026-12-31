@@ -46,7 +46,7 @@ const CHECK = join(ROOT, "scripts", "check-claim-registry.mjs");
 const REVALIDATE = join(ROOT, "scripts", "revalidate-claims.mjs");
 
 /** A fixed "today" so the age budgets have a definite meaning. */
-const TODAY = "2026-09-29";
+const TODAY = "2026-12-31";
 
 const scratch: string[] = [];
 
@@ -281,7 +281,7 @@ function promoted(
     status: "LOCAL_PROVEN",
     artifact: "package.json",
     digest: `sha256:${"a".repeat(64)}`,
-    observedAt: "2026-09-20",
+    observedAt: "2026-12-20",
     authority: "release-owner",
     ...overrides,
   };
@@ -346,7 +346,7 @@ describe("a claim states when it was observed, or that it cannot be", () => {
   it("a review date inside the budget passes", () => {
     const dir = fixture();
     const registry = registryOf(dir);
-    firstClaim(registry).blockedUntil = "2026-10-15";
+    firstClaim(registry).blockedUntil = "2027-01-15";
     writeRegistry(dir, registry);
     const run = runCheck(dir);
     expect(run.code, run.output).toBe(0);
